@@ -1,59 +1,12 @@
 /* ==========================================================================
-   HERO
+   WELCOME (headline beside the departures board)
    ========================================================================== */
-/* Transparent hero: the fixed site backdrop shows through and stays put while this scrolls. */
-.hero {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  min-height: max(720px, 100svh);
-  padding: calc(var(--nav-h) + 76px) 0 clamp(24px, 4vh, 40px);
-  color: #fff;
-}
-.heroMedia {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-/* Scroll depth: the headline and board recede as the glass sheet rises over the photo. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .heroGrid {
-      animation: heroRecede linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 75vh;
-    }
-  }
-}
-@keyframes heroRecede {
-  to {
-    opacity: 0.1;
-    translate: 0 -56px;
-  }
-}
-.scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(6, 10, 19, 0.74) 0%, rgba(6, 10, 19, 0.42) 44%, rgba(6, 10, 19, 0.12) 100%),
-    linear-gradient(0deg, rgba(6, 10, 19, 0.62) 0%, rgba(6, 10, 19, 0) 46%),
-    linear-gradient(180deg, rgba(6, 10, 19, 0.45) 0%, rgba(6, 10, 19, 0) 22%);
-}
-.heroInner {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(28px, 4.5vh, 48px);
-  width: 100%;
-}
-.heroGrid {
+.welcome {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(380px, 0.75fr);
-  align-items: end;
+  align-items: center;
   gap: 48px;
+  padding-top: clamp(72px, 8vw, 112px);
 }
 .kicker {
   display: flex;
@@ -64,7 +17,6 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.78);
-  animation: rise 900ms var(--ease) both;
 }
 .kicker span[lang] {
   font-family: var(--font-sans);
@@ -81,13 +33,12 @@
 }
 .headline {
   margin-top: 22px;
-  font-size: clamp(44px, 5.4vw, 108px);
+  font-size: clamp(38px, 4.2vw, 76px);
   font-weight: 600;
-  line-height: 0.93;
+  line-height: 0.98;
   letter-spacing: -0.058em;
   color: #fff;
   text-shadow: 0 2px 40px rgba(0, 0, 0, 0.25);
-  animation: rise 1000ms 80ms var(--ease) both;
 }
 .headline :global(.serif-i) {
   font-size: 1.07em;
@@ -100,27 +51,39 @@
   font-size: 18px;
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.82);
-  animation: rise 1000ms 160ms var(--ease) both;
 }
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
+.welcomeLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 24px;
+}
+.welcomeLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 550;
+  color: #fff;
+}
+.welcomeLinks a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.welcomeLinks svg {
+  width: 15px;
+  height: 15px;
 }
 
 /* ---------- Departure board ---------- */
 .board {
   padding: 16px 18px 12px;
   border-radius: 22px;
-  background: linear-gradient(180deg, rgba(9, 14, 27, 0.3), rgba(9, 14, 27, 0.14));
-  -webkit-backdrop-filter: blur(5px) saturate(130%);
-  backdrop-filter: blur(5px) saturate(130%);
+  background: linear-gradient(180deg, rgba(9, 14, 27, 0.72), rgba(9, 14, 27, 0.58));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
     0 30px 60px -30px rgba(0, 0, 0, 0.6);
-  animation: rise 1000ms 240ms var(--ease) both;
 }
 .boardHead {
   display: flex;
@@ -202,153 +165,6 @@
   padding: 11px 4px 2px;
   font-size: 12.5px;
   color: rgba(255, 255, 255, 0.82);
-}
-
-/* ---------- Search console (glass) ---------- */
-.console {
-  position: relative;
-  padding: 6px 16px 16px;
-  border-radius: 28px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
-  -webkit-backdrop-filter: blur(6px) saturate(140%);
-  backdrop-filter: blur(6px) saturate(140%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-    0 50px 100px -40px rgba(3, 6, 14, 0.72),
-    0 18px 40px -22px rgba(3, 6, 14, 0.45);
-  animation: rise 1000ms 300ms var(--ease) both;
-}
-.console::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(118deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 30%);
-  pointer-events: none;
-}
-.consoleTop {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-}
-.consoleTabs {
-  display: flex;
-  gap: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.consoleTabs::-webkit-scrollbar {
-  display: none;
-}
-.consoleTab {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 58px;
-  padding: 0 16px 0 10px;
-  font-size: 15.5px;
-  font-weight: 550;
-  letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.74);
-  white-space: nowrap;
-  transition: color var(--t-fast);
-}
-.consoleTab::after {
-  content: '';
-  position: absolute;
-  left: 10px;
-  right: 14px;
-  bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--line);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 380ms var(--ease);
-}
-/* the chosen service: the selected state (a white pill on the glass) */
-.consoleTab::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 8px 2px;
-  border-radius: 14px;
-  background: var(--selected-bg);
-  box-shadow: var(--selected-shadow);
-  opacity: 0;
-  transition: opacity var(--t-fast);
-}
-.consoleTab:hover {
-  color: #fff;
-}
-.consoleTab[aria-selected='true'] {
-  color: var(--selected-ink);
-}
-.consoleTab[aria-selected='true']::before {
-  opacity: 1;
-}
-.tabIcon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  transition:
-    background var(--t) var(--ease),
-    color var(--t);
-}
-.tabIcon svg {
-  width: 17px;
-  height: 17px;
-}
-.consoleTab[aria-selected='true'] .tabIcon {
-  background: var(--line);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 6px 16px -6px var(--line);
-}
-.console[data-service='cabs'] .consoleTab[aria-selected='true'] .tabIcon {
-  color: #1d1600;
-  text-shadow: none;
-}
-.consoleLinks {
-  display: flex;
-  gap: 18px;
-  flex-shrink: 0;
-}
-.consoleLinks a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.92);
-}
-.consoleLinks a:hover {
-  color: #fff;
-}
-.consoleLinks svg {
-  width: 14px;
-  height: 14px;
-}
-.consolePanel {
-  position: relative;
-  animation: panelIn 420ms var(--ease);
-}
-@keyframes panelIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 /* ==========================================================================
@@ -670,7 +486,7 @@
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 180px),
     radial-gradient(70% 60% at 100% 0%, rgba(47, 107, 255, 0.16), transparent 60%),
-    rgba(6, 10, 19, 0.5);
+    rgba(6, 10, 19, 0.95);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     inset 0 0 0 1px rgba(255, 255, 255, 0.06),
@@ -699,11 +515,12 @@
   gap: 46px;
 }
 .track {
-  position: absolute !important;
+  position: absolute;
   left: 11px;
   top: 14px;
   bottom: 14px;
-  height: auto !important;
+}
+.track > span {
   opacity: 0.85;
 }
 .station {
@@ -1028,14 +845,9 @@
    RESPONSIVE
    ========================================================================== */
 @media (max-width: 1100px) {
-  .heroGrid {
-    grid-template-columns: 1fr;
-  }
-  .board {
-    display: none;
-  }
-  .consoleLinks {
-    display: none;
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
   }
 }
 @media (max-width: 900px) {
@@ -1122,26 +934,8 @@
   }
 }
 @media (max-width: 640px) {
-  .hero {
-    min-height: auto;
-    padding: calc(var(--nav-h) + 28px) 0 22px;
-  }
   .sub {
     font-size: 16px;
-  }
-  .console {
-    padding: 4px 10px 10px;
-    border-radius: 22px;
-  }
-  .consoleTab {
-    height: 52px;
-    padding: 0 10px 0 6px;
-    font-size: 14px;
-    gap: 7px;
-  }
-  .tabIcon {
-    width: 28px;
-    height: 28px;
   }
   .trust {
     padding-top: 48px;

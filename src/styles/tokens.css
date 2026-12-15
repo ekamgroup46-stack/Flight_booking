@@ -126,7 +126,7 @@
   --sh-4: 0 44px 90px -28px rgba(0, 0, 0, 0.75), 0 14px 30px -14px rgba(0, 0, 0, 0.5);
 
   /* Glass content sheet that slides over the fixed backdrop */
-  --sheet-bg: linear-gradient(180deg, rgba(10, 15, 27, 0.08) 0px, rgba(10, 15, 27, 0.14) 520px, rgba(8, 12, 22, 0.2) 100%);
+  --sheet-bg: linear-gradient(180deg, rgba(14, 20, 34, 0.42) 0px, rgba(10, 15, 27, 0.55) 520px, rgba(8, 12, 22, 0.62) 100%);
   --sheet-radius: 40px;
 
   /* Glass */

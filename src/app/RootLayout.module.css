@@ -12,9 +12,16 @@
   top: 0;
   left: 0;
   right: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.85);
+  transform-origin: left;
+  /* starts late, so a page that opens at once never flashes a bar */
+  animation: progress 2.4s 250ms var(--ease) backwards;
 }
-.progress > span {
-  flex-direction: column;
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 /* Page enter: content rises out of a soft blur. Exit is instant so navigation never feels slow. */
@@ -34,47 +41,13 @@
   }
 }
 
-/* Line sweep under the nav on route change */
-.sweep {
-  position: fixed;
-  z-index: 102;
-  top: var(--nav-h);
-  left: 0;
-  right: 0;
-  pointer-events: none;
-  transform-origin: left;
-  animation: sweep 1100ms var(--ease-io) both;
-}
-@keyframes sweep {
-  0% {
-    transform: scaleX(0);
-    opacity: 1;
-  }
-  55% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scaleX(1);
-    opacity: 0;
-  }
-}
-
 .boot {
-  display: grid;
-  place-items: center;
   min-height: 100vh;
-}
-.bootBundle {
-  width: 120px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page,
-  .sweep {
+  .progress {
     animation: none;
-  }
-  .sweep {
-    display: none;
   }
 }

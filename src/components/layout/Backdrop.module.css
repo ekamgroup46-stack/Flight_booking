@@ -25,16 +25,24 @@
 }
 /* Pre-blurred copy: rendered once (the layer never moves), faded in with --sink. */
 .soft {
-  filter: blur(4px) saturate(1.15) brightness(0.92);
-  transform: scale(1.02);
+  filter: blur(30px) saturate(1.3) brightness(0.9);
+  transform: scale(1.12);
   opacity: var(--sink, 0);
   transition: opacity 420ms var(--ease);
 }
 .tint {
   position: absolute;
   inset: 0;
-  background: rgb(6 10 19 / calc(0.04 + var(--sink, 0) * 0.06));
+  background: rgb(6 10 19 / calc(0.04 + var(--sink, 0) * 0.26));
   transition: background-color 420ms var(--ease);
+}
+/* Results and checkout have their own near-solid navy sheet, so the photo above it stays clear. */
+body:has([data-results], [data-checkout]) .soft {
+  filter: blur(4px) saturate(1.15) brightness(0.92);
+  transform: scale(1.02);
+}
+body:has([data-results], [data-checkout]) .tint {
+  background: rgb(6 10 19 / calc(0.04 + var(--sink, 0) * 0.06));
 }
 /* Warm ambient light from the sunset side of the photo */
 .glow {

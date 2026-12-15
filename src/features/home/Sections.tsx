@@ -225,7 +225,10 @@ export function WhyUs() {
         />
         <div className={s.whyGrid}>
           <ol className={s.stations}>
-            <LineBundle vertical thickness={2} gap={3} className={s.track} />
+            {/* revealed with the steps, so the lines never stand there alone while the page loads */}
+            <span className={s.track} data-reveal aria-hidden>
+              <LineBundle vertical thickness={2} gap={3} />
+            </span>
             {PROMISES.map((p, i) => (
               <li key={p.title} className={s.station} data-reveal style={{ ['--reveal-delay' as string]: `${i * 70}ms` }}>
                 <span className={s.stationDot} aria-hidden>

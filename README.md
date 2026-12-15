@@ -20,7 +20,7 @@ Requires Node 20+ (built and tested on Node 24).
 
 | Area | Route | Highlights |
 |---|---|---|
-| Home | `/` | Split-flap departure board, glass multi-service search console, destinations index, offers, "Why Ekam", popular-routes board, stories |
+| Home | `/` | Airliner hero with the flight search (shared with `/flights`), split-flap departure board, destinations index, offers, "Why Ekam", popular-routes board, stories |
 | Flights | `/flights`, `/flights/results` | Fare-hint calendar, 30-day "when to fly" chart, round trips (outbound → return), Saver / Flexi / Super Flexi fares, filters & sorts |
 | Trains | `/trains`, `/trains/results` | Class tiles with AVL / RAC / WL + confirmation chance, quotas incl. Tatkal, route & halts drawer, PNR & live-status tools |
 | Buses | `/buses`, `/buses/results` | Lazy-loaded seat maps (2+1 sleeper decks, 2+2 seaters), women-reserved seats, boarding/dropping points |
@@ -65,7 +65,7 @@ interface accent re-points to that line on each service page (`[data-service]` i
 - **Mobile dock:** below 1080px the five services live in a fixed glossy dock at the bottom of the screen (`components/layout/BottomNav`); `--bottom-nav-h` reserves space for it.
 - Components live in `src/components` (UI kit, brand, layout, search, results). Tokens in `src/styles/tokens.css`.
 - **Layout:** fluid full-width pages with a 10% side gap from 1280px up, tapering smoothly to 20px on phones (`--gutter` in `tokens.css`).
-- **Motion:** page-enter transitions with a five-line sweep (`app/RootLayout`), inertial smooth scrolling via Lenis (`lib/smoothScroll.ts`, paused while dialogs are open), scroll-driven hero parallax, media and section reveals (`data-reveal`, `data-reveal-media`), a reading-progress line and a back-to-top button (`components/layout/ScrollUI`).
+- **Motion:** page-enter transitions (`app/RootLayout`), inertial smooth scrolling via Lenis (`lib/smoothScroll.ts`, paused while dialogs are open), scroll-driven hero parallax, media and section reveals (`data-reveal`, `data-reveal-media`), a reading-progress line and a back-to-top button (`components/layout/ScrollUI`).
 - Motion respects `prefers-reduced-motion`; focus states, ARIA tabs/combobox/dialog patterns and keyboard navigation are built in.
 
 ---

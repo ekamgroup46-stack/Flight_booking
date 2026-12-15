@@ -1,16 +1,16 @@
 import { Link } from 'react-router'
-import { BadgeCheck, CalendarClock, Luggage, ShieldCheck } from 'lucide-react'
+import { BadgeCheck } from 'lucide-react'
 import { RouteBoard } from '@/components/journeys/RouteBoard'
 import { FaqSection } from '@/components/layout/FaqSection'
 import { SectionHead } from '@/components/layout/Section'
 import { GlassSheet } from '@/components/layout/Backdrop'
-import { ServiceHero, ServicePage } from '@/components/layout/ServiceHero'
+import { ServicePage } from '@/components/layout/ServiceHero'
 import { DESTINATIONS, destinationLink } from '@/content/destinations'
 import { useDocumentTitle } from '@/hooks'
 import { formatMoney } from '@/lib/format'
 import l from '../shared/landing.module.css'
 import { FareTrend } from './FareTrend'
-import { FlightSearchForm } from './FlightSearchForm'
+import { FlightsHero } from './FlightsHero'
 
 const SPECS = [
   { title: 'Fare lock, ₹299', body: 'Hold today’s fare for 24 hours while you confirm plans. If you book, the ₹299 comes off the price.', tag: 'Held for 24h' },
@@ -24,25 +24,7 @@ export default function FlightsPage() {
 
   return (
     <ServicePage service="flights">
-      <ServiceHero
-        service="flights"
-        art="jet"
-        aside={
-          <div className={l.chips}>
-            <span>
-              <ShieldCheck /> No convenience fee
-            </span>
-            <span>
-              <Luggage /> Baggage shown upfront
-            </span>
-            <span>
-              <CalendarClock /> Free date change on Flexi
-            </span>
-          </div>
-        }
-      >
-        <FlightSearchForm />
-      </ServiceHero>
+      <FlightsHero />
       <GlassSheet>
 
       <section className={`${l.section} ${l.first}`}>

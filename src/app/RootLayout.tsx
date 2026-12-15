@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { Outlet, ScrollRestoration, useLocation, useMatches, useNavigation } from 'react-router'
-import { LineBundle } from '@/components/brand/Brand'
 import { Backdrop, sheetClass } from '@/components/layout/Backdrop'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { ConsentBanner } from '@/components/layout/ConsentBanner'
@@ -29,15 +28,7 @@ export function RootLayout() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      {navigation.state === 'loading' && (
-        <div className={s.progress} role="progressbar" aria-label="Loading page">
-          <LineBundle thickness={2} gap={0} animated />
-        </div>
-      )}
-      {/* The five lines sweep across on every page change. */}
-      <div key={`sweep-${pathname}`} className={s.sweep} aria-hidden data-print="hide">
-        <LineBundle thickness={2} gap={2} />
-      </div>
+      {navigation.state === 'loading' && <div className={s.progress} role="progressbar" aria-label="Loading page" />}
       <Backdrop hero={overlay} />
       <Navbar />
       <main id="main" className={overlay ? undefined : s.offset}>
@@ -57,10 +48,7 @@ export function RootLayout() {
   )
 }
 
+/** Shown for a moment while the first page's code loads: just the dark page, no animation. */
 export function AppLoading() {
-  return (
-    <div className={s.boot}>
-      <LineBundle thickness={3} gap={3} animated className={s.bootBundle} />
-    </div>
-  )
+  return <div className={s.boot} aria-busy="true" />
 }
