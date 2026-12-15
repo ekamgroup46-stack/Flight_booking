@@ -1,0 +1,23 @@
+import { setSessionExpiredHandler } from '@/lib/api/http'
+import { bookingKeys } from '@/services/bookings/api'
+import { isDemo, refreshAccount, switchAccount } from '@/store/account'
+import { useAuthStore } from '@/store/auth.store'
+import { toast } from '@/store/toast.store'
+import { queryClient } from './queryClient'
+
+/** With a backend: loads the account, and starts clean whenever a different person is logged in. */
+export function startLiveSession() {
+  if (isDemo) return
+  setSessionExpiredHandler((token) => {
+    // several requests can fail at once; only the first one ends the session
+    if (useAuthStore.getState().token !== token) return
+    useAuthStore.setState({ user: null, token: null })
+    toast.info('Please log in again', 'Your login has expired.')
+  })
+  useAuthStore.subscribe((now, before) => {
+    if (now.token === before.token) return
+    void queryClient.resetQueries({ queryKey: bookingKeys.all })
+    void switchAccount()
+  })
+  void refreshAccount()
+}

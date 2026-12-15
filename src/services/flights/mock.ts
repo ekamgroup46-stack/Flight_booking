@@ -253,6 +253,15 @@ export function mockFareCalendar(from: string, to: string, dates: string[], cabi
   })
 }
 
+/** Seats the airline has already sold on one departure: a single-aisle cabin, stable per flight. */
+export function mockTakenSeats(flight: string, at: string): string[] {
+  const rng = createRng(`seatmap|${flight}|${at}`)
+  const taken: string[] = []
+  for (let row = 1; row <= 30; row++)
+    for (const letter of ['F', 'E', 'D', 'C', 'B', 'A']) if (rng.chance(row <= 3 || row === 12 || row === 13 ? 0.55 : 0.42)) taken.push(`${row}${letter}`)
+  return taken
+}
+
 export function arrivalDayOffset(f: Flight): number {
   return diffInDays(dateOf(f.arriveAt), dateOf(f.departAt))
 }

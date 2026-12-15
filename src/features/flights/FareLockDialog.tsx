@@ -8,6 +8,7 @@ import { ROUTES } from '@/config/routes'
 import { formatMoney } from '@/lib/format'
 import { computePricing } from '@/services/bookings/pricing'
 import type { CheckoutItem } from '@/services/bookings/types'
+import { isDemo } from '@/store/account'
 import { useFareLocksStore } from '@/store/fareLocks.store'
 import { notify } from '@/store/notifications.store'
 import { toast } from '@/store/toast.store'
@@ -18,8 +19,8 @@ const { fee, hours } = appConfig.booking.fareLock
 
 /**
  * Fare lock: pay a small fee to hold this fare for a day; the fee comes off the price when you book from the
- * lock (Account → Fare locks, or the bell). Prototype: the fee is taken from Ekam Wallet if it covers it,
- * otherwise it is recorded without any payment.
+ * lock (Account → Fare locks, or the bell). The fee is taken from Ekam Wallet if that covers it. With a backend
+ * the lock, its price and the fee are handled there; in demo mode it all stays on this device.
  */
 export function FareLockDialog({ item, label, fareName, onClose }: { item: CheckoutItem | null; label: string; fareName: string; onClose: () => void }) {
   const add = useFareLocksStore((st) => st.add)
@@ -30,20 +31,21 @@ export function FareLockDialog({ item, label, fareName, onClose }: { item: Check
   const price = item ? computePricing(item, []).total : 0
   const fromWallet = balance >= fee
 
-  const lock = () => {
+  const lock = async () => {
     if (!item) return
     setBusy(true)
-    // a short pause stands in for the payment round-trip
-    setTimeout(() => {
-      const expiresAt = Date.now() + hours * 3_600_000
-      const l = add({ label, fareName, price, fee, expiresAt, item })
+    // in demo mode a short pause stands in for the payment round-trip
+    if (isDemo) await new Promise((done) => setTimeout(done, 700))
+    const l = await add({ label, fareName, price, fee, expiresAt: Date.now() + hours * 3_600_000, item })
+    setBusy(false)
+    if (!l) return
+    if (isDemo) {
       if (fromWallet) record('payment', `Fare lock · ${label}`, -fee)
       notify({ kind: 'lock', title: `Fare locked at ${formatMoney(price)}`, body: `${label} · ${fareName}. Book within ${hours} hours; the ${formatMoney(fee)} fee comes off the price.`, href: ROUTES.fareLocks, key: `lock:${l.id}` })
-      toast.success(`Fare locked for ${hours} hours`, `${formatMoney(price)} is held for you. Find it under Account → Fare locks.`)
-      setBusy(false)
-      onClose()
-      navigate(ROUTES.fareLocks)
-    }, 700)
+    }
+    toast.success(`Fare locked for ${hours} hours`, `${formatMoney(l.price)} is held for you. Find it under Account → Fare locks.`)
+    onClose()
+    navigate(ROUTES.fareLocks)
   }
 
   return (

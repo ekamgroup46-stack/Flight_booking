@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, CircleAlert, Lock, LogIn, RefreshCw, ShieldCheck } from 'lucide-react'
 import { LineBundle } from '@/components/brand/Brand'
 import { Button, ButtonLink } from '@/components/ui/Button'
@@ -11,11 +12,12 @@ import { ROUTES } from '@/config/routes'
 import { SERVICES } from '@/config/services'
 import { useDocumentTitle } from '@/hooks'
 import { smoothScroll } from '@/lib/smoothScroll'
-import { getErrorMessage } from '@/lib/api/errors'
+import { ApiError, getErrorMessage } from '@/lib/api/errors'
 import { formatMoney } from '@/lib/format'
 import { hasErrors, type Errors } from '@/lib/validation'
-import { useCreateBooking } from '@/services/bookings/api'
+import { bookingsApi, useCreateBooking } from '@/services/bookings/api'
 import { computePricing } from '@/services/bookings/pricing'
+import { flightKeys, flightsApi } from '@/services/flights/api'
 import { useAuthStore } from '@/store/auth.store'
 import { useCheckoutStore, type CheckoutDraft } from '@/store/checkout.store'
 import { toast } from '@/store/toast.store'
@@ -60,16 +62,39 @@ function Checkout({ draft }: { draft: CheckoutDraft }) {
   const pricing = useMemo(() => computePricing(draft.item, draft.addons, draft.coupon), [draft.item, draft.addons, draft.coupon])
   const create = useCreateBooking()
   const clear = useCheckoutStore((st) => st.clear)
-  const extendHold = useCheckoutStore((st) => st.extendHold)
+  const refreshFare = useCheckoutStore((st) => st.refreshFare)
+  const setSeat = useCheckoutStore((st) => st.setSeat)
   const user = useAuthStore((st) => st.user)
   const walletBalance = useWalletStore((st) => st.balance)
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const service = SERVICES[draft.item.service]
 
   const goTo = (i: number) => {
     setStep(i)
     setErrors({})
     smoothScroll.to(0)
+  }
+
+  /** Asks for today's price of the same selection and holds it for another 15 minutes. */
+  const reprice = useMutation({
+    mutationFn: () => bookingsApi.reprice(draft.item, draft.travellers),
+    onSuccess: (item) => {
+      const total = computePricing(item, draft.addons, draft.coupon).total
+      refreshFare(item)
+      setExpired(false)
+      if (total === pricing.total) toast.success('Fare re-confirmed', `Still ${formatMoney(total)} — held for another 15 minutes.`)
+      else toast.info('The fare has changed', `Now ${formatMoney(total)}, it was ${formatMoney(pricing.total)}. Held for another 15 minutes.`)
+    },
+    onError: (e) => toast.error('Couldn’t refresh the fare', getErrorMessage(e)),
+  })
+
+  /** Someone else got a chosen seat first: loads the seat map again, frees the seats that are gone, and shows it. */
+  const pickSeatsAgain = async () => {
+    const { reference, from } = draft.item.segments[0]
+    const taken = await queryClient.fetchQuery({ queryKey: flightKeys.seats(reference, from.at), queryFn: () => flightsApi.takenSeats(reference, from.at), staleTime: 0 })
+    for (const t of draft.travellers) if (t.seat && taken.includes(t.seat)) setSeat(t.id, undefined, 0)
+    goTo(1)
   }
 
   const next = () => {
@@ -99,6 +124,7 @@ function Checkout({ draft }: { draft: CheckoutDraft }) {
     }
     create.mutate(
       {
+        requestId: draft.id,
         item: draft.item,
         travellers: draft.travellers,
         contact: draft.contact,
@@ -106,7 +132,9 @@ function Checkout({ draft }: { draft: CheckoutDraft }) {
         cargo: draft.item.details === 'cargo' ? draft.cargo : undefined,
         addons: draft.addons,
         coupon: draft.coupon,
+        expectedTotal: pricing.total,
         payment: { method: payment.method, label: paymentLabel(payment) },
+        saveTravellers: draft.saveTravellers ?? true,
         simulateDecline: payment.method === 'card' && payment.card.number.replace(/\D/g, '').endsWith('0002'),
       },
       {
@@ -114,6 +142,11 @@ function Checkout({ draft }: { draft: CheckoutDraft }) {
           afterBooking(booking, { saveTravellers: draft.saveTravellers ?? true })
           navigate(ROUTES.confirmation(booking.id), { replace: true })
           setTimeout(clear, 0)
+        },
+        onError: (e) => {
+          const code = e instanceof ApiError ? e.code : ''
+          if (code === 'PRICE_CHANGED') reprice.mutate()
+          if (code === 'SEAT_TAKEN' && draft.item.service === 'flights') void pickSeatsAgain()
         },
       },
     )
@@ -207,11 +240,8 @@ function Checkout({ draft }: { draft: CheckoutDraft }) {
             <Button
               variant="primary"
               iconLeft={<RefreshCw />}
-              onClick={() => {
-                extendHold()
-                setExpired(false)
-                toast.success('Fare re-confirmed', `Still ${formatMoney(pricing.total)} — held for another 15 minutes.`)
-              }}
+              loading={reprice.isPending}
+              onClick={() => reprice.mutate()}
             >
               Refresh fare
             </Button>

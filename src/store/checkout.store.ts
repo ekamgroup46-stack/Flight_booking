@@ -44,7 +44,8 @@ interface CheckoutState {
   setCargoParty: (party: 'sender' | 'receiver', patch: Partial<CargoParty>) => void
   toggleAddon: (id: string) => void
   setCoupon: (coupon?: AppliedCoupon) => void
-  extendHold: () => void
+  /** The item at today's price, held for another round. */
+  refreshFare: (item: CheckoutItem) => void
   clear: () => void
 }
 
@@ -120,7 +121,7 @@ export const useCheckoutStore = create<CheckoutState>()(
             : s,
         ),
       setCoupon: (coupon) => set((s) => (s.draft ? { draft: { ...s.draft, coupon } } : s)),
-      extendHold: () => set((s) => (s.draft ? { draft: { ...s.draft, holdUntil: Date.now() + appConfig.booking.holdMinutes * 60_000 } } : s)),
+      refreshFare: (item) => set((s) => (s.draft ? { draft: { ...s.draft, item, holdUntil: Date.now() + appConfig.booking.holdMinutes * 60_000 } } : s)),
       clear: () => set({ draft: null }),
     }),
     { name: 'ekam.checkout', storage: createJSONStorage(() => sessionStorage), version: 1 },

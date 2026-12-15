@@ -1,8 +1,9 @@
-# Ekam — multi-modal travel booking (frontend, phase 1)
+# Ekam — multi-modal travel booking
 
 **Ekam** (एकम्, Sanskrit for *one*) is one place to search, compare and book **flights, trains, buses, cabs and cargo**.
-This repository is the phase-1 build: the complete website design and frontend booking flows, running on
-realistic mock data behind a backend-ready API layer. No live supplier APIs or payment gateways are connected yet.
+This repository holds the website and, in [`backend/`](backend/README.md), its API and database. The website runs in
+**demo mode** by default (mock data in the browser, no backend needed) or against the API. No live supplier APIs,
+payment gateway or SMS provider are connected yet.
 
 ```bash
 npm install
@@ -40,7 +41,7 @@ results pages are shareable and survive refresh.
 |---|---|
 | Error states | Append `?simulate=error` to any URL (or set `VITE_MOCK_FAILURE_RATE`) |
 | Payment decline | Card number ending in **0002**, e.g. `4000 0000 0000 0002`. `4111 1111 1111 1111` succeeds |
-| Login | Mobile OTP is **123456**; email login accepts any 6+ character password |
+| Login | Mobile OTP is **123456** (also with the backend while SMS is simulated); in demo mode email login accepts any 6+ character password |
 | Coupons | `EKAMFIRST`, `FLYHIGH`, `WINTER25`, `RAILJOY`, `NIGHTOWL`, `RIDE150`, `ROADTRIP`, `SHIPSMART`, `UPIFAST` (each validates service, tags and minimum amount) |
 | Tracking | `EKC204611238`, `EKC981200457`, `EKC550019874` — or the tracking ID of a cargo booking you make |
 | Reset demo data | Clear site data (localStorage keys start with `ekam.`) |
@@ -81,7 +82,8 @@ src/
     <service>/    types.ts · api.ts (fetchers + React Query hooks) · mock.ts · query.ts (URL ⇄ params)
                   filters.ts · checkout.ts (selection → CheckoutItem)
     bookings/     booking contract, pricing, mock backend · offers/ · auth/ · locations/ · support/
-  store/          Zustand: checkout draft (sessionStorage), auth session, recent searches, toasts
+    account/      the account on the backend (not used in demo mode)
+  store/          Zustand: checkout draft (sessionStorage), auth session, account stores, recent searches, toasts
   content/        marketing copy & editorial data (CMS-ready, typed)
   components/     reusable UI — ui/, brand/, layout/, search/, results/, offers/, journeys/
   features/       pages, grouped by feature (home, flights, trains, buses, cabs, cargo, checkout, bookings, …)
@@ -95,31 +97,23 @@ The mock transport simulates latency, cancellation and failures, so UI states be
 tags. Checkout, confirmation and My Bookings only ever read that contract, so adding a sixth service means writing one
 adapter, not a new checkout. Totals are computed in one place (`services/bookings/pricing.ts`).
 
-### Connecting real APIs
+### Running with the backend
 
-1. Copy `.env.example` to `.env.local` and set `VITE_USE_MOCKS=false` and `VITE_API_BASE_URL`.
-2. Implement these endpoints (request/response shapes are the TypeScript types in each `services/<domain>/types.ts`):
+```bash
+cd backend && npm install && npm run dev     # the API on http://127.0.0.1:8080
+```
 
-| Domain | Endpoints |
-|---|---|
-| Locations | `GET /locations/search?kind=&q=` |
-| Flights | `GET /flights/search`, `GET /flights/fare-calendar` |
-| Trains | `GET /trains/search`, `GET /trains/date-summary`, `GET /trains/pnr/:pnr`, `GET /trains/:number/live` |
-| Buses | `GET /buses/search`, `GET /buses/:id/seats` |
-| Cabs | `GET /cabs/quote` |
-| Cargo | `GET /cargo/quotes`, `GET /cargo/shipments/:trackingId` |
-| Offers | `GET /offers`, `POST /offers/validate` |
-| Bookings | `GET /bookings`, `GET /bookings/:id`, `POST /bookings`, `GET /bookings/:id/cancellation-quote`, `POST /bookings/:id/cancel` |
-| Auth | `POST /auth/otp`, `POST /auth/otp/verify`, `POST /auth/login` |
-| Support | `POST /support/tickets` |
+Put `VITE_USE_MOCKS=false` in `.env.local` at the top of the repository and run `npm run dev` in a second terminal:
+`/api` is passed on to the API. Bookings, login, wallet, travellers, fare locks, alerts and notifications then live
+in its database instead of this browser. Endpoints, settings and the rules the server enforces are in
+[`backend/README.md`](backend/README.md).
 
-3. Payments: `POST /bookings` currently represents "payment captured + booking created". When a gateway is added, create
-   a payment intent before it and confirm on the gateway callback — only `features/checkout/PaymentStep.tsx` and
-   `bookingsApi.create` need to change.
-4. Errors should return `{ message, code }` with an HTTP status; `lib/api/http.ts` normalises them into `ApiError`, which every
-   error state already renders. The session token is sent as `Authorization: Bearer …`.
-
-During local development you can proxy `/api` to your backend in `vite.config.ts`.
+- `lib/api/http.ts` is the only place that calls `fetch`. Errors are `{ message, code }`, normalised into `ApiError`,
+  which every error state renders.
+- Each `checkout.ts` adds a `source` to its `CheckoutItem` (the search and the chosen ids). The API rebuilds the item
+  and its price from it, so a price changed in the browser is refused.
+- `store/account.ts` keeps the wallet, travellers, fare-lock, alert and notification stores in step with
+  `GET /account`; `app/liveSession.ts` reloads them when someone logs in or out.
 
 ---
 

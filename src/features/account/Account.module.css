@@ -223,6 +223,11 @@
   max-width: 720px;
   padding: 4px 0 0;
 }
+.formError {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--bad);
+}
 .formGrid {
   display: grid;
   grid-template-columns: 1fr 1fr 110px;

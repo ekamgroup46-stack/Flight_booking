@@ -25,6 +25,13 @@ export function setAuthTokenProvider(provider: () => string | null) {
   getAuthToken = provider
 }
 
+let onSessionExpired: (token: string) => void = () => {}
+
+/** Called with the token the backend no longer accepts (it ran out, or was logged out elsewhere). */
+export function setSessionExpiredHandler(handler: (token: string) => void) {
+  onSessionExpired = handler
+}
+
 function buildUrl(path: string, query?: Query): string {
   const base = appConfig.api.baseUrl.replace(/\/$/, '')
   const url = `${base}${path.startsWith('/') ? path : `/${path}`}`
@@ -61,6 +68,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     const data: unknown = res.status === 204 ? undefined : await res.json().catch(() => undefined)
     if (!res.ok) {
       const payload = (data ?? {}) as { message?: string; code?: string }
+      if (token && payload.code === 'SESSION_EXPIRED') onSessionExpired(token)
       throw new ApiError(payload.message ?? res.statusText, res.status, payload.code, data)
     }
     return data as T
@@ -79,6 +87,8 @@ export const http = {
     request<T>(path, { ...init, method: 'GET', query }),
   post: <T>(path: string, body?: unknown, init?: Omit<RequestOptions, 'method' | 'body'>) =>
     request<T>(path, { ...init, method: 'POST', body }),
+  put: <T>(path: string, body?: unknown, init?: Omit<RequestOptions, 'method' | 'body'>) =>
+    request<T>(path, { ...init, method: 'PUT', body }),
   patch: <T>(path: string, body?: unknown, init?: Omit<RequestOptions, 'method' | 'body'>) =>
     request<T>(path, { ...init, method: 'PATCH', body }),
   delete: <T>(path: string, init?: Omit<RequestOptions, 'method'>) =>

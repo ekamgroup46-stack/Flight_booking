@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { setAuthTokenProvider } from '@/lib/api/http'
-import type { Session, User } from '@/services/auth/api'
+import { authApi, type Session, type User } from '@/services/auth/api'
 
 interface AuthState {
   user: User | null
@@ -12,11 +12,16 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
       token: null,
       setSession: ({ user, token }) => set({ user, token }),
-      logout: () => set({ user: null, token: null }),
+      logout: () => {
+        const { token } = get()
+        set({ user: null, token: null })
+        // the token is already gone from this device; offline, the backend's copy simply runs out
+        if (token) authApi.logout(token).catch(() => {})
+      },
     }),
     { name: 'ekam.auth', storage: createJSONStorage(() => localStorage), version: 1 },
   ),

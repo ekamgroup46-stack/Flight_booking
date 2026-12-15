@@ -14,7 +14,7 @@ import { formatDate, formatDuration, formatMoney } from '@/lib/format'
 import { bookingTab, useCheckIn, useReschedule, useRescheduleQuote } from '@/services/bookings/api'
 import { CHECKIN_CLOSES_MIN, CHECKIN_OPENS_HOURS, checkinState, driverFor, tripProgress } from '@/services/bookings/trip'
 import type { Booking } from '@/services/bookings/types'
-import { notify } from '@/store/notifications.store'
+import { notify, notifyOrRefresh } from '@/store/notifications.store'
 import { toast } from '@/store/toast.store'
 import s from './MyBookings.module.css'
 
@@ -159,7 +159,7 @@ function RescheduleDialog({ booking, onClose }: { booking: Booking; onClose: () 
                 {
                   onSuccess: (b) => {
                     toast.success('Date changed', `${b.item.title} now flies on ${formatDate(dateOf(b.item.start), 'medium')}.`)
-                    notify({ kind: 'booking', title: `Date changed · ${b.item.title}`, body: `New date ${formatDate(dateOf(b.item.start), 'medium')}.${q?.toPay ? ` Paid ${formatMoney(q.toPay)}.` : ''}`, href: withQuery(ROUTES.bookings, { tab: 'upcoming' }) })
+                    notifyOrRefresh({ kind: 'booking', title: `Date changed · ${b.item.title}`, body: `New date ${formatDate(dateOf(b.item.start), 'medium')}.${q?.toPay ? ` Paid ${formatMoney(q.toPay)}.` : ''}`, href: withQuery(ROUTES.bookings, { tab: 'upcoming' }) })
                     onClose()
                   },
                   onError: (e) => toast.error('Couldn’t change the date', getErrorMessage(e)),

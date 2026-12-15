@@ -1,11 +1,14 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { randomCode } from '@/lib/random'
+import { accountStorage } from '@/lib/storage'
+import { accountApi } from '@/services/account/api'
+import { isDemo, onAccount, refreshAccount, saveAccount } from './account'
 
 /**
- * The notifications centre (the bell in the header). Filled by things that happen on this device:
- * bookings, cancellations, price alerts, fare locks, check-in reminders and wallet credits.
- * Push / SMS / email delivery is a backend job.
+ * The notifications centre (the bell in the header): bookings, cancellations, fare locks, check-in reminders
+ * and wallet credits. With a backend, the notices about things it does (a booking, a refund, a lock) come from
+ * there; the site only adds the reminders it works out itself. Push / SMS / email delivery is still to be built.
  */
 export type NoticeKind = 'booking' | 'cancel' | 'alert' | 'lock' | 'checkin' | 'wallet' | 'offer'
 
@@ -33,30 +36,54 @@ interface NotificationsState {
 
 const MAX = 40
 
+const WELCOME: AppNotice = {
+  id: 'welcome',
+  at: Date.now() - 2 * 86_400_000,
+  kind: 'offer',
+  title: 'Welcome to Ekam',
+  body: 'Your ₹250 welcome bonus is in your wallet. It works on any booking, with no minimum.',
+  href: '/account/wallet',
+  read: false,
+}
+
 export const useNotificationsStore = create<NotificationsState>()(
   persist(
-    (set) => ({
-      items: [
-        {
-          id: 'welcome',
-          at: Date.now() - 2 * 86_400_000,
-          kind: 'offer',
-          title: 'Welcome to Ekam',
-          body: 'Your ₹250 welcome bonus is in your wallet. It works on any booking, with no minimum.',
-          href: '/account/wallet',
-          read: false,
-        },
-      ],
-      push: (n) =>
-        set((s) => (n.key && s.items.some((x) => x.key === n.key) ? s : { items: [{ ...n, id: randomCode(8), at: Date.now(), read: false }, ...s.items].slice(0, MAX) })),
-      markRead: (id) => set((s) => ({ items: s.items.map((x) => (x.id === id ? { ...x, read: true } : x)) })),
-      markAllRead: () => set((s) => ({ items: s.items.map((x) => ({ ...x, read: true })) })),
-      remove: (id) => set((s) => ({ items: s.items.filter((x) => x.id !== id) })),
-      clear: () => set({ items: [] }),
+    (set, get) => ({
+      items: isDemo ? [WELCOME] : [],
+      push: (n) => {
+        if (n.key && get().items.some((x) => x.key === n.key)) return
+        set((s) => ({ items: [{ ...n, id: randomCode(8), at: Date.now(), read: false }, ...s.items].slice(0, MAX) }))
+        void saveAccount(() => accountApi.addNotice(n))
+      },
+      markRead: (id) => {
+        if (get().items.find((x) => x.id === id)?.read) return
+        set((s) => ({ items: s.items.map((x) => (x.id === id ? { ...x, read: true } : x)) }))
+        void saveAccount(() => accountApi.readNotices(id))
+      },
+      markAllRead: () => {
+        set((s) => ({ items: s.items.map((x) => ({ ...x, read: true })) }))
+        void saveAccount(() => accountApi.readNotices())
+      },
+      remove: (id) => {
+        set((s) => ({ items: s.items.filter((x) => x.id !== id) }))
+        void saveAccount(() => accountApi.removeNotices(id))
+      },
+      clear: () => {
+        set({ items: [] })
+        void saveAccount(() => accountApi.removeNotices())
+      },
     }),
-    { name: 'ekam.notifications', storage: createJSONStorage(() => localStorage), version: 1 },
+    { name: 'ekam.notifications', storage: createJSONStorage(accountStorage), version: 1 },
   ),
 )
 
+onAccount(({ notifications }) => useNotificationsStore.setState({ items: notifications }))
+
 /** Adds a notice from anywhere (event handlers, mutation callbacks). */
 export const notify = (n: Omit<AppNotice, 'id' | 'at' | 'read'>) => useNotificationsStore.getState().push(n)
+
+/** For something the backend has just done and noted itself (a refund, a date change): loads its notice, or adds `n` in demo mode. */
+export function notifyOrRefresh(n: Omit<AppNotice, 'id' | 'at' | 'read'>) {
+  if (isDemo) notify(n)
+  else void refreshAccount()
+}

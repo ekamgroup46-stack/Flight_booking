@@ -10,7 +10,8 @@ import { useDocumentTitle, useNow } from '@/hooks'
 import { getErrorMessage } from '@/lib/api/errors'
 import { cleanPhone } from '@/lib/phone'
 import { isEmail, isIndianMobile } from '@/lib/validation'
-import { authApi, DEMO_OTP, type Session } from '@/services/auth/api'
+import { authApi, type Session } from '@/services/auth/api'
+import { isDemo } from '@/store/account'
 import { useAuthStore } from '@/store/auth.store'
 import { toast } from '@/store/toast.store'
 import s from './Auth.module.css'
@@ -134,7 +135,11 @@ export default function AuthPage() {
                 </p>
                 <OtpInput value={code} onChange={setCode} invalid={!!error} />
                 <p className={s.hint}>
-                  Demo mode: use <b className="mono">{DEMO_OTP}</b> ·{' '}
+                  {requestOtp.data?.demoCode && (
+                    <>
+                      Demo mode: use <b className="mono">{requestOtp.data.demoCode}</b> ·{' '}
+                    </>
+                  )}
                   {resendIn ? (
                     `Resend in ${resendIn}s`
                   ) : (
@@ -149,7 +154,7 @@ export default function AuthPage() {
                 <Field label="Email" htmlFor="auth.email">
                   <Input id="auth.email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} icon={<Mail />} />
                 </Field>
-                <Field label="Password" htmlFor="auth.password" hint="Demo mode: any password of 6+ characters">
+                <Field label="Password" htmlFor="auth.password" hint={isDemo ? 'Demo mode: any password of 6+ characters' : 'No password yet? Log in with Mobile OTP, then set one under Your account.'}>
                   <Input id="auth.password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} icon={<Lock />} />
                 </Field>
               </>

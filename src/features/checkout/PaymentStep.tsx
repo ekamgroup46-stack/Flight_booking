@@ -8,6 +8,8 @@ import { ROUTES } from '@/config/routes'
 import { cn } from '@/lib/cn'
 import { addDays, todayISO } from '@/lib/dates'
 import { formatDate, formatMoney } from '@/lib/format'
+import { isDemo } from '@/store/account'
+import { useAuthStore } from '@/store/auth.store'
 import { useWalletStore } from '@/store/wallet.store'
 import { isUpiId, luhn, type Errors } from '@/lib/validation'
 import type { PaymentMethod } from '@/services/bookings/types'
@@ -120,6 +122,9 @@ const formatCard = (v: string) =>
 
 export function PaymentStep({ value, onChange, errors, total }: { value: PaymentState; onChange: (p: PaymentState) => void; errors: Errors; total: number }) {
   const walletBalance = useWalletStore((st) => st.balance)
+  const user = useAuthStore((st) => st.user)
+  // the real wallet belongs to an account, so a guest has none
+  const hasWallet = isDemo || !!user
   const set = (patch: Partial<PaymentState>) => onChange({ ...value, ...patch })
   const setCard = (patch: Partial<PaymentState['card']>) => set({ card: { ...value.card, ...patch } })
 
@@ -164,7 +169,7 @@ export function PaymentStep({ value, onChange, errors, total }: { value: Payment
                   </span>
                   <span className={s.methodText}>
                     <strong>{m.label}</strong>
-                    <span>{m.id === 'wallet' ? `${formatMoney(walletBalance)} available` : m.sub}</span>
+                    <span>{m.id !== 'wallet' ? m.sub : hasWallet ? `${formatMoney(walletBalance)} available` : 'Log in to use it'}</span>
                   </span>
                   <ChevronRight className={s.methodChev} aria-hidden />
                 </button>
@@ -295,8 +300,8 @@ export function PaymentStep({ value, onChange, errors, total }: { value: Payment
               <div className={s.wallet}>
                 <Wallet />
                 <div>
-                  <strong>Ekam Wallet · {formatMoney(walletBalance)} available</strong>
-                  <span>{total > walletBalance ? `Add ${formatMoney(total - walletBalance)} or choose another method.` : 'Pays instantly, refunds land back in seconds.'}</span>
+                  <strong>{hasWallet ? `Ekam Wallet · ${formatMoney(walletBalance)} available` : 'Log in to pay with Ekam Wallet'}</strong>
+                  <span>{!hasWallet ? 'New members start with ₹250. Or choose another method.' : total > walletBalance ? `Add ${formatMoney(total - walletBalance)} or choose another method.` : 'Pays instantly, refunds land back in seconds.'}</span>
                   {errors.wallet && <em>{errors.wallet}</em>}
                 </div>
               </div>

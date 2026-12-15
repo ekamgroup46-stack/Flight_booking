@@ -27,6 +27,9 @@ function segmentsOf(f: Flight): ItinerarySegment[] {
   })
 }
 
+/** Results from a nearby airport carry their route in front of the id ("BLR-GOX:…"), to stay unique in one list. */
+const supplierId = (f: Flight) => f.id.slice(f.id.indexOf(':') + 1)
+
 export function flightToCheckoutItem({ params, outbound, outboundFare, inbound, inboundFare }: Selection): CheckoutItem {
   const from = findAirport(params.from)
   const to = findAirport(params.to)
@@ -75,5 +78,6 @@ export function flightToCheckoutItem({ params, outbound, outboundFare, inbound, 
       Fare: fareName,
       ...(params.fare !== 'regular' ? { 'Special fare': SPECIAL_FARE_LABEL[params.fare] } : {}),
     },
+    source: { service: 'flights', params, outbound: supplierId(outbound), outboundFare: outboundFare.id, inbound: inbound && supplierId(inbound), inboundFare: inboundFare?.id },
   }
 }

@@ -53,5 +53,6 @@ export function busToCheckoutItem(
       Boarding: `${boarding.name} · ${timeOf(boarding.at)}`,
       Dropping: `${dropping.name} · ${timeOf(dropping.at)}`,
     },
+    source: { service: 'buses', params, bus: bus.id, seats: seats.map((s) => s.id), boarding: boarding.id, dropping: dropping.id },
   }
 }

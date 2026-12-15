@@ -1,20 +1,25 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Bell, BellRing, CheckCheck, Copy, Gift, Lock, MessageCircle, Plus, Share2, Sparkles, Trash2, UserRound, Wallet, X } from 'lucide-react'
+import { useMutation } from '@tanstack/react-query'
+import { Bell, BellRing, CheckCheck, Copy, Gift, KeyRound, Lock, LogIn, Mail, MessageCircle, Plus, Share2, Sparkles, Trash2, UserRound, Wallet, X } from 'lucide-react'
 import { SectionHead } from '@/components/layout/Section'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Badge, Tabs } from '@/components/ui/Display'
 import { EmptyState } from '@/components/ui/Feedback'
 import { Field, Input, Segmented } from '@/components/ui/Field'
 import { appConfig } from '@/config/app.config'
-import { ROUTES } from '@/config/routes'
+import { ROUTES, withQuery } from '@/config/routes'
 import { useDocumentTitle, useNow } from '@/hooks'
+import { getErrorMessage } from '@/lib/api/errors'
 import { cn } from '@/lib/cn'
 import { toLocalDateTime } from '@/lib/dates'
 import { copyToClipboard } from '@/lib/files'
 import { formatDateTime, formatMoney } from '@/lib/format'
 import { hashString } from '@/lib/random'
+import { isEmail } from '@/lib/validation'
+import { authApi, type User } from '@/services/auth/api'
 import type { Traveller } from '@/services/bookings/types'
+import { isDemo, refreshAccount } from '@/store/account'
 import { useAlertsStore } from '@/store/alerts.store'
 import { useAuthStore } from '@/store/auth.store'
 import { isLockLive, itemFromLock, useFareLocksStore } from '@/store/fareLocks.store'
@@ -26,16 +31,20 @@ import { NoticeList } from '@/components/layout/NoticeList'
 import { useStartCheckout } from '../checkout/useStartCheckout'
 import s from './Account.module.css'
 
-type Tab = 'wallet' | 'travellers' | 'fare-locks' | 'refer' | 'notifications'
-const TABS: Tab[] = ['wallet', 'travellers', 'fare-locks', 'refer', 'notifications']
+type Tab = 'wallet' | 'travellers' | 'fare-locks' | 'refer' | 'notifications' | 'login'
+const TABS: Tab[] = ['wallet', 'travellers', 'fare-locks', 'refer', 'notifications', 'login']
 const { rewards } = appConfig
 
 /** The account hub: one tab per section, the tab in the URL (/account/wallet …) so menus can deep-link. */
 export default function AccountPage() {
   const { tab: raw } = useParams()
-  const tab: Tab = TABS.includes(raw as Tab) ? (raw as Tab) : 'wallet'
   const navigate = useNavigate()
   const user = useAuthStore((st) => st.user)
+  // demo mode has no real passwords to set
+  const member = isDemo ? null : user
+  const tab: Tab = TABS.includes(raw as Tab) && (raw !== 'login' || member) ? (raw as Tab) : 'wallet'
+  // things change elsewhere too: another device, a refund
+  useEffect(() => void refreshAccount(), [])
   const unread = useNotificationsStore((st) => st.items.filter((n) => !n.read).length)
   const locks = useFareLocksStore((st) => st.locks.filter((l) => isLockLive(l)).length)
   useDocumentTitle('Your account')
@@ -52,6 +61,7 @@ export default function AccountPage() {
           { id: 'fare-locks', label: 'Fare locks', meta: locks || undefined },
           { id: 'refer', label: 'Refer & earn' },
           { id: 'notifications', label: 'Notifications', meta: unread || undefined },
+          ...(member ? [{ id: 'login' as const, label: 'Login & password' }] : []),
         ]}
       />
       <div className={s.body}>
@@ -60,21 +70,33 @@ export default function AccountPage() {
         {tab === 'fare-locks' && <FareLocksTab />}
         {tab === 'refer' && <ReferTab />}
         {tab === 'notifications' && <NotificationsTab />}
+        {tab === 'login' && member && <LoginTab user={member} />}
       </div>
     </div>
   )
 }
 
 function WalletTab() {
-  const { balance, points, entries, record, redeemPoints } = useWalletStore()
+  const { balance, points, entries, topUp, redeemPoints } = useWalletStore()
+  const user = useAuthStore((st) => st.user)
   const [amount, setAmount] = useState('')
-  const topUp = (e: FormEvent) => {
+  const [busy, setBusy] = useState<'top-up' | 'redeem' | null>(null)
+  const addMoney = async (e: FormEvent) => {
     e.preventDefault()
     const n = Number(amount)
     if (!(n >= 100 && n <= 10_000)) return toast.error('Add between ₹100 and ₹10,000')
-    record('topup', 'Added money (demo)', n)
+    setBusy('top-up')
+    const added = await topUp(n)
+    setBusy(null)
+    if (!added) return
     setAmount('')
     toast.success(`${formatMoney(n)} added`, 'Prototype: no money moved.')
+  }
+  const redeem = async () => {
+    setBusy('redeem')
+    const cash = await redeemPoints()
+    setBusy(null)
+    if (cash) toast.success(`${formatMoney(cash)} added to Ekam Cash`, 'Your points are now money in your wallet.')
   }
   return (
     <>
@@ -85,12 +107,18 @@ function WalletTab() {
           </span>
           <strong className={s.big}>{formatMoney(balance)}</strong>
           <span className={s.cardSub}>Spend it on any booking: pick Ekam Wallet at payment. Refunds of wallet payments land back here instantly.</span>
-          <form className={s.topUp} onSubmit={topUp}>
-            <Input inputMode="numeric" placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 5))} aria-label="Amount to add" suffix="₹" />
-            <Button type="submit" variant="accent" iconLeft={<Plus />}>
-              Add money
-            </Button>
-          </form>
+          {isDemo || user ? (
+            <form className={s.topUp} onSubmit={addMoney}>
+              <Input inputMode="numeric" placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 5))} aria-label="Amount to add" suffix="₹" />
+              <Button type="submit" variant="accent" iconLeft={<Plus />} loading={busy === 'top-up'}>
+                Add money
+              </Button>
+            </form>
+          ) : (
+            <ButtonLink to={withQuery(ROUTES.login, { next: ROUTES.wallet })} variant="accent" iconLeft={<LogIn />}>
+              Log in to use your wallet
+            </ButtonLink>
+          )}
         </section>
         <section className={s.card}>
           <span className={s.cardLabel}>
@@ -103,10 +131,8 @@ function WalletTab() {
           <Button
             variant="secondary"
             disabled={points < rewards.minRedeemPoints}
-            onClick={() => {
-              const cash = redeemPoints()
-              if (cash) toast.success(`${formatMoney(cash)} added to Ekam Cash`, 'Your points are now money in your wallet.')
-            }}
+            loading={busy === 'redeem'}
+            onClick={redeem}
           >
             Redeem to Ekam Cash
           </Button>
@@ -144,7 +170,7 @@ function WalletTab() {
       ) : (
         <EmptyState compact title="No wallet activity yet" />
       )}
-      <p className={s.note}>Prototype: the wallet lives in this browser. A real wallet is a regulated ledger held by Ekam.</p>
+      {isDemo && <p className={s.note}>Prototype: the wallet lives in this browser. A real wallet is a regulated ledger held by Ekam.</p>}
     </>
   )
 }
@@ -152,10 +178,10 @@ function WalletTab() {
 function TravellersTab() {
   const { list, saveMany, remove } = useTravellersStore()
   const [form, setForm] = useState({ firstName: '', lastName: '', age: '', gender: '' as Traveller['gender'] })
-  const add = (e: FormEvent) => {
+  const add = async (e: FormEvent) => {
     e.preventDefault()
     if (!form.firstName.trim() || !form.lastName.trim() || form.age === '' || !form.gender) return toast.error('Add the name, age and gender')
-    saveMany([form])
+    if (!(await saveMany([form]))) return
     toast.success(`${form.firstName} saved`, 'They’ll show as a one-tap fill at checkout.')
     setForm({ firstName: '', lastName: '', age: '', gender: '' })
   }
@@ -374,7 +400,58 @@ function NotificationsTab() {
       ) : (
         <EmptyState compact title="No price alerts" body="On any results page, use “Alert me when fares drop” in the left column." />
       )}
-      <p className={s.note}>Prototype: notices are kept on this device. SMS, email and push delivery need the live backend.</p>
+      <p className={s.note}>{isDemo ? 'Prototype: notices are kept on this device. SMS, email and push delivery need the live backend.' : 'Prototype: notices show up here only. SMS, email and push delivery aren’t connected yet.'}</p>
+    </>
+  )
+}
+
+/** Email login needs a password, and signing up by mobile never asks for one. */
+function LoginTab({ user }: { user: User }) {
+  const [email, setEmail] = useState(user.email)
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const save = useMutation({
+    mutationFn: () => authApi.setPassword(password, email.trim()),
+    onSuccess: (updated) => {
+      useAuthStore.setState({ user: updated })
+      setPassword('')
+      toast.success('Password saved', `You can now log in with ${updated.email}.`)
+    },
+    onError: (e) => setError(getErrorMessage(e)),
+  })
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    if (!isEmail(email)) return setError('Enter a valid email address.')
+    if (password.length < 8) return setError('Use at least 8 characters.')
+    save.mutate()
+  }
+  return (
+    <>
+      <p className={s.lede}>You can always log in with a code sent to +91 {user.phone}. Set a password to log in with your email as well.</p>
+      <form className={s.addForm} onSubmit={submit} data-fields="white" noValidate>
+        <h2 className={s.h2}>
+          <KeyRound aria-hidden /> Set a password
+        </h2>
+        <div className={s.formGrid}>
+          <Field label="Email" htmlFor="login.email">
+            <Input id="login.email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} icon={<Mail />} />
+          </Field>
+          <Field label="New password" htmlFor="login.password" hint="At least 8 characters">
+            <Input id="login.password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} icon={<Lock />} />
+          </Field>
+        </div>
+        {error && (
+          <p className={s.formError} role="alert">
+            {error}
+          </p>
+        )}
+        <div>
+          <Button type="submit" variant="accent" loading={save.isPending}>
+            Save password
+          </Button>
+        </div>
+      </form>
     </>
   )
 }

@@ -18,7 +18,8 @@ import { formatDate, formatMoney } from '@/lib/format'
 import { bookingsApi, bookingTab, useBookings, useCancelBooking, type BookingTab } from '@/services/bookings/api'
 import type { Booking } from '@/services/bookings/types'
 import { useAuthStore } from '@/store/auth.store'
-import { notify } from '@/store/notifications.store'
+import { isDemo } from '@/store/account'
+import { notifyOrRefresh } from '@/store/notifications.store'
 import { toast } from '@/store/toast.store'
 import { useWalletStore } from '@/store/wallet.store'
 import { BookingActions } from './BookingActions'
@@ -49,8 +50,8 @@ function CancelDialog({ booking, onClose }: { booking: Booking | null; onClose: 
             onClick={() =>
               cancel.mutate(booking!.id, {
                 onSuccess: (b) => {
-                  if (b.payment.method === 'wallet' && b.cancellation?.refundAmount) useWalletStore.getState().record('refund', `Refund · ${b.item.title}`, b.cancellation.refundAmount)
-                  notify({ kind: 'cancel', title: `Cancelled · ${b.item.title}`, body: `Refund of ${formatMoney(b.cancellation?.refundAmount ?? 0)} to ${b.payment.method === 'wallet' ? 'Ekam Wallet' : 'your original payment method'}.`, href: withQuery(ROUTES.bookings, { tab: 'cancelled' }) })
+                  if (isDemo && b.payment.method === 'wallet' && b.cancellation?.refundAmount) useWalletStore.getState().record('refund', `Refund · ${b.item.title}`, b.cancellation.refundAmount)
+                  notifyOrRefresh({ kind: 'cancel', title: `Cancelled · ${b.item.title}`, body: `Refund of ${formatMoney(b.cancellation?.refundAmount ?? 0)} to ${b.payment.method === 'wallet' ? 'Ekam Wallet' : 'your original payment method'}.`, href: withQuery(ROUTES.bookings, { tab: 'cancelled' }) })
                   toast.success('Booking cancelled', `${formatMoney(b.cancellation?.refundAmount ?? 0)} is on its way to ${b.payment.method === 'wallet' ? 'your Ekam Wallet' : 'your original payment method'}.`)
                   onClose()
                 },
@@ -83,6 +84,7 @@ function CancelDialog({ booking, onClose }: { booking: Booking | null; onClose: 
             <dt>Refund</dt>
             <dd>{formatMoney(quote.data.refund)}</dd>
           </div>
+          {quote.data.reason && <p className={s.muted}>{quote.data.reason}</p>}
           <p className={s.muted}>
             <Info size={14} /> UPI refunds are usually instant; cards take 3–7 working days.
           </p>

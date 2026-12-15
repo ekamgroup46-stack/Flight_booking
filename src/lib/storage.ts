@@ -1,3 +1,5 @@
+import { appConfig } from '@/config/app.config'
+
 /** Storage wrappers that never throw (private mode, blocked storage, quota). */
 
 function safe(kind: 'local' | 'session'): Storage | null {
@@ -7,6 +9,14 @@ function safe(kind: 'local' | 'session'): Storage | null {
     return null
   }
 }
+
+const nowhere: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
+
+/**
+ * Where the account stores persist. In demo mode this device is the only copy; with a backend nothing is
+ * written, so one person's wallet or travellers never stay behind on a shared computer.
+ */
+export const accountStorage = () => (appConfig.api.useMocks ? localStorage : nowhere)
 
 export const storage = {
   get<T>(key: string, kind: 'local' | 'session' = 'local'): T | null {

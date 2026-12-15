@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn'
 import { dateOf, timeOf } from '@/lib/dates'
 import { formatDate, formatMoney } from '@/lib/format'
 import { SAMPLE_PNR, trainsApi, type FoodStop } from '@/services/trains/api'
-import { notify } from '@/store/notifications.store'
+import { notifyOrRefresh } from '@/store/notifications.store'
 import { toast } from '@/store/toast.store'
 import l from '../shared/landing.module.css'
 import s from './RailTools.module.css'
@@ -93,7 +93,7 @@ export function FoodOnTrainTool() {
       {
         onSuccess: (o) => {
           toast.success('Food ordered', `${o.vendor} delivers at ${o.station} on ${formatDate(dateOf(o.deliverAt), 'short')} around ${timeOf(o.deliverAt)}. Pay ${formatMoney(o.total)} on delivery.`)
-          notify({ kind: 'booking', title: `Food on the way · ${o.station}`, body: `${o.vendor} · order ${o.orderId} · arrives ${timeOf(o.deliverAt)} · ${formatMoney(o.total)} cash or UPI on delivery.`, key: `food:${o.orderId}` })
+          notifyOrRefresh({ kind: 'booking', title: `Food on the way · ${o.station}`, body: `${o.vendor} · order ${o.orderId} · arrives ${timeOf(o.deliverAt)} · ${formatMoney(o.total)} cash or UPI on delivery.`, key: `food:${o.orderId}` })
           setCart({})
         },
         onError: (e) => toast.error('Couldn’t place the order', getErrorMessage(e)),

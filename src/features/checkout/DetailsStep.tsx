@@ -5,6 +5,8 @@ import { cleanPhone, isMobileFor, mobileError } from '@/lib/phone'
 import { isEmail, isGstin, isIndianMobile, isPincode, type Errors } from '@/lib/validation'
 import type { Traveller } from '@/services/bookings/types'
 import { BERTH_PREFERENCES } from '@/services/trains/types'
+import { isDemo } from '@/store/account'
+import { useAuthStore } from '@/store/auth.store'
 import { useCheckoutStore, type CheckoutDraft } from '@/store/checkout.store'
 import { toast } from '@/store/toast.store'
 import { sameTraveller, useTravellersStore, type SavedTraveller } from '@/store/travellers.store'
@@ -17,7 +19,7 @@ const fits = (p: SavedTraveller, type: Traveller['type']) => {
   return Number.isFinite(age) && age >= AGE_RANGE[type][0] && age <= AGE_RANGE[type][1]
 }
 
-/** One-tap chips for travellers saved on this device: a tap fills the first free slot their age fits; a second tap empties it. */
+/** One-tap chips for saved travellers: a tap fills the first free slot their age fits; a second tap empties it. */
 function SavedTravellers({ travellers }: { travellers: Traveller[] }) {
   const saved = useTravellersStore((st) => st.list)
   const update = useCheckoutStore((st) => st.updateTraveller)
@@ -163,6 +165,7 @@ export function DetailsStep({ errors }: { errors: Errors }) {
   const setCab = useCheckoutStore((st) => st.setCab)
   const setCargo = useCheckoutStore((st) => st.setCargo)
   const setSaveTravellers = useCheckoutStore((st) => st.setSaveTravellers)
+  const user = useAuthStore((st) => st.user)
   const { item } = draft
 
   return (
@@ -175,7 +178,7 @@ export function DetailsStep({ errors }: { errors: Errors }) {
           {draft.travellers.map((t, i) => (
             <TravellerForm key={t.id} t={t} index={i} errors={errors} berth={item.passengers.berthPreference} />
           ))}
-          <Checkbox checked={draft.saveTravellers ?? true} onChange={(e) => setSaveTravellers(e.target.checked)} label="Save these travellers on this device for one-tap filling next time" />
+          <Checkbox checked={draft.saveTravellers ?? true} onChange={(e) => setSaveTravellers(e.target.checked)} label={`Save these travellers ${!isDemo && user ? 'to your account' : 'on this device'} for one-tap filling next time`} />
         </section>
       )}
 

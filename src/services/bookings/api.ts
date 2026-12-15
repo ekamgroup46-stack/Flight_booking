@@ -5,7 +5,18 @@ import { http } from '@/lib/api/http'
 import { mockResponse } from '@/lib/api/mock'
 import { nowLocalDateTime } from '@/lib/dates'
 import { bookingsTable, cancelBookingLocal, cancellationQuoteLocal, checkInLocal, createBookingLocal, rescheduleLocal, rescheduleQuoteLocal } from './mock'
-import type { Booking, CancellationQuote, CreateBookingPayload, RescheduleQuote } from './types'
+import type { Booking, BookingRequest, CancellationQuote, CheckoutItem, CreateBookingPayload, RepriceRequest, RescheduleQuote, Traveller } from './types'
+
+/** The part of an item the backend prices: what was picked, and the fare lock it is booked from. */
+function selectionOf(item: CheckoutItem): Pick<BookingRequest, 'source' | 'lockId'> {
+  // a checkout opened before the site was connected to a backend
+  if (!item.source) throw new ApiError('Please go back to the results and pick your fare again.', 409, 'SELECTION_MISSING')
+  return { source: item.source, lockId: item.meta['Fare lock'] }
+}
+
+function bookingRequest({ item, coupon, ...rest }: CreateBookingPayload): BookingRequest {
+  return { ...rest, ...selectionOf(item), couponCode: coupon?.code }
+}
 
 export const bookingsApi = {
   list(): Promise<Booking[]> {
@@ -21,10 +32,16 @@ export const bookingsApi = {
       }, { latency: [200, 400], failureRate: 0 })
     return http.get(`/bookings/${encodeURIComponent(id)}`)
   },
+  /** The checkout item at today's price, with the chosen seats. Throws when it can no longer be booked. */
+  async reprice(item: CheckoutItem, travellers: Traveller[]): Promise<CheckoutItem> {
+    if (appConfig.api.useMocks) return item
+    const body: RepriceRequest = { ...selectionOf(item), travellers: travellers.map(({ id, type, seat }) => ({ id, type, seat })) }
+    return (await http.post<{ item: CheckoutItem }>('/checkout/reprice', body)).item
+  },
   /** Creates the booking after (mock) payment capture. */
-  create(payload: CreateBookingPayload): Promise<Booking> {
+  async create(payload: CreateBookingPayload): Promise<Booking> {
     if (appConfig.api.useMocks) return mockResponse(() => createBookingLocal(payload), { latency: [1400, 2200], failureRate: 0 })
-    return http.post('/bookings', payload)
+    return http.post('/bookings', bookingRequest(payload))
   },
   cancellationQuote(id: string): Promise<CancellationQuote> {
     if (appConfig.api.useMocks) return mockResponse(() => cancellationQuoteLocal(id), { latency: [300, 500], failureRate: 0 })

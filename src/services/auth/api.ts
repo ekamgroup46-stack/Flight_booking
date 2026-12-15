@@ -20,7 +20,7 @@ export interface Session {
 }
 
 /** Demo OTP accepted by the mock backend. */
-export const DEMO_OTP = '123456'
+const DEMO_OTP = '123456'
 
 const users = createMockTable<User>('users')
 const normalizePhone = (p: string) => p.replace(/\D/g, '').slice(-10)
@@ -38,9 +38,10 @@ function upsertUser(patch: Partial<User> & { phone?: string; email?: string }): 
 }
 
 export const authApi = {
-  requestOtp(phone: string): Promise<{ sentTo: string; resendIn: number }> {
+  /** `demoCode`: the code to type while no real SMS is sent. */
+  requestOtp(phone: string): Promise<{ sentTo: string; resendIn: number; demoCode?: string }> {
     if (!isIndianMobile(phone)) return Promise.reject(new ApiError('Enter a valid 10-digit mobile number.', 422, 'INVALID_PHONE'))
-    if (appConfig.api.useMocks) return mockResponse(() => ({ sentTo: normalizePhone(phone), resendIn: 30 }), { latency: [500, 900], failureRate: 0 })
+    if (appConfig.api.useMocks) return mockResponse(() => ({ sentTo: normalizePhone(phone), resendIn: 30, demoCode: DEMO_OTP }), { latency: [500, 900], failureRate: 0 })
     return http.post('/auth/otp', { phone })
   },
 
@@ -70,5 +71,16 @@ export const authApi = {
         { latency: [600, 1000], failureRate: 0 },
       )
     return http.post('/auth/login', { email, password })
+  },
+
+  /** Ends the session on the backend. The token is passed in because the store has already let go of it. */
+  logout(token: string): Promise<void> {
+    if (appConfig.api.useMocks) return Promise.resolve()
+    return http.post('/auth/logout', undefined, { headers: { Authorization: `Bearer ${token}` } })
+  },
+
+  /** Sets or changes the password for email login (needs the backend: in demo mode any password works). */
+  setPassword(password: string, email?: string): Promise<User> {
+    return http.put('/account/password', { password, email })
   },
 }

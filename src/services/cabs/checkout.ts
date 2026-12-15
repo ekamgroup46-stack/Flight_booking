@@ -53,5 +53,6 @@ export function cabToCheckoutItem(params: CabSearchParams, quote: CabQuoteResult
       Pickup: `${formatDate(params.date)}, ${params.time}`,
       ...(params.trip === 'round' && params.ret ? { Return: formatDate(params.ret) } : {}),
     },
+    source: { service: 'cabs', params, option: option.id },
   }
 }

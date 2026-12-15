@@ -52,5 +52,6 @@ export function cargoToCheckoutItem(params: CargoSearchParams, result: CargoQuot
       Pickup: `${formatDate(params.date)}, ${slot}`,
       ...(quote.vehicle ? { Vehicle: quote.vehicle } : {}),
     },
+    source: { service: 'cargo', params, quote: quote.id, slot },
   }
 }

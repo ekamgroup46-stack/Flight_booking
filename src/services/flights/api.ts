@@ -4,7 +4,7 @@ import { http } from '@/lib/api/http'
 import { mockResponse } from '@/lib/api/mock'
 import { addDays } from '@/lib/dates'
 import { nearbyAirports } from '@/services/locations/api'
-import { mockFareCalendar, mockSearchFlights } from './mock'
+import { mockFareCalendar, mockSearchFlights, mockTakenSeats } from './mock'
 import { flightSearchToQuery } from './query'
 import type { CabinClass, FareDay, FlightSearchParams, FlightSearchResult } from './types'
 
@@ -23,12 +23,19 @@ export const flightsApi = {
       return mockResponse(() => mockFareCalendar(from, to, dates, cabin), { latency: [150, 380], failureRate: 0, signal })
     return http.get('/flights/fare-calendar', { from, to, dates: dates.join(','), cabin }, { signal })
   },
+
+  /** Seats that can't be picked on one departure (flight number and local departure time). */
+  async takenSeats(flight: string, at: string, signal?: AbortSignal): Promise<string[]> {
+    if (appConfig.api.useMocks) return mockTakenSeats(flight, at)
+    return http.get('/flights/seats', { flight, at }, { signal })
+  },
 }
 
 export const flightKeys = {
   search: (p: FlightSearchParams) => ['flights', 'search', p] as const,
   calendar: (from: string, to: string, start: string, days: number, cabin: CabinClass) =>
     ['flights', 'calendar', from, to, start, days, cabin] as const,
+  seats: (flight: string, at: string) => ['flights', 'seats', flight, at] as const,
 }
 
 export function useFlightSearch(params: FlightSearchParams | null) {
@@ -48,6 +55,16 @@ export function useFareCalendar(from: string, to: string, start: string, days: n
     enabled: enabled && !!from && !!to && from !== to,
     staleTime: 10 * 60_000,
     placeholderData: keepPreviousData,
+  })
+}
+
+export function useTakenSeats(flight: string, at: string) {
+  return useQuery({
+    queryKey: flightKeys.seats(flight, at),
+    queryFn: ({ signal }) => flightsApi.takenSeats(flight, at, signal),
+    enabled: !!flight && !!at,
+    staleTime: 30_000,
+    initialData: appConfig.api.useMocks ? () => mockTakenSeats(flight, at) : undefined,
   })
 }
 

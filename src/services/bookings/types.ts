@@ -1,4 +1,20 @@
 import type { ServiceId } from '@/config/services'
+import type { BusSearchParams } from '@/services/buses/types'
+import type { CabSearchParams } from '@/services/cabs/types'
+import type { CargoSearchParams } from '@/services/cargo/types'
+import type { FareId, FlightSearchParams } from '@/services/flights/types'
+import type { TrainClass, TrainSearchParams } from '@/services/trains/types'
+
+/**
+ * What the traveller picked: the search plus the ids of the chosen options. The backend rebuilds the item and
+ * its price from this, so it never has to believe a price sent by the browser.
+ */
+export type BookingSource =
+  | { service: 'flights'; params: FlightSearchParams; outbound: string; outboundFare: FareId; inbound?: string; inboundFare?: FareId }
+  | { service: 'trains'; params: TrainSearchParams; train: string; cls: TrainClass }
+  | { service: 'buses'; params: BusSearchParams; bus: string; seats: string[]; boarding: string; dropping: string }
+  | { service: 'cabs'; params: CabSearchParams; option: string }
+  | { service: 'cargo'; params: CargoSearchParams; quote: string; slot: string }
 
 /**
  * The checkout contract. Every service module converts its own selection
@@ -72,6 +88,7 @@ export interface CheckoutItem {
   pending?: string
   /** Display-only facts, e.g. { Class: '3A', Quota: 'General' }. */
   meta: Record<string, string>
+  source?: BookingSource
 }
 
 export interface Traveller {
@@ -187,7 +204,10 @@ export interface RescheduleQuote {
   reason?: string
 }
 
+/** What checkout hands over; with a backend it is sent as a BookingRequest. */
 export interface CreateBookingPayload {
+  /** One per checkout, so pressing Pay twice can't book twice. */
+  requestId: string
   item: CheckoutItem
   travellers: Traveller[]
   contact: Contact
@@ -195,9 +215,37 @@ export interface CreateBookingPayload {
   cargo?: CargoDetails
   addons: string[]
   coupon?: AppliedCoupon
+  /** The total on the Pay button. */
+  expectedTotal: number
   payment: { method: PaymentMethod; label: string }
+  saveTravellers?: boolean
   /** Demo hook: card numbers ending 0002 decline. */
   simulateDecline?: boolean
+}
+
+/** Body of POST /bookings: the selection instead of the item, so no price but the expected total. */
+export interface BookingRequest {
+  requestId: string
+  source: BookingSource
+  /** Booking from a fare lock: its price and fee apply. */
+  lockId?: string
+  travellers: Traveller[]
+  contact: Contact
+  cab?: CabDetails
+  cargo?: CargoDetails
+  addons: string[]
+  couponCode?: string
+  expectedTotal: number
+  payment: { method: PaymentMethod; label: string }
+  saveTravellers?: boolean
+  simulateDecline?: boolean
+}
+
+/** Body of POST /checkout/reprice: the same selection at today's price, with any chosen seats. */
+export interface RepriceRequest {
+  source: BookingSource
+  lockId?: string
+  travellers: Array<Pick<Traveller, 'id' | 'type' | 'seat'>>
 }
 
 export interface CancellationQuote {

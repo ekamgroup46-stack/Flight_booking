@@ -55,5 +55,6 @@ export function trainToCheckoutItem(params: TrainSearchParams, train: Train, ava
       Quota: QUOTA_LABEL[params.quota],
       Status: statusText,
     },
+    source: { service: 'trains', params, train: train.id, cls: availability.cls },
   }
 }

@@ -2,15 +2,15 @@ import { useMemo, useState } from 'react'
 import { Plane } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { formatMoney } from '@/lib/format'
-import { createRng } from '@/lib/random'
 import type { Traveller } from '@/services/bookings/types'
+import { useTakenSeats } from '@/services/flights/api'
 import { useCheckoutStore } from '@/store/checkout.store'
 import s from './Checkout.module.css'
 
 /**
  * Flights: the seat map (a single-aisle cabin, nose on the left). Seat prices follow how Indian airlines
  * sell seats: middle seats are free, window and aisle are paid, the front rows and the exit rows cost more.
- * Which seats are taken is mock data, stable per flight. Seats on later flights are given free at check-in.
+ * Seats on later flights are given free at check-in.
  */
 const ROWS = 30
 /** Top to bottom with the nose on the left: the right-hand side (F) is at the top. */
@@ -39,14 +39,8 @@ export function SeatPicker() {
   const [activeId, setActiveId] = useState(seated[0]?.id)
   const active = seated.find((t) => t.id === activeId) ?? seated[0]
 
-  const flightKey = `${seg?.reference}|${seg?.from.at}`
-  const taken = useMemo(() => {
-    const rng = createRng(`seatmap|${flightKey}`)
-    const set = new Set<string>()
-    for (let r = 1; r <= ROWS; r++)
-      for (const l of LETTERS) if (l && rng.chance(r <= 3 || EXIT_ROWS.includes(r) ? 0.55 : 0.42)) set.add(`${r}${l}`)
-    return set
-  }, [flightKey])
+  const { data, isError } = useTakenSeats(seg?.reference ?? '', seg?.from.at ?? '')
+  const taken = useMemo(() => new Set(data), [data])
 
   if (!seg || !seated.length) return null
   const ownerOf = (label: string) => seated.find((t) => t.seat === label)
@@ -68,6 +62,7 @@ export function SeatPicker() {
         {seg.carrier} {seg.reference} · {seg.from.code} → {seg.to.code}. Middle seats are free; skip this and we’ll assign seats at check-in
         {draft.item.segments.length > 1 ? '. Seats on your other flights are given free at check-in.' : '.'}
       </p>
+      {isError && <p className={s.couponError}>We couldn’t load the seat map. You can continue without picking a seat.</p>}
       <div className={s.seatWho} role="tablist" aria-label="Choose a seat for">
         {seated.map((t, i) => (
           <button key={t.id} type="button" role="tab" aria-selected={t.id === active?.id} className={cn(s.seatWhoBtn, t.id === active?.id && s.seatWhoOn)} onClick={() => setActiveId(t.id)}>
@@ -88,7 +83,8 @@ export function SeatPicker() {
                 const label = `${row}${l}`
                 const tier = tierOf(row, l)
                 const owner = ownerOf(label)
-                const isTaken = taken.has(label) && !owner
+                // nothing can be picked until we know what is free
+                const isTaken = (!data || taken.has(label)) && !owner
                 const ownerIndex = owner ? seated.indexOf(owner) : -1
                 return (
                   <button
