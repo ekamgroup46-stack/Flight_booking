@@ -1,8 +1,15 @@
 import type { Airport } from '@/services/locations/types'
 
 export type CabinClass = 'economy' | 'premium' | 'business' | 'first'
-export type TripType = 'oneway' | 'round'
+export type TripType = 'oneway' | 'round' | 'multi'
 export type SpecialFare = 'regular' | 'student' | 'senior' | 'armed'
+
+/** One flight of a multi-city trip. */
+export interface TripLeg {
+  from: string
+  to: string
+  depart: string
+}
 
 export interface FlightSearchParams {
   trip: TripType
@@ -10,11 +17,19 @@ export interface FlightSearchParams {
   to: string
   depart: string
   ret?: string
+  /** Multi-city only: the flights after the first one (the first is from / to / depart). */
+  legs?: TripLeg[]
   adults: number
   children: number
   infants: number
   cabin: CabinClass
   fare: SpecialFare
+  /** Only show non-stop flights (applied as the starting filter on the results page). */
+  nonstop?: boolean
+  /** One way: also search airports near the origin and destination (within NEARBY_KM), in the same list. */
+  nearby?: boolean
+  /** Point at the cheapest day within ±3 days of the chosen date. */
+  flex?: boolean
 }
 
 export interface Airline {

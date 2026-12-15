@@ -15,6 +15,13 @@ export const ROUTES = {
   checkout: '/checkout',
   confirmation: (bookingId: string) => `/booking/${encodeURIComponent(bookingId)}/confirmed`,
   bookings: '/bookings',
+  /** Account hub: one page, one tab per section. */
+  account: '/account',
+  wallet: '/account/wallet',
+  savedTravellers: '/account/travellers',
+  fareLocks: '/account/fare-locks',
+  refer: '/account/refer',
+  notifications: '/account/notifications',
   offers: '/offers',
   login: '/login',
   signup: '/signup',

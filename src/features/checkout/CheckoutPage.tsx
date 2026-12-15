@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router'
-import { ArrowLeft, ArrowRight, CircleAlert, LogIn, RefreshCw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleAlert, Lock, LogIn, RefreshCw, ShieldCheck } from 'lucide-react'
 import { LineBundle } from '@/components/brand/Brand'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Stepper } from '@/components/ui/Display'
@@ -19,6 +19,8 @@ import { computePricing } from '@/services/bookings/pricing'
 import { useAuthStore } from '@/store/auth.store'
 import { useCheckoutStore, type CheckoutDraft } from '@/store/checkout.store'
 import { toast } from '@/store/toast.store'
+import { useWalletStore } from '@/store/wallet.store'
+import { afterBooking } from './afterBooking'
 import { CheckoutSummary } from './CheckoutSummary'
 import { DetailsStep, validateDetails } from './DetailsStep'
 import { ExtrasStep } from './ExtrasStep'
@@ -60,6 +62,7 @@ function Checkout({ draft }: { draft: CheckoutDraft }) {
   const clear = useCheckoutStore((st) => st.clear)
   const extendHold = useCheckoutStore((st) => st.extendHold)
   const user = useAuthStore((st) => st.user)
+  const walletBalance = useWalletStore((st) => st.balance)
   const navigate = useNavigate()
   const service = SERVICES[draft.item.service]
 
@@ -83,9 +86,17 @@ function Checkout({ draft }: { draft: CheckoutDraft }) {
   }
 
   const pay = () => {
-    const e = validatePayment(payment, pricing.total)
+    const e = validatePayment(payment, pricing.total, walletBalance)
     setErrors(e)
-    if (hasErrors(e)) return
+    if (hasErrors(e)) {
+      const keys = Object.keys(e)
+      if (keys.length === 1 && e.accepted) toast.error('Accept the booking policy', 'Tick the box above the Pay button to continue.')
+      else toast.error('Check your payment details', 'Fix the highlighted fields to continue.')
+      const first = document.getElementById(`pay.${keys[0]}`)
+      first?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      first?.focus({ preventScroll: true })
+      return
+    }
     create.mutate(
       {
         item: draft.item,
@@ -100,6 +111,7 @@ function Checkout({ draft }: { draft: CheckoutDraft }) {
       },
       {
         onSuccess: (booking) => {
+          afterBooking(booking, { saveTravellers: draft.saveTravellers ?? true })
           navigate(ROUTES.confirmation(booking.id), { replace: true })
           setTimeout(clear, 0)
         },
@@ -108,20 +120,24 @@ function Checkout({ draft }: { draft: CheckoutDraft }) {
   }
 
   return (
-    <div data-service={draft.item.service} className={s.page}>
+    // data-checkout: the page sheet turns navy (Backdrop.module.css); data-fields: its fields are white (Field.module.css)
+    <div data-service={draft.item.service} data-checkout="" data-fields="white" className={s.page}>
       <div className="container">
         <div className={s.top}>
           <button type="button" className={s.back} onClick={() => (step ? goTo(step - 1) : navigate(-1))}>
             <ArrowLeft /> {step ? `Back to ${STEPS[step - 1].toLowerCase()}` : 'Back to results'}
           </button>
           <Stepper steps={STEPS} current={step} onStepClick={goTo} />
+          <span className={s.secure}>
+            <ShieldCheck aria-hidden /> Secure checkout
+          </span>
         </div>
 
         {!user && step === 0 && (
           <div className={s.nudge}>
             <LogIn />
             <span>
-              <Link to={ROUTES.login}>Log in</Link> to autofill saved travellers and manage this booking from any device — or continue as a guest.
+              <Link to={ROUTES.login}>Log in</Link> to manage this booking from any device and earn reward points — or continue as a guest.
             </span>
           </div>
         )}
@@ -155,7 +171,7 @@ function Checkout({ draft }: { draft: CheckoutDraft }) {
                   Continue to {STEPS[step + 1].toLowerCase()}
                 </Button>
               ) : (
-                <Button size="lg" variant="accent" loading={create.isPending} onClick={pay}>
+                <Button size="lg" variant="accent" iconLeft={<Lock />} loading={create.isPending} onClick={pay}>
                   Pay {formatMoney(pricing.total)} securely
                 </Button>
               )}

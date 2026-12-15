@@ -37,6 +37,7 @@ export default function CabsPage() {
     <ServicePage service="cabs">
       <ServiceHero
         service="cabs"
+        art="car"
         aside={
           <div className={l.chips}>
             <span>

@@ -15,12 +15,12 @@ export function PriceBreakdown({ pricing, couponCode }: { pricing: PricingSummar
     <>
       <dl className={s.lines}>
         {pricing.lines.map((l) => (
-          <div key={l.id} className={l.kind === 'addon' ? s.lineAddon : undefined}>
+          <div key={l.id} className={l.kind === 'addon' ? s.lineAddon : l.kind === 'discount' ? s.lineDiscount : undefined}>
             <dt>
               {l.label}
               {l.note && <em>{l.note}</em>}
             </dt>
-            <dd>{l.amount === 0 && l.kind === 'fee' ? <span className={s.free}>₹0</span> : formatMoney(l.amount)}</dd>
+            <dd>{l.amount === 0 && l.kind === 'fee' ? <span className={s.free}>₹0</span> : l.amount < 0 ? `−${formatMoney(-l.amount)}` : formatMoney(l.amount)}</dd>
           </div>
         ))}
         {pricing.discount > 0 && (

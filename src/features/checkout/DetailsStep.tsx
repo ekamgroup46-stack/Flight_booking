@@ -1,11 +1,52 @@
-import { Field, Input, Segmented, Select, Textarea } from '@/components/ui/Field'
+import { Check, Plus, UserRound } from 'lucide-react'
+import { Checkbox, Field, Input, PhoneInput, Segmented, Select, Textarea } from '@/components/ui/Field'
+import { cn } from '@/lib/cn'
+import { cleanPhone, isMobileFor, mobileError } from '@/lib/phone'
 import { isEmail, isGstin, isIndianMobile, isPincode, type Errors } from '@/lib/validation'
 import type { Traveller } from '@/services/bookings/types'
 import { BERTH_PREFERENCES } from '@/services/trains/types'
 import { useCheckoutStore, type CheckoutDraft } from '@/store/checkout.store'
+import { toast } from '@/store/toast.store'
+import { sameTraveller, useTravellersStore, type SavedTraveller } from '@/store/travellers.store'
 import s from './Checkout.module.css'
 
 const TYPE_LABEL: Record<Traveller['type'], string> = { adult: 'Adult', child: 'Child', infant: 'Infant' }
+const AGE_RANGE: Record<Traveller['type'], [number, number]> = { infant: [0, 1], child: [2, 11], adult: [12, 110] }
+const fits = (p: SavedTraveller, type: Traveller['type']) => {
+  const age = Number(p.age)
+  return Number.isFinite(age) && age >= AGE_RANGE[type][0] && age <= AGE_RANGE[type][1]
+}
+
+/** One-tap chips for travellers saved on this device: a tap fills the first free slot their age fits; a second tap empties it. */
+function SavedTravellers({ travellers }: { travellers: Traveller[] }) {
+  const saved = useTravellersStore((st) => st.list)
+  const update = useCheckoutStore((st) => st.updateTraveller)
+  if (!saved.length) return null
+  const slotOf = (p: SavedTraveller) => travellers.find((t) => sameTraveller(t, p))
+  const pick = (p: SavedTraveller) => {
+    const filled = slotOf(p)
+    if (filled) return update(filled.id, { firstName: '', lastName: '', age: '', gender: '' })
+    const slot = travellers.find((t) => !t.firstName.trim() && !t.lastName.trim() && fits(p, t.type)) ?? travellers.find((t) => fits(p, t.type) && !saved.some((x) => sameTraveller(t, x)))
+    if (!slot) return toast.info(`No free place for ${p.firstName}`, 'Every place their age fits is filled. Tap a filled name to free it.')
+    update(slot.id, { firstName: p.firstName, lastName: p.lastName, age: p.age, gender: p.gender })
+  }
+  return (
+    <div className={s.savedRow}>
+      <span className={s.savedLabel}>
+        <UserRound aria-hidden /> Saved travellers
+      </span>
+      {saved.map((p) => {
+        const on = !!slotOf(p)
+        return (
+          <button key={p.id} type="button" aria-pressed={on} className={cn(s.savedChip, on && s.savedChipOn)} onClick={() => pick(p)}>
+            {on ? <Check aria-hidden /> : <Plus aria-hidden />} {p.firstName} {p.lastName}
+            <em>{p.age}</em>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 /** Validates the details step; returns a flat map of field-id → message. */
 export function validateDetails(d: CheckoutDraft): Errors {
@@ -36,7 +77,7 @@ export function validateDetails(d: CheckoutDraft): Errors {
     if (!(Number(d.cargo.declaredValue) > 0)) e['cargo.declaredValue'] = 'Enter the value in ₹'
   }
   if (!isEmail(d.contact.email)) e['contact.email'] = 'Enter a valid email'
-  if (!isIndianMobile(d.contact.phone)) e['contact.phone'] = 'Enter a 10-digit mobile number'
+  if (!isMobileFor(d.contact.phone, d.contact.country)) e['contact.phone'] = mobileError(d.contact.country)
   if (d.contact.gstin && !isGstin(d.contact.gstin)) e['contact.gstin'] = 'GSTIN looks incorrect'
   return e
 }
@@ -76,7 +117,7 @@ function TravellerForm({ t, index, errors, berth }: { t: Traveller; index: numbe
           />
         </Field>
         {berth && (
-          <Field label="Berth preference" htmlFor={id('berth')}>
+          <Field label="Berth preference" htmlFor={id('berth')} required={false}>
             <Select id={id('berth')} value={t.berth} onChange={(e) => update(t.id, { berth: e.target.value })}>
               {BERTH_PREFERENCES.map((b) => (
                 <option key={b}>{b}</option>
@@ -101,7 +142,7 @@ function CargoParty({ party, errors }: { party: 'sender' | 'receiver'; errors: E
           <Input id={id('name')} value={value.name} onChange={(e) => set(party, { name: e.target.value })} invalid={!!errors[id('name')]} />
         </Field>
         <Field label="Mobile" htmlFor={id('phone')} error={errors[id('phone')]}>
-          <Input id={id('phone')} inputMode="tel" value={value.phone} onChange={(e) => set(party, { phone: e.target.value })} suffix="+91" invalid={!!errors[id('phone')]} />
+          <Input id={id('phone')} type="tel" inputMode="numeric" value={value.phone} onChange={(e) => set(party, { phone: cleanPhone(e.target.value, 'IN') })} icon={<span className={s.cc}>+91</span>} invalid={!!errors[id('phone')]} />
         </Field>
       </div>
       <div className={s.grid2b}>
@@ -121,6 +162,7 @@ export function DetailsStep({ errors }: { errors: Errors }) {
   const setContact = useCheckoutStore((st) => st.setContact)
   const setCab = useCheckoutStore((st) => st.setCab)
   const setCargo = useCheckoutStore((st) => st.setCargo)
+  const setSaveTravellers = useCheckoutStore((st) => st.setSaveTravellers)
   const { item } = draft
 
   return (
@@ -129,9 +171,11 @@ export function DetailsStep({ errors }: { errors: Errors }) {
         <section className={s.block}>
           <h2 className={s.blockTitle}>Who’s travelling?</h2>
           <p className={s.blockSub}>Names must match government ID exactly.</p>
+          <SavedTravellers travellers={draft.travellers} />
           {draft.travellers.map((t, i) => (
             <TravellerForm key={t.id} t={t} index={i} errors={errors} berth={item.passengers.berthPreference} />
           ))}
+          <Checkbox checked={draft.saveTravellers ?? true} onChange={(e) => setSaveTravellers(e.target.checked)} label="Save these travellers on this device for one-tap filling next time" />
         </section>
       )}
 
@@ -187,7 +231,14 @@ export function DetailsStep({ errors }: { errors: Errors }) {
               <Input id="contact.email" type="email" autoComplete="email" value={draft.contact.email} onChange={(e) => setContact({ email: e.target.value })} invalid={!!errors['contact.email']} />
             </Field>
             <Field label="Mobile number" htmlFor="contact.phone" error={errors['contact.phone']} hint="For SMS & WhatsApp updates">
-              <Input id="contact.phone" type="tel" autoComplete="tel-national" value={draft.contact.phone} onChange={(e) => setContact({ phone: e.target.value })} icon={<span style={{ fontSize: 14, color: 'var(--text-2)' }}>+91</span>} invalid={!!errors['contact.phone']} />
+              <PhoneInput
+                id="contact.phone"
+                country={draft.contact.country}
+                onCountryChange={(country) => setContact({ country })}
+                value={draft.contact.phone}
+                onValueChange={(phone) => setContact({ phone })}
+                invalid={!!errors['contact.phone']}
+              />
             </Field>
           </div>
           <Field label="GSTIN" htmlFor="contact.gstin" optional error={errors['contact.gstin']} hint="Add it to claim input tax credit on a business trip">

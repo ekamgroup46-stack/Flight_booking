@@ -5,6 +5,7 @@ import { ApiError } from '@/lib/api/errors'
 import { http } from '@/lib/api/http'
 import { mockResponse } from '@/lib/api/mock'
 import { formatMoney } from '@/lib/format'
+import { discountFor } from '@/services/bookings/pricing'
 import type { AppliedCoupon } from '@/services/bookings/types'
 import { OFFERS } from './data'
 import type { CouponContext, Offer } from './types'
@@ -47,4 +48,18 @@ export function useOffers() {
 /** Offers relevant to a service, for inline suggestions at checkout. */
 export function offersFor(service: Offer['service']): Offer[] {
   return OFFERS.filter((o) => o.service === 'all' || o.service === service)
+}
+
+/**
+ * The code that saves most on this amount, for "unlock ₹X off" hints on results. Leaves out payment-method
+ * offers and ones tied to a booking tag (sleeper, AC class…), which a results card can't promise.
+ */
+export function bestOfferFor(service: Offer['service'], amount: number): { offer: Offer; saving: number } | null {
+  let best: { offer: Offer; saving: number } | null = null
+  for (const offer of offersFor(service)) {
+    if (offer.kind === 'payment' || offer.requiresTag || amount < offer.minAmount) continue
+    const saving = discountFor(offer.discount, amount)
+    if (saving > 0 && (!best || saving > best.saving)) best = { offer, saving }
+  }
+  return best
 }

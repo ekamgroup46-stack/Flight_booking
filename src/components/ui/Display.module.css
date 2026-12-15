@@ -40,6 +40,14 @@
   color: #fff;
   background: var(--ink-900);
 }
+/* inside a white card a badge is plain: no tint, a thin outline, the status colour only in its text */
+:global(:is(.paper, .paper-items > *)) :is(.neutral, .accent, .ok, .warn, .bad) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+:global(:is(.paper, .paper-items > *)) .accent {
+  color: var(--text);
+}
 .outline {
   color: var(--text-2);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
@@ -84,10 +92,23 @@
 .rateLow {
   background: #b26a00;
 }
+/* inside a white card a rating is plain too: an outline, dark figures, the star alone in colour */
+:global(:is(.paper, .paper-items > *)) .rating {
+  color: var(--text);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+:global(:is(.paper, .paper-items > *)) .rating svg {
+  color: var(--ok);
+}
+:global(:is(.paper, .paper-items > *)) .rateLow svg {
+  color: var(--warn);
+}
 
 /* ---------- Tabs ---------- */
 .tabs {
   position: relative;
+  isolation: isolate;
   display: flex;
   gap: 4px;
   overflow-x: auto;
@@ -116,9 +137,13 @@
 .tab:hover {
   color: var(--text);
 }
+/* the chosen tab sits on the gliding stone pill (the selected state) */
 .tab[aria-selected='true'] {
-  color: var(--text);
+  --text-2: var(--selected-ink-2);
+  --ink-50: color-mix(in srgb, var(--selected-ink) 12%, transparent);
+  color: var(--selected-ink);
   font-weight: 600;
+  text-shadow: none;
 }
 .tabMeta {
   font-size: 12px;
@@ -130,11 +155,13 @@
 }
 .indicator {
   position: absolute;
+  z-index: -1;
   left: 0;
-  bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--accent);
+  top: 5px;
+  bottom: 6px;
+  border-radius: 11px;
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
   transition:
     transform 380ms var(--ease),
     width 380ms var(--ease);
@@ -202,7 +229,9 @@
   line-height: 1.65;
 }
 
-/* ---------- Stepper (stations on a line) ---------- */
+/* ---------- Stepper (pills on a line) ----------
+   Each step is a pill: the current one stone (the selected state), a done one tinted with a tick (and clickable,
+   to go back), a coming one faint. The line between two pills fills in once the first is done. */
 .stepper {
   display: flex;
   align-items: center;
@@ -220,10 +249,11 @@
 .step:not(:last-child)::after {
   content: '';
   flex: 1;
-  height: 3px;
-  margin: 0 10px;
-  border-radius: 3px;
-  background: var(--ink-150);
+  min-width: 16px;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: 2px;
+  background: var(--hairline-strong);
 }
 .done:not(:last-child)::after {
   background: var(--accent);
@@ -232,9 +262,18 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  height: 40px;
+  padding: 0 16px 0 6px;
+  border-radius: 99px;
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 600;
+  white-space: nowrap;
   color: var(--text-3);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  transition:
+    background var(--t-fast),
+    box-shadow var(--t-fast);
 }
 .stepBtn:disabled {
   cursor: default;
@@ -242,33 +281,42 @@
 .stepDot {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   font-size: 12.5px;
-  font-weight: 650;
-  background: var(--field);
-  box-shadow: inset 0 0 0 2px var(--ink-200);
+  font-weight: 700;
+  background: var(--ink-50);
+  box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
 }
 .stepDot svg {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 }
-.done .stepBtn,
-.current .stepBtn {
+.done .stepBtn {
   color: var(--text);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.done .stepBtn:hover {
+  background: var(--ink-50);
 }
 .done .stepDot {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--text);
+  color: var(--surface);
   text-shadow: none;
   box-shadow: none;
 }
+.current .stepBtn {
+  color: var(--selected-ink);
+  text-shadow: none;
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
+}
 .current .stepDot {
-  color: var(--text);
-  box-shadow:
-    inset 0 0 0 3px var(--accent),
-    0 0 0 5px var(--accent-soft);
+  color: var(--selected-bg);
+  background: var(--selected-ink);
+  box-shadow: none;
 }
 @media (max-width: 640px) {
   .stepLabel {
@@ -276,6 +324,10 @@
   }
   .current .stepLabel {
     display: inline;
+  }
+  /* a step without its label is just its dot */
+  .step:not(.current) .stepBtn {
+    padding: 0 6px;
   }
 }
 

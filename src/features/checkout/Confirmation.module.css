@@ -88,6 +88,7 @@
   margin-top: 32px;
 }
 .card {
+  composes: paper from global;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -141,8 +142,9 @@
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
-  color: var(--accent-text);
-  background: var(--accent-soft);
+  color: var(--text);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 @media (max-width: 860px) {
   .grid {

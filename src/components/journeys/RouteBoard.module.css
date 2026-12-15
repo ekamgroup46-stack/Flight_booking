@@ -74,16 +74,12 @@
   color: #fff;
   background: rgba(255, 255, 255, 0.06);
 }
-.filterOn {
-  color: var(--ink-900);
-  text-shadow: none;
-  background: #f2efe6;
-  box-shadow: none;
-}
+.filterOn,
 .filterOn:hover {
-  color: var(--ink-900);
+  color: var(--selected-ink);
   text-shadow: none;
-  background: #fff;
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
 }
 
 .table {

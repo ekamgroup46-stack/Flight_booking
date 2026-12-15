@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Route, Star, UtensilsCrossed } from 'lucide-react'
 import { RouteLine } from '@/components/brand/Brand'
 import { Button } from '@/components/ui/Button'
@@ -23,7 +24,9 @@ export function TrainCard({
   onSelectClass,
   onBook,
   onShowRoute,
-  visibleClasses,
+  classes = train.classes,
+  updating,
+  extra,
 }: {
   train: Train
   pax: number
@@ -31,13 +34,18 @@ export function TrainCard({
   onSelectClass: (cls: ClassAvailability) => void
   onBook: (cls: ClassAvailability) => void
   onShowRoute: () => void
-  visibleClasses?: string[]
+  /** The class tiles to show (the filters may hide some); all of the train's by default. */
+  classes?: ClassAvailability[]
+  /** Another date is loading: dimmed, and not bookable until it arrives. */
+  updating?: boolean
+  /** Under the chosen class (availability calendar, alternatives). */
+  extra?: ReactNode
 }) {
   const offset = diffInDays(dateOf(train.arriveAt), dateOf(train.departAt))
-  const classes = visibleClasses?.length ? train.classes.filter((c) => visibleClasses.includes(c.cls)) : train.classes
-  const chosen = train.classes.find((c) => c.cls === selectedClass)
+  // a class the filters hide can't stay chosen on screen
+  const chosen = classes.find((c) => c.cls === selectedClass)
   return (
-    <article className={cn(s.card, chosen && s.active)}>
+    <article id={`train-${train.id}`} data-train={train.number} className={cn(s.card, chosen && s.active, updating && s.updating)} aria-busy={updating || undefined}>
       <header className={s.head}>
         <div className={s.name}>
           <span className={s.num}>{train.number}</span>
@@ -117,11 +125,16 @@ export function TrainCard({
               {chosen.status !== 'AVL' && ` · ${statusText(chosen)}`}
             </span>
           </div>
-          <Button variant="accent" onClick={() => onBook(chosen)}>
-            {chosen.status === 'AVL' ? 'Book now' : 'Book on waitlist'}
-          </Button>
+          {chosen.status === 'REGRET' ? (
+            <span className={s.regret}>No {chosen.cls} berths on this date · pick another day</span>
+          ) : (
+            <Button variant="accent" size="sm" loading={updating} onClick={() => onBook(chosen)}>
+              {chosen.status === 'AVL' ? 'Book now' : 'Book on waitlist'}
+            </Button>
+          )}
         </footer>
       )}
+      {chosen && extra}
     </article>
   )
 }

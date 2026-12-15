@@ -21,9 +21,9 @@ import s from './Home.module.css'
 export function TrustStrip() {
   const items = [
     { value: '₹0', label: 'convenience fee, on every booking' },
-    { value: '4.8★', label: 'from 1.2 lakh verified reviews' },
-    { value: '2,300+', label: 'verified bus & cab operators' },
-    { value: '87 s', label: 'average time to a human' },
+    { value: '5', label: 'ways to go — flights, trains, buses, cabs, cargo' },
+    { value: 'All-in', label: 'prices, taxes included, shown upfront' },
+    { value: '24×7', label: 'support by phone, chat and WhatsApp' },
   ]
   return (
     <div className={cn('container', s.trust)}>
@@ -200,11 +200,11 @@ export function OffersSection() {
 
 /* ---------- Why Ekam ---------- */
 const PROMISES = [
-  { icon: Route, title: 'One search, five modes', body: 'Flights, trains, buses, cabs and cargo share one search, one checkout and one account. Compare a flight with an overnight sleeper in the same breath.', proof: '12,400+ routes · 640 cities' },
+  { icon: Route, title: 'One search, five modes', body: 'Flights, trains, buses, cabs and cargo share one search, one checkout and one account. Compare a flight with an overnight sleeper in the same breath.', proof: 'Flights · trains · buses · cabs · cargo' },
   { icon: ReceiptText, title: 'The price you see is the price you pay', body: 'Taxes included up front. No convenience fee, no payment-method surcharge, no pre-ticked add-ons quietly inflating your total.', proof: 'Convenience fee: ₹0' },
   { icon: Lock, title: 'Checkout that guards your money', body: 'Tokenised cards, UPI intent flows and PCI-DSS Level 1 payment partners. Fares are held for 15 minutes while you pay.', proof: 'PCI-DSS L1 · 3-D Secure' },
-  { icon: Headset, title: 'Humans on call, all night', body: 'Missed connection at 2 AM? A real person answers — and can rebook, refund or reroute across modes, not just the one you booked.', proof: 'Median answer: 87 seconds' },
-  { icon: Zap, title: 'Booked before your chai cools', body: 'Saved travellers, smart defaults and one-tap UPI. Most bookings complete in three screens and under a minute.', proof: 'Median checkout: 54 s' },
+  { icon: Headset, title: 'Humans on call, all night', body: 'Missed connection at 2 AM? A real person answers — and can rebook, refund or reroute across modes, not just the one you booked.', proof: 'Phone, chat and WhatsApp, 24×7' },
+  { icon: Zap, title: 'Booked before your chai cools', body: 'Saved travellers, smart defaults and one-tap UPI. Checkout is three short screens: details, extras, payment.', proof: 'Saved travellers · one-tap UPI' },
 ]
 
 export function WhyUs() {

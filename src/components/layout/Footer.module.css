@@ -56,6 +56,15 @@
   font-size: 14px;
   color: rgba(255, 255, 255, 0.6);
 }
+.alertNote {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.5);
+}
+.alertNote a {
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .alertRow {
   display: flex;
   align-items: center;
@@ -208,6 +217,31 @@
 }
 .proto {
   margin-left: auto;
+}
+.cookieBtn {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cookieBtn:hover {
+  color: #fff;
+}
+.legal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 120ch;
+  padding-bottom: 32px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.5);
+}
+.legal a {
+  color: rgba(255, 255, 255, 0.72);
+}
+.legal a:hover {
+  color: #fff;
 }
 
 @media (max-width: 1000px) {

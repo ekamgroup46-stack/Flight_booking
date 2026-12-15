@@ -8,6 +8,7 @@ import { Field, Input, Segmented } from '@/components/ui/Field'
 import { ROUTES } from '@/config/routes'
 import { useDocumentTitle, useNow } from '@/hooks'
 import { getErrorMessage } from '@/lib/api/errors'
+import { cleanPhone } from '@/lib/phone'
 import { isEmail, isIndianMobile } from '@/lib/validation'
 import { authApi, DEMO_OTP, type Session } from '@/services/auth/api'
 import { useAuthStore } from '@/store/auth.store'
@@ -165,7 +166,7 @@ export default function AuthPage() {
                   </>
                 )}
                 <Field label="Mobile number" htmlFor="auth.phone" hint="We’ll text you a 6-digit code">
-                  <Input id="auth.phone" type="tel" inputMode="tel" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value)} icon={<span className={s.cc}>+91</span>} />
+                  <Input id="auth.phone" type="tel" inputMode="tel" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(cleanPhone(e.target.value, 'IN'))} icon={<span className={s.cc}>+91</span>} />
                 </Field>
               </>
             )}

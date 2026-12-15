@@ -1,9 +1,34 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useDismiss, useLockBodyScroll } from '@/hooks'
 import { cn } from '@/lib/cn'
+import { smoothScroll } from '@/lib/smoothScroll'
 import s from './Overlay.module.css'
+
+/**
+ * Panels open inline under their field, and on the hero vehicles that field sits low on the first screen. When an
+ * opened panel would run past the bottom of the window, the page scrolls just enough to show all of it, but never
+ * so far that the field itself slides under the navbar.
+ */
+function useRevealPanel(open: boolean, root: RefObject<HTMLDivElement | null>, panel: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    if (!open) return
+    const id = requestAnimationFrame(() => {
+      const r = root.current
+      const p = panel.current
+      if (!r || !p) return
+      const css = getComputedStyle(document.documentElement)
+      const top = (parseFloat(css.getPropertyValue('--nav-h')) || 64) + 12
+      const bottom = window.innerHeight - (parseFloat(css.getPropertyValue('--bottom-nav-h')) || 0) - 16
+      const box = r.getBoundingClientRect()
+      // offsetTop / offsetHeight ignore the panel's opening animation (a small translate and scale)
+      const by = Math.min(box.top + p.offsetTop + p.offsetHeight - bottom, box.top - top)
+      if (by > 4) smoothScroll.to(window.scrollY + by, { immediate: window.matchMedia('(prefers-reduced-motion: reduce)').matches })
+    })
+    return () => cancelAnimationFrame(id)
+  }, [open, root, panel])
+}
 
 /** Anchored panel. The root wraps the trigger so outside-clicks are measured correctly. */
 export function Popover({
@@ -26,12 +51,14 @@ export function Popover({
   label?: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   useDismiss([ref], () => onOpenChange(false), open)
+  useRevealPanel(open, ref, panelRef)
   return (
     <div ref={ref} className={cn(s.popRoot, className)}>
       {trigger}
       {open && (
-        <div className={cn(s.popPanel, s[align], panelClassName)} role="dialog" aria-label={label}>
+        <div ref={panelRef} className={cn(s.popPanel, s[align], panelClassName)} role="dialog" aria-label={label}>
           {children}
         </div>
       )}

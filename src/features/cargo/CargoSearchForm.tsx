@@ -1,18 +1,24 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { FileText, Layers, Package, Truck } from 'lucide-react'
+import { CalendarDays, FileText, Layers, Package, Truck } from 'lucide-react'
 import { addDays, todayISO } from '@/lib/dates'
 import { ROUTES } from '@/config/routes'
 import { Segmented } from '@/components/ui/Field'
 import { DateField } from '@/components/search/DateField'
 import { LocationField } from '@/components/search/LocationField'
-import { Cell, FormError, InputSegment, OptionRow, PairCell, SearchSlab, SearchSubmit } from '@/components/search/SearchUI'
+import { Cell, FormError, InputSegment, OptionRow, PairCell, SearchSlab, SearchSubmit, SelectSegment } from '@/components/search/SearchUI'
 import { initialSearch, useSearchNavigate } from '@/components/search/useSearchNavigate'
 import { cargoSearchToQuery, defaultCargoSearch, parseCargoSearch, validateCargoSearch, WEIGHT_LIMITS } from '@/services/cargo/query'
 import type { CargoSearchParams, ShipmentType } from '@/services/cargo/types'
 import s from '../shared/forms.module.css'
 
 const DEFAULT_WEIGHT: Record<ShipmentType, number> = { documents: 0.5, parcel: 12, pallet: 350, truckload: 6000 }
+const TYPES: Array<{ value: ShipmentType; label: string }> = [
+  { value: 'documents', label: 'Documents' },
+  { value: 'parcel', label: 'Parcel' },
+  { value: 'pallet', label: 'Pallets' },
+  { value: 'truckload', label: 'Full truck' },
+]
 
 export function CargoSearchForm({ initial, compact, tone = 'dark' }: { initial?: CargoSearchParams; compact?: boolean; tone?: 'dark' | 'light' }) {
   const [p, setP] = useState<CargoSearchParams>(() => initialSearch('cargo', parseCargoSearch, defaultCargoSearch, ['from', 'to'], initial))
@@ -33,33 +39,36 @@ export function CargoSearchForm({ initial, compact, tone = 'dark' }: { initial?:
     go(cargoSearchToQuery(next))
   }
   const [min, max] = WEIGHT_LIMITS[p.type]
+  const setType = (type: ShipmentType) => {
+    setWeight(String(DEFAULT_WEIGHT[type]))
+    update({ type })
+  }
 
   return (
     <form onSubmit={submit} noValidate data-service="cargo">
-      <OptionRow>
-        <Segmented
-          label="Shipment type"
-          tone={tone}
-          size="sm"
-          value={p.type}
-          onChange={(type) => {
-            setWeight(String(DEFAULT_WEIGHT[type]))
-            update({ type })
-          }}
-          options={[
-            { value: 'documents', label: 'Documents', icon: <FileText /> },
-            { value: 'parcel', label: 'Parcel', icon: <Package /> },
-            { value: 'pallet', label: 'Pallets', icon: <Layers /> },
-            { value: 'truckload', label: 'Full truck', icon: <Truck /> },
-          ]}
-        />
-        {!compact && (
+      {/* compact (the results bar): the shipment type is a field in the one-line bar instead of a row above it */}
+      {!compact && (
+        <OptionRow>
+          <Segmented
+            label="Shipment type"
+            tone={tone}
+            size="sm"
+            value={p.type}
+            onChange={setType}
+            options={[
+              { value: 'documents', label: 'Documents', icon: <FileText /> },
+              { value: 'parcel', label: 'Parcel', icon: <Package /> },
+              { value: 'pallet', label: 'Pallets', icon: <Layers /> },
+              { value: 'truckload', label: 'Full truck', icon: <Truck /> },
+            ]}
+          />
           <Link to={ROUTES.cargoTrack} className={tone === 'dark' ? s.optLinkDark : s.optLink}>
             Track a shipment →
           </Link>
-        )}
-      </OptionRow>
+        </OptionRow>
+      )}
       <SearchSlab compact={compact}>
+        {compact && <SelectSegment chevron span={2} spanMd={12} label="Shipment" value={p.type} options={TYPES} onChange={setType} />}
         <PairCell span={4} spanMd={12} onSwap={() => update({ from: p.to, to: p.from })}>
           <LocationField kind="cargoCity" label="Pickup city" value={p.from} onChange={(from) => update({ from })} />
           <LocationField kind="cargoCity" label="Deliver to" value={p.to} onChange={(to) => update({ to })} />
@@ -81,9 +90,9 @@ export function CargoSearchForm({ initial, compact, tone = 'dark' }: { initial?:
         />
         <InputSegment span={2} spanMd={4} spanSm={6} label="Pieces" type="number" inputMode="numeric" min={1} max={200} value={p.pieces} onChange={(e) => update({ pieces: Number(e.target.value) })} suffix="pcs" sub="Boxes or pallets" />
         <Cell span={2} spanMd={4} spanSm={12}>
-          <DateField label="Pickup date" value={p.date} max={addDays(todayISO(), 30)} onChange={(date) => update({ date })} quickPicks align="end" />
+          <DateField label="Pickup date" icon={compact ? <CalendarDays /> : undefined} value={p.date} max={addDays(todayISO(), 30)} onChange={(date) => update({ date })} quickPicks align="end" />
         </Cell>
-        <SearchSubmit span={2} spanMd={12} label={compact ? 'Update' : 'Get quotes'} compact={compact} />
+        <SearchSubmit span={2} spanMd={12} label={compact ? 'Search' : 'Get quotes'} compact={compact} />
       </SearchSlab>
       {!compact && (
         <div className={`${s.dims} ${tone === 'dark' ? s.dimsDark : ''}`}>

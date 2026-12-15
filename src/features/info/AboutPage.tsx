@@ -11,7 +11,7 @@ import s from './Info.module.css'
 
 const NUMBERS = [
   { value: '5', label: 'ways to travel and ship, one account' },
-  { value: '640', label: 'cities connected by at least two modes' },
+  { value: '1', label: 'checkout and one refund policy for every mode' },
   { value: '₹0', label: 'convenience fee — since day one' },
   { value: '24×7', label: 'human support, every day of the year' },
 ]

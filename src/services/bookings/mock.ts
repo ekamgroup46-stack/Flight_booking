@@ -1,8 +1,9 @@
 import type { ServiceId } from '@/config/services'
 import { ApiError } from '@/lib/api/errors'
 import { createMockTable } from '@/lib/api/mock'
-import { addDays, nowLocalDateTime, todayISO } from '@/lib/dates'
-import { randomCode, randomDigits } from '@/lib/random'
+import { addDays, addMinutes, dateOf, diffInDays, nowLocalDateTime, todayISO } from '@/lib/dates'
+import { formatDate } from '@/lib/format'
+import { createRng, randomCode, randomDigits } from '@/lib/random'
 import { busToCheckoutItem } from '@/services/buses/checkout'
 import { generateBuses, mockSeatLayout } from '@/services/buses/mock'
 import { cabToCheckoutItem } from '@/services/cabs/checkout'
@@ -14,7 +15,8 @@ import { generateFlights } from '@/services/flights/mock'
 import { trainToCheckoutItem } from '@/services/trains/checkout'
 import { generateTrains } from '@/services/trains/mock'
 import { computePricing } from './pricing'
-import type { Booking, CancellationQuote, CheckoutItem, CreateBookingPayload, Traveller } from './types'
+import { assignedSeat, checkinState, rescheduleCutoff } from './trip'
+import type { Booking, CancellationQuote, CheckoutItem, CreateBookingPayload, RescheduleQuote, Traveller } from './types'
 
 export function referenceFor(service: ServiceId): string {
   switch (service) {
@@ -154,6 +156,68 @@ export function cancelBookingLocal(id: string): Booking {
   const q = cancellationQuoteLocal(id)
   if (!q.cancellable) throw new ApiError(q.reason ?? 'This booking can’t be cancelled.', 409, 'NOT_CANCELLABLE')
   const updated = bookingsTable.update(id, { status: 'cancelled', cancellation: { at: nowLocalDateTime(), fee: q.fee, refundAmount: q.refund, status: 'processing' } })
+  if (!updated) throw new ApiError('Booking not found.', 404, 'NOT_FOUND')
+  return updated
+}
+
+/** Web check-in (flights): fixes a seat for everyone who hasn't picked one. Infants travel on a lap. */
+export function checkInLocal(id: string): Booking {
+  const b = bookingsTable.get(id)
+  if (!b) throw new ApiError('Booking not found.', 404, 'NOT_FOUND')
+  if (b.service !== 'flights' || b.status !== 'confirmed') throw new ApiError('Web check-in is only for confirmed flights.', 409, 'NOT_CHECKINABLE')
+  const st = checkinState(b)
+  if (st.state === 'soon') throw new ApiError(`Web check-in opens on ${formatDate(dateOf(st.opensAt), 'medium')} at ${st.opensAt.slice(11)}.`, 409, 'CHECKIN_NOT_OPEN')
+  if (st.state === 'closed') throw new ApiError('Web check-in has closed for this flight. Please check in at the airport counter.', 409, 'CHECKIN_CLOSED')
+  const travellers = b.travellers.map((t) => (t.type === 'infant' || t.seat ? t : { ...t, seat: assignedSeat(b.id, t.id) }))
+  const updated = bookingsTable.update(id, { travellers, checkedIn: { at: nowLocalDateTime() } })
+  if (!updated) throw new ApiError('Booking not found.', 404, 'NOT_FOUND')
+  return updated
+}
+
+const paxOf = (b: Booking) => Math.max(1, b.item.passengers.adults + b.item.passengers.children)
+/** Change fee per traveller: Saver fares pay one; Flexi and Super fares change free. */
+const changeFeeFor = (b: Booking) => ((b.item.meta.Fare ?? '').includes('Saver') ? 2999 : 0) * paxOf(b)
+
+/** Flights: the same flights on another date (mock fare difference, stable per booking and date). */
+export function rescheduleQuoteLocal(id: string, date: string): RescheduleQuote {
+  const b = bookingsTable.get(id)
+  if (!b) throw new ApiError('Booking not found.', 404, 'NOT_FOUND')
+  const shift = diffInDays(date, dateOf(b.item.start))
+  const start = addMinutes(b.item.start, shift * 1440)
+  const end = addMinutes(b.item.end, shift * 1440)
+  const base = { bookingId: id, date, start, end, fee: 0, fareDifference: 0, toPay: 0 }
+  if (b.service !== 'flights') return { ...base, allowed: false, reason: 'Date changes are available for flights.' }
+  if (b.status !== 'confirmed') return { ...base, allowed: false, reason: 'This booking is cancelled.' }
+  if (b.checkedIn) return { ...base, allowed: false, reason: 'You’ve already checked in. Please contact support to change the date.' }
+  if (nowLocalDateTime() > rescheduleCutoff(b)) return { ...base, allowed: false, reason: 'Online date changes close 4 hours before departure.' }
+  if (shift === 0) return { ...base, allowed: false, reason: 'Pick a different date.' }
+  if (date <= todayISO()) return { ...base, allowed: false, reason: 'Pick a date from tomorrow onwards.' }
+  const rng = createRng(`reschedule|${id}|${date}`)
+  const fareDifference = rng.int(-6, 16) * 150 * paxOf(b)
+  const fee = changeFeeFor(b)
+  return { ...base, fee, fareDifference, toPay: fee + Math.max(0, fareDifference), allowed: true }
+}
+
+export function rescheduleLocal(id: string, date: string): Booking {
+  const q = rescheduleQuoteLocal(id, date)
+  if (!q.allowed) throw new ApiError(q.reason ?? 'This booking can’t be changed.', 409, 'NOT_RESCHEDULABLE')
+  const b = bookingsTable.get(id)!
+  const shift = diffInDays(date, dateOf(b.item.start))
+  const move = (at: string) => addMinutes(at, shift * 1440)
+  const oldDate = dateOf(b.item.start)
+  const item: CheckoutItem = {
+    ...b.item,
+    start: q.start,
+    end: q.end,
+    subtitle: b.item.subtitle.replace(formatDate(oldDate), formatDate(date)),
+    segments: b.item.segments.map((sg) => ({ ...sg, from: { ...sg.from, at: move(sg.from.at) }, to: { ...sg.to, at: move(sg.to.at) } })),
+  }
+  const lines = [...b.pricing.lines]
+  if (q.fee) lines.push({ id: `change-fee-${date}`, label: `Date change fee (${formatDate(oldDate, 'short')} → ${formatDate(date, 'short')})`, amount: q.fee, kind: 'fee' })
+  if (q.fareDifference > 0) lines.push({ id: `fare-diff-${date}`, label: 'Fare difference', amount: q.fareDifference, kind: 'base' })
+  const pricing = { ...b.pricing, lines, subtotal: b.pricing.subtotal + q.toPay, total: b.pricing.total + q.toPay }
+  const change = { at: nowLocalDateTime(), fromDate: oldDate, toDate: date, fee: q.fee, fareDifference: q.fareDifference, paid: q.toPay }
+  const updated = bookingsTable.update(id, { item, pricing, changes: [...(b.changes ?? []), change] })
   if (!updated) throw new ApiError('Booking not found.', 404, 'NOT_FOUND')
   return updated
 }

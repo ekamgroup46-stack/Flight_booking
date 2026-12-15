@@ -1,3 +1,4 @@
+import { Fragment, useEffect } from 'react'
 import { useLocation } from 'react-router'
 import { LineBundle } from '@/components/brand/Brand'
 import { LEGAL_DOCS, type LegalDoc } from '@/content/legal'
@@ -7,10 +8,27 @@ import s from './Info.module.css'
 
 const BY_PATH: Record<string, LegalDoc['slug']> = { '/policies/booking': 'booking', '/terms': 'terms', '/privacy': 'privacy' }
 
+/** Web addresses in policy text become links (opening in a new tab). */
+function Linkified({ text }: { text: string }) {
+  return text.split(/(https?:\/\/[^\s),]+)/g).map((part, i) =>
+    /^https?:\/\//.test(part) ? (
+      <a key={i} href={part} target="_blank" rel="noopener noreferrer">
+        {part.replace(/^https?:\/\//, '')}
+      </a>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  )
+}
+
 export default function LegalPage() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   const doc = LEGAL_DOCS[BY_PATH[pathname] ?? 'terms']
   useDocumentTitle(doc.title)
+  // a link to a section (e.g. /privacy#cookies from the cookie banner) lands on it
+  useEffect(() => {
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' })
+  }, [hash])
   return (
     <article className="container">
       <header className={s.docHead}>
@@ -40,7 +58,9 @@ export default function LegalPage() {
                 {sec.heading}
               </h2>
               {sec.body.map((p, j) => (
-                <p key={j}>{p}</p>
+                <p key={j}>
+                  <Linkified text={p} />
+                </p>
               ))}
             </section>
           ))}

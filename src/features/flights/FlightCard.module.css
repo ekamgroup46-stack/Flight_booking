@@ -1,5 +1,8 @@
 .card {
-  border-radius: var(--r-xl);
+  composes: paper from global;
+  /* the tags row reads the card's width (container queries below) */
+  container-type: inline-size;
+  border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--sh-1);
   transition:
@@ -20,44 +23,46 @@
 }
 .open {
   box-shadow:
-    0 0 0 1.5px var(--accent),
+    0 0 0 1.5px var(--stone-800),
     var(--sh-3);
 }
 .row {
   display: grid;
-  grid-template-columns: minmax(170px, 0.9fr) minmax(0, 1.6fr) auto;
+  grid-template-columns: minmax(160px, 0.9fr) minmax(0, 1.6fr) auto;
   align-items: center;
-  gap: 28px;
-  padding: 20px 22px 12px;
+  gap: 20px;
+  padding: 6px 14px 4px;
 }
 .airline {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 .airline strong {
   display: block;
-  font-size: 15px;
+  font-size: 14px;
+  line-height: 1.3;
   letter-spacing: -0.015em;
 }
 .airline > div > span {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-3);
 }
 .journey {
   display: grid;
   grid-template-columns: auto minmax(90px, 1fr) auto;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
 }
 .end {
   display: flex;
   flex-direction: column;
 }
 .end b {
-  font-size: 23px;
+  font-size: 18px;
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: -0.03em;
 }
 .end sup {
@@ -67,14 +72,18 @@
 }
 .end span {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 11px;
+  line-height: 1.3;
   color: var(--text-3);
 }
 .endRight {
   text-align: right;
 }
+/* the route's duration / stops labels sit tight to the line, the line level with the times */
 .line {
-  padding-bottom: 12px;
+  gap: 2px;
+  padding-bottom: 6px;
+  line-height: 1.25;
 }
 .priceCol {
   display: flex;
@@ -83,34 +92,158 @@
   gap: 2px;
 }
 .price {
-  font-size: 24px;
+  font-size: 19px;
   font-weight: 650;
+  line-height: 1.2;
   letter-spacing: -0.035em;
 }
 .per {
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.3;
   color: var(--text-3);
 }
+/* wide cards: price beside its button (not stacked), so the card is one short row */
+@media (min-width: 901px) {
+  .priceCol {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-items: end;
+    column-gap: 14px;
+  }
+  .priceCol > :not(button) {
+    grid-column: 1;
+  }
+  .priceCol > button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .per {
+    margin-bottom: 0;
+  }
+}
+/* the card's own button is a size below the standard small one */
+.priceCol > button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+/* one line: badges, then the facts, then (at the right end) the deals. The facts take what room is left;
+   one that doesn't fit wraps onto a second line that is clipped away, so the row never grows. */
 .tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px 5px;
+  border-top: 1px dashed var(--ink-150);
+  white-space: nowrap;
+}
+.tags > * {
+  flex-shrink: 0;
+}
+.tags > [class*='badge'] {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+.tags > .facts {
+  flex: 1 1 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  padding: 10px 22px 16px;
-  border-top: 1px dashed var(--ink-150);
-  margin: 0 0 0;
+  column-gap: 12px;
+  min-width: 0;
+  height: 22px;
+  overflow: hidden;
 }
 .fact {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12.5px;
+  height: 22px;
+  font-size: 12px;
   color: var(--text-3);
 }
 .fact svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
+}
+/* the right end of the tags row: a cheaper alternative and the best code for this fare */
+.deals {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.alt,
+.offer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+/* narrower cards keep the deals whole by trimming their words */
+@container (max-width: 860px) {
+  .offerLong,
+  .alt em {
+    display: none;
+  }
+}
+/* phones: the row may wrap after all */
+@container (max-width: 560px) {
+  .tags {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .tags > .facts {
+    flex-basis: 100%;
+    height: auto;
+  }
+  .deals {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+}
+.alt svg,
+.offer svg {
+  width: 13px;
+  height: 13px;
+}
+.alt {
+  font-weight: 600;
+  color: var(--text);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  transition:
+    background var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.alt:hover {
+  background: var(--stone-50);
+  box-shadow: inset 0 0 0 1px var(--stone-400);
+}
+.alt em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--ok);
+}
+/* a coupon: white, with a dashed stone edge */
+.offer {
+  font-weight: 500;
+  color: var(--text-2);
+  background: #ffffff;
+  border: 1px dashed var(--stone-400);
+}
+.offer b {
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--text);
 }
 .expand {
   padding: 0 22px 22px;
@@ -136,8 +269,8 @@
 .fareRec {
   background: var(--surface);
   box-shadow:
-    inset 0 0 0 1.5px var(--accent),
-    0 12px 30px -18px var(--accent-glow);
+    inset 0 0 0 1.5px var(--stone-800),
+    0 12px 30px -18px rgba(28, 25, 23, 0.35);
 }
 .rec {
   position: absolute;
@@ -147,9 +280,9 @@
   border-radius: 99px;
   font-size: 11px;
   font-weight: 600;
-  color: var(--accent-ink);
+  color: #ffffff;
   text-shadow: none;
-  background: var(--accent);
+  background: var(--stone-900);
 }
 .fareHead {
   display: flex;
@@ -219,7 +352,7 @@
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: #0d1424;
+  background: #ffffff;
   box-shadow: inset 0 0 0 3px var(--accent);
 }
 .legRail::before {
@@ -256,7 +389,8 @@
   border-radius: 12px;
   font-size: 13px;
   color: var(--warn);
-  background: var(--warn-soft);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 @media (max-width: 900px) {
   .row {
@@ -282,7 +416,76 @@
   .row,
   .tags,
   .expand {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+/* Fare lock: under each fare's Book button, and the facts in its dialog */
+.lockBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: center;
+  margin-top: -2px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.lockBtn:hover {
+  background: var(--stone-100);
+}
+.lockBtn svg {
+  width: 13px;
+  height: 13px;
+}
+.lockFacts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.lockFacts li {
+  display: flex;
+  gap: 10px;
+}
+.lockFacts svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--accent-text);
+}
+.lockFacts strong {
+  color: var(--text);
+}
+
+/* narrow cards (small laptops, where the filters take a column): tighter columns */
+@container (max-width: 760px) {
+  .row {
+    grid-template-columns: minmax(130px, 0.8fr) minmax(0, 1.6fr) auto;
+    gap: 14px;
+  }
+  .journey {
+    grid-template-columns: auto minmax(56px, 1fr) auto;
+    gap: 10px;
+  }
+}
+/* too narrow for one row: the journey drops under the airline and the price */
+@container (max-width: 660px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .journey {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .priceCol {
+    grid-column: 2;
+    grid-row: 1;
   }
 }

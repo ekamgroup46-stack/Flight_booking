@@ -26,6 +26,14 @@ export default function CargoPage() {
     <ServicePage service="cargo">
       <ServiceHero
         service="cargo"
+        vehicle={{
+          src: '/images/vehicles/ship-side.webp',
+          view: 'side',
+          ratio: 388 / 1609,
+          scale: 1.3,
+          anchor: 0.86,
+          credit: { text: 'Photo: Tvabutzku1234, CC0', href: 'https://commons.wikimedia.org/wiki/File:Ship_Eilbek_2014-05-17_(2).jpg' },
+        }}
         aside={
           <div className={l.chips}>
             <span>

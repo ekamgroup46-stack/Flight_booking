@@ -74,7 +74,8 @@ export function RouteLine({ stops = [], top, bottom, className, dashed }: { stop
         {stops.map((code, i) => (
           <span key={code + i} className={s.stop} style={{ left: `${((i + 1) / (stops.length + 1)) * 100}%` }}>
             <i />
-            <b>{code}</b>
+            {/* with a bottom line the code would sit on it, so the caller names the stops there instead */}
+            {!bottom && <b>{code}</b>}
           </span>
         ))}
         <span className={s.dest} />

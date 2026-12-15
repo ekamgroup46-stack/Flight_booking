@@ -207,11 +207,12 @@ export function generateTrains(fromCode: string, toCode: string, date: string, q
   return trains.sort((a, b) => a.departAt.localeCompare(b.departAt))
 }
 
-export function mockSearchTrains(from: string, to: string, date: string, quota: Quota): TrainSearchResult {
+/** `dates`: the journey date, or a day either side of it too for a flexible search. */
+export function mockSearchTrains(from: string, to: string, date: string, quota: Quota, dates: string[] = [date]): TrainSearchResult {
   const A = findStation(from)
   const B = findStation(to)
   if (!A || !B) throw new Error('Unknown station')
-  return { from: A, to: B, date, trains: generateTrains(from, to, date, quota) }
+  return { from: A, to: B, date, trains: dates.flatMap((d) => generateTrains(from, to, d, quota)) }
 }
 
 /** Minimal availability snapshot for neighbouring dates (date strip). */
@@ -221,4 +222,33 @@ export function mockTrainDateSummary(from: string, to: string, dates: string[]) 
     const available = list.filter((t) => t.classes.some((c) => c.status === 'AVL')).length
     return { date, trains: list.length, available }
   })
+}
+
+/** One class of one train over the next days (the availability calendar under a chosen class). */
+export function mockClassCalendar(from: string, to: string, number: string, cls: TrainClass, quota: Quota, dates: string[]) {
+  return dates.map((date) => {
+    const train = date < todayISO() ? undefined : generateTrains(from, to, date, quota).find((t) => t.number === number)
+    const c = train?.classes.find((x) => x.cls === cls)
+    return { date, runs: !!train, availability: c ? { status: c.status, count: c.count, confirmChance: c.confirmChance, fare: c.fare } : null }
+  })
+}
+
+/**
+ * Coach order from the engine (the coach-position board at a platform). Mock, stable per train number: the
+ * mix of classes follows the kind of train (chair cars for day trains, berths for overnight ones); the
+ * platform number is stable per train and station.
+ */
+export function mockCoachPosition(number: string, station: string) {
+  const rng = createRng(`coach|${number}`)
+  const kind = rng.pick(['overnight', 'overnight', 'premium', 'day'] as const)
+  const plan: Array<[string, number]> =
+    kind === 'day'
+      ? [['C', rng.int(6, 9)], ['E', rng.int(1, 2)]]
+      : kind === 'premium'
+        ? [['B', rng.int(8, 11)], ['PC', 1], ['A', rng.int(3, 5)], ['H', 1]]
+        : [['S', rng.int(6, 10)], ['B', rng.int(3, 6)], ['PC', rng.chance(0.6) ? 1 : 0], ['A', rng.int(1, 3)], ['H', rng.chance(0.4) ? 1 : 0]]
+  const coaches = ['ENG', kind === 'overnight' ? 'SLR' : 'EOG', ...(kind === 'overnight' ? ['GEN', 'GEN'] : [])]
+  for (const [p, n] of plan) for (let i = 1; i <= n; i++) coaches.push(p === 'PC' ? 'PC' : `${p}${i}`)
+  coaches.push(...(kind === 'overnight' ? ['GEN', 'SLR'] : ['EOG']))
+  return { number, station, platform: createRng(`pf|${number}|${station.toUpperCase()}`).int(1, 9), coaches }
 }

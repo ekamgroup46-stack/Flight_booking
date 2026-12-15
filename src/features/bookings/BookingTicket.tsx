@@ -29,6 +29,14 @@ export function BookingTicket({ booking }: { booking: Booking }) {
   const last = item.segments[item.segments.length - 1]
   const totalMin = item.segments.reduce((sum, x) => sum + x.durationMin, 0)
   const tab = bookingTab(booking)
+  const badge =
+    booking.status === 'cancelled'
+      ? ({ tone: 'bad', label: 'Cancelled' } as const)
+      : tab === 'completed'
+        ? ({ tone: 'neutral', label: 'Completed' } as const)
+        : item.pending
+          ? ({ tone: 'warn', label: item.pending.startsWith('WL') ? `Waitlisted · ${item.pending}` : item.pending } as const)
+          : ({ tone: 'ok', label: 'Confirmed' } as const)
   const people =
     item.details === 'passengers'
       ? booking.travellers.map((t) => `${t.firstName} ${t.lastName}`.trim() + (t.seat ? ` · ${t.seat}` : t.berth && t.berth !== 'No preference' ? ` · ${t.berth}` : ''))
@@ -44,7 +52,7 @@ export function BookingTicket({ booking }: { booking: Booking }) {
           <span className={s.service}>
             <Roundel service={booking.service} size={26} /> {SERVICES[booking.service].label}
           </span>
-          <Badge tone={booking.status === 'cancelled' ? 'bad' : tab === 'completed' ? 'neutral' : 'ok'}>{booking.status === 'cancelled' ? 'Cancelled' : tab === 'completed' ? 'Completed' : 'Confirmed'}</Badge>
+          <Badge tone={badge.tone}>{badge.label}</Badge>
         </header>
         <div className={s.route}>
           <div>

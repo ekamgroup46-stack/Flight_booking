@@ -145,7 +145,7 @@ export function BusCard({ bus, open, onToggle, onContinue, cheapest }: { bus: Bu
           </div>
         </div>
         <div className={s.priceCol}>
-          <span className={s.from}>from</span>
+          <span className={s.from}>from · incl. GST</span>
           <span className={s.price}>{formatMoney(bus.price)}</span>
           <span className={cn(s.left, bus.seatsLeft <= 6 && s.leftLow)}>{bus.seatsLeft} seats left</span>
           <Button size="sm" variant={open ? 'secondary' : 'accent'} onClick={onToggle} aria-expanded={open}>

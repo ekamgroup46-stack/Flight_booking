@@ -82,8 +82,381 @@
   margin-top: 22px;
   animation: rise 900ms 160ms var(--ease) both;
 }
+.dock {
+  position: relative;
+}
+
+/* ---------- Vehicle hero: the search panel sits on a real cut-out vehicle photo ----------
+   Everything fits the first screen. Sizes come from the panel width (the .inner
+   container) and the photo's aspect ratio (--v-ratio, --v-scale, --v-anchor). */
+.staged {
+  --panel-h: 190px; /* approximate panel height, used to reserve room around it */
+  flex-direction: column;
+  align-items: stretch;
+  height: 100svh;
+  min-height: 640px;
+  max-height: 1100px;
+  padding: calc(var(--nav-h) + 36px) 0 var(--pb, clamp(16px, 3vh, 28px));
+  overflow-x: clip;
+}
+.staged .inner {
+  flex: 1;
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 0;
+  container-type: inline-size;
+}
+.staged .copy {
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 2px 18px rgba(3, 6, 14, 0.55);
+}
+.staged .title {
+  margin-top: 14px;
+  font-size: clamp(40px, min(4.8vw, 7.2vh), 72px);
+}
+/* Deeper glass so the form reads over a bright vehicle body. */
+.drawn .panel,
+.topView .panel,
+.sideView .panel {
+  background: linear-gradient(180deg, rgba(16, 23, 38, 0.62), rgba(10, 15, 26, 0.5));
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+.staged .aside {
+  margin-top: 16px;
+}
+.vehicle {
+  --vh: calc(var(--vw) * var(--v-ratio));
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  width: var(--vw);
+  max-width: none;
+  height: auto;
+  translate: -50% 0;
+  pointer-events: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vehicle {
+    animation: arrive 1.5s var(--ease) both;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: -54% 0;
+  }
+}
+
+/* Top view (flights): a big airliner, the panel laid along the fuselage. The wings run up
+   behind the headline and down past the fold, fading out at the bottom of the screen. */
+.topView {
+  --pb: clamp(96px, 15svh, 170px);
+}
+.topView .dock {
+  --vw: calc(var(--v-scale) * 100cqw);
+  margin-top: auto;
+}
+.topView .vehicle {
+  top: calc(50% - var(--vh) * var(--v-anchor));
+  /* toned down to a dusk slate so the headline stays legible where the wing runs behind it */
+  filter: brightness(0.6) saturate(0.9) contrast(1.08) drop-shadow(0 38px 34px rgba(3, 6, 14, 0.5));
+  /* fade the lower wing out just above the bottom edge of the hero */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(50% + var(--panel-h) / 2 + var(--pb) - 110px), transparent calc(50% + var(--panel-h) / 2 + var(--pb) - 6px));
+  mask-image: linear-gradient(180deg, #000 calc(50% + var(--panel-h) / 2 + var(--pb) - 110px), transparent calc(50% + var(--panel-h) / 2 + var(--pb) - 6px));
+}
+
+/* Airliner stage (flights): the jet picture (HeroAirplane) is drawn --pw wide and the panel
+   fills the blank fuselage in it, so the dock is exactly the picture's pill (--pill-w x
+   --pill-h). --pw is the screen width, but never so small that the pill can't hold the
+   form, and never so large that the whole jet (wings included) overflows the screen height. */
+.drawn {
+  --pw: min(max(96vw, 1400px), 175svh);
+  --pill-w: calc(var(--pw) * 0.72);
+  --pill-h: calc(var(--pw) * 0.108);
+  --seg-min: 54px;
+  --row-gap: 8px;
+  /* room below the panel for the lower wing: (fuselage centre to wing tip) - half a pill + margin */
+  --pb: calc(var(--pw) * 0.245 + 10px);
+}
+.drawn .dock {
+  width: var(--pill-w);
+  height: var(--pill-h);
+  margin: auto auto 0;
+}
+.drawn .panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 0 calc(var(--pill-h) * 0.3);
+  border-radius: calc(var(--pill-h) * 0.48);
+  /* no card of its own: the fuselage is the surface, and the panel follows its slight tilt */
+  background: none;
+  box-shadow: none;
+  rotate: 2.5deg;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Drawn vehicle (bus, train, cab): the dock is the vehicle itself (VehicleArt), sitting
+   at the bottom of the first screen under the headline. */
+.artHero {
+  --pb: clamp(40px, 6vh, 72px);
+  height: auto;
+  min-height: 100svh;
+  max-height: none;
+}
+.artHero .dock {
+  margin-top: auto;
+  padding-top: 48px;
+}
+/* the train and bus heroes share the flight hero's blue accent and its white dropdowns, at every width */
+.jetHero:is([data-art='train'], [data-art='bus']) {
+  --accent: #3b7bff;
+  --accent-soft: rgba(59, 123, 255, 0.28);
+  --accent-text: #9dbbff;
+  --accent-ink: #fff;
+  --accent-glow: rgba(59, 123, 255, 0.45);
+}
+/* Flights: the airliner and headline share exactly the first screen, at any window shape. The jet
+   is bottom-anchored and its empty top-left corner sits behind the headline. */
+@media (min-width: 1280px) {
+  .jetHero {
+    /* x is clipped; y stays open so search dropdowns can drop below the first screen (the picture clips itself) */
+    overflow: visible;
+    overflow-x: clip;
+    height: 100svh;
+    min-height: 0;
+    max-height: none;
+    padding-bottom: 0;
+  }
+  .jetHero .inner {
+    position: static;
+    container-type: normal;
+  }
+  .jetHero .dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  /* The hero paints its own sky: a smooth blend from the picture's left edge colours to its right ones,
+     so the picture's edges continue seamlessly and the site's backdrop photo never shows around it. */
+  .jetHero .media::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('/images/flights/hero-sides.webp') center / 100% 100% no-repeat;
+  }
+  .jetHero[data-art='train'] .media::before {
+    background-image: url('/images/trains/hero-sides.webp');
+  }
+  .jetHero[data-art='bus'] .media::before {
+    background-image: url('/images/buses/hero-sides.webp');
+  }
+  /* no plane nose to tow the promise card from */
+  .jetHero:is([data-art='train'], [data-art='bus']) .aside > *::before,
+  .jetHero:is([data-art='train'], [data-art='bus']) .aside > *::after {
+    display: none;
+  }
+  /* the coach's front wheel sits where the card would; it rides between the wheels instead */
+  .jetHero[data-art='bus'] .aside {
+    left: calc(50% - var(--ju) * 406);
+  }
+  .jetHero .scrim {
+    display: none;
+  }
+  /* The headline and feature chips are real text (crisp at any size), laid over the picture's empty sky in
+     one line. --ju is one picture px: the picture is 1672 px wide and spans the window like the art does. */
+  .jetHero {
+    --ju: calc(max(640px, min(100vw, 100svh * 2.16)) / 1672);
+    --rise: min(calc(var(--ju) * 100), max(calc(var(--ju) * 46), calc(var(--ju) * 941 - 100svh + 50px)));
+  }
+  .jetHero .copy {
+    position: static;
+    animation: none;
+  }
+  .jetHero .crumb {
+    display: none;
+  }
+  .jetHero .title {
+    position: absolute;
+    left: calc(50% - var(--ju) * 744);
+    top: calc(108px + var(--ju) * 4);
+    width: max-content;
+    margin: 0;
+    font-size: calc(var(--ju) * 50);
+    line-height: 1.04;
+    white-space: nowrap;
+  }
+  .jetHero .title br {
+    display: none;
+  }
+  /* the three promises sit in a glass card over the clouds, bottom-left */
+  .jetHero .aside {
+    position: absolute;
+    left: calc(50% - var(--ju) * 573);
+    bottom: calc(var(--ju) * 50);
+    z-index: 0;
+    margin: 0;
+  }
+  /* while a search dropdown is open it owns the space: the promise card steps aside */
+  .jetHero:has([aria-expanded='true']) .aside {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 120ms, visibility 0s 120ms;
+  }
+  .jetHero .aside > * {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: calc(var(--ju) * 8);
+    padding: calc(var(--ju) * 14) calc(var(--ju) * 20);
+    border-radius: calc(var(--ju) * 18);
+    font-size: calc(var(--ju) * 15);
+    color: #fff;
+    background: linear-gradient(180deg, rgba(40, 50, 76, 0.55), rgba(14, 20, 36, 0.62));
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+    backdrop-filter: blur(12px) saturate(130%);
+    /* a luggage tag: amber spine, stitched edge */
+    box-shadow:
+      inset calc(var(--ju) * 5) 0 0 #ffb84d,
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 18px 36px -18px rgba(2, 6, 20, 0.7);
+    outline: 1.5px dashed rgba(255, 255, 255, 0.4);
+    outline-offset: calc(var(--ju) * -6);
+    text-shadow: none;
+  }
+  /* the card is towed from the plane's nose on two ropes and drifts gently, like the offer card */
+  .jetHero .aside > * {
+    position: relative;
+    width: max-content;
+    transform-origin: 12% 0;
+  }
+  .jetHero .aside > *::before,
+  .jetHero .aside > *::after {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    height: max(calc(var(--ju) * 40), calc(100svh - var(--ju) * 698 + var(--rise)));
+    background: center / 100% 100% no-repeat;
+    filter: drop-shadow(0 1px 1px rgba(40, 20, 10, 0.5));
+    pointer-events: none;
+  }
+  /* both ropes start under the nose (picture x 36, y 538) */
+  .jetHero .aside > *::before {
+    left: calc(var(--ju) * -227);
+    width: calc(var(--ju) * 267);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 100 C 95 55, 20 45, 0 0' fill='none' stroke='%23fff4e4' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  }
+  .jetHero .aside > *::after {
+    left: calc(var(--ju) * -227);
+    width: calc(var(--ju) * 447);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 100 C 70 78, 25 40, 0 0' fill='none' stroke='%23fff4e4' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .jetHero .aside > * {
+      animation: noseTow 5.5s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes noseTow {
+    from {
+      rotate: -0.8deg;
+      translate: 0 calc(var(--ju) * -3);
+    }
+    to {
+      rotate: 0.8deg;
+      translate: 0 calc(var(--ju) * 4);
+    }
+  }
+  .jetHero .aside > * > * {
+    gap: calc(var(--ju) * 9);
+    white-space: nowrap;
+  }
+  .jetHero .aside svg {
+    color: #ffcf8a;
+    width: calc(var(--ju) * 18);
+    height: calc(var(--ju) * 18);
+    opacity: 0.95;
+  }
+}
+
+/* Side view (bus, cab, cargo): roof above the panel, wheels / hull below it. Room is
+   reserved above and below the panel so the whole vehicle stays on the first screen. */
+.sideView .dock {
+  --vw: min(calc(var(--v-scale) * 100cqw), calc(max(240px, 100svh - 470px) / var(--v-ratio)));
+  --rt: max(0px, calc(var(--vw) * var(--v-ratio) * var(--v-anchor) - var(--panel-h) / 2));
+  --rb: max(0px, calc(var(--vw) * var(--v-ratio) * (1 - var(--v-anchor)) - var(--panel-h) / 2));
+  margin-block: auto;
+  padding: var(--rt) 0 var(--rb);
+}
+.sideView .vehicle {
+  /* centre of the panel (between the reserved paddings) minus the anchor height */
+  top: calc(var(--rt) + (100% - var(--rt) - var(--rb)) / 2 - var(--vh) * var(--v-anchor));
+  filter: drop-shadow(0 26px 22px rgba(3, 6, 14, 0.55));
+}
+
+.credit {
+  position: absolute;
+  z-index: 2;
+  right: var(--gutter);
+  bottom: 8px;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Narrow screens: the panel stacks tall, so the vehicle sits above it and the panel
+   overlaps its lower half (the fuselage / body) instead. */
+@media (max-width: 900px) {
+  .staged {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    --pb: clamp(24px, 4vh, 44px);
+  }
+  /* no plane on narrow screens: the panel is a normal full-width glass card again */
+  .drawn .dock {
+    width: auto;
+    height: auto;
+    margin: 24px 0 0;
+  }
+  .drawn .panel {
+    height: auto;
+    rotate: none;
+    padding: 12px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(16, 23, 38, 0.62), rgba(10, 15, 26, 0.5));
+  }
+  .staged .dock {
+    margin: 24px 0 0;
+    padding: 0;
+  }
+  .staged .vehicle {
+    position: relative;
+    display: block;
+    top: auto;
+    left: auto;
+    width: 100%;
+    translate: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    margin-bottom: calc(var(--v-ratio) * -48%);
+  }
+  .sideView .vehicle {
+    margin-bottom: calc(var(--v-ratio) * -42%);
+  }
+}
+
+
 .panel {
   position: relative;
+  z-index: 1;
   padding: 16px 16px 16px;
   border-radius: 26px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));

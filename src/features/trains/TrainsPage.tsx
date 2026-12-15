@@ -17,6 +17,7 @@ import { SAMPLE_PNR, trainsApi } from '@/services/trains/api'
 import { fareFor } from '@/services/trains/mock'
 import { CLASS_INFO, type TrainClass } from '@/services/trains/types'
 import l from '../shared/landing.module.css'
+import { CoachPositionTool, FoodOnTrainTool } from './RailTools'
 import { TrainSearchForm } from './TrainSearchForm'
 
 function PnrStatusTool() {
@@ -76,7 +77,7 @@ function LiveStatusTool() {
   const [num, setNum] = useState('')
   const lookup = useMutation({ mutationFn: (v: string) => trainsApi.liveStatus(v) })
   return (
-    <div className={l.panel} data-reveal>
+    <div className={l.panel} data-reveal id="live">
       <h3>Live running status</h3>
       <p>Where’s my train? Enter the 5-digit number to see its last station and expected arrival.</p>
       <form
@@ -135,6 +136,7 @@ export default function TrainsPage() {
     <ServicePage service="trains">
       <ServiceHero
         service="trains"
+        art="train"
         aside={
           <div className={l.chips}>
             <span>
@@ -155,22 +157,26 @@ export default function TrainsPage() {
 
       <section className={`${l.section} ${l.first}`} id="pnr">
         <div className="container">
-          <SectionHead index="01" eyebrow="Rail tools" title="Already booked? Stay on top of it." lede="PNR status and live running status for any train — no login needed." />
+          <SectionHead index="01" eyebrow="Rail tools" title="Already booked? Stay on top of it." lede="PNR status, live running status, coach position and food to your berth — for any train, no login needed." />
           <div className={l.split}>
             <PnrStatusTool />
             <LiveStatusTool />
           </div>
+          <div className={l.split} style={{ marginTop: 18 }}>
+            <CoachPositionTool />
+            <FoodOnTrainTool />
+          </div>
         </div>
       </section>
 
-      <section className={l.section}>
+      <section className={l.section} id="routes">
         <div className="container">
           <SectionHead index="02" eyebrow="On the rails" title="Popular train routes" />
           <RouteBoard service="trains" title="Popular trains" />
         </div>
       </section>
 
-      <section className={l.section}>
+      <section className={l.section} id="classes">
         <div className="container">
           <SectionHead
             index="03"

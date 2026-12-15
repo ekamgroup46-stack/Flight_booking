@@ -1,11 +1,10 @@
-import { Armchair, BedDouble, MapPinned, ShieldCheck, Star, Undo2, Venus } from 'lucide-react'
+import { Armchair, BedDouble, MapPinned, ShieldCheck, Undo2, Venus } from 'lucide-react'
 import { RouteBoard } from '@/components/journeys/RouteBoard'
 import { FaqSection } from '@/components/layout/FaqSection'
 import { SectionHead } from '@/components/layout/Section'
 import { GlassSheet } from '@/components/layout/Backdrop'
 import { ServiceHero, ServicePage } from '@/components/layout/ServiceHero'
 import { ButtonLink } from '@/components/ui/Button'
-import { Rating } from '@/components/ui/Display'
 import { routeLink } from '@/content/journeys'
 import { useDocumentTitle } from '@/hooks'
 import { addDays, todayISO } from '@/lib/dates'
@@ -13,12 +12,14 @@ import l from '../shared/landing.module.css'
 import { BusSearchForm } from './BusSearchForm'
 import { SeatLegend } from './SeatMap'
 
+/* Sample operators (fictional names). No ratings or review counts here: ratings are shown only on the results
+   page, from completed trips, so nothing on this page states figures we can't back up. */
 const OPERATORS = [
-  { name: 'NightOwl Sleepers', rating: 4.6, reviews: 18420, note: 'Volvo multi-axle sleepers · Bengaluru, Goa, Hyderabad' },
-  { name: 'Greenline Electric', rating: 4.7, reviews: 9310, note: 'All-electric AC seaters · Pune, Mumbai, Nashik' },
-  { name: 'Konkan Coastliner', rating: 4.4, reviews: 12780, note: 'Coastal routes · Mangaluru, Goa, Kochi' },
-  { name: 'Kaveri Cruisers', rating: 4.5, reviews: 22010, note: 'Southern night services · Chennai, Madurai, Coimbatore' },
-  { name: 'Himalayan Roadways', rating: 4.2, reviews: 6890, note: 'Hill routes · Manali, Shimla, Dharamshala' },
+  { name: 'NightOwl Sleepers', note: 'Volvo multi-axle sleepers', routes: 'Bengaluru, Goa, Hyderabad' },
+  { name: 'Greenline Electric', note: 'All-electric AC seaters', routes: 'Pune, Mumbai, Nashik' },
+  { name: 'Konkan Coastliner', note: 'Coastal routes', routes: 'Mangaluru, Goa, Kochi' },
+  { name: 'Kaveri Cruisers', note: 'Southern night services', routes: 'Chennai, Madurai, Coimbatore' },
+  { name: 'Himalayan Roadways', note: 'Hill routes', routes: 'Manali, Shimla, Dharamshala' },
 ]
 
 export default function BusesPage() {
@@ -27,6 +28,7 @@ export default function BusesPage() {
     <ServicePage service="buses">
       <ServiceHero
         service="buses"
+        art="bus"
         aside={
           <div className={l.chips}>
             <span>
@@ -61,7 +63,7 @@ export default function BusesPage() {
                   <Venus /> Seats reserved for women are marked — and can only be booked by women travellers.
                 </li>
                 <li>
-                  <ShieldCheck /> Every operator is verified, with ratings from real Ekam trips only.
+                  <ShieldCheck /> Operator ratings on the results page come only from travellers who completed an Ekam trip.
                 </li>
                 <li>
                   <Armchair /> Up to six seats per booking, with a boarding point you choose.
@@ -78,43 +80,42 @@ export default function BusesPage() {
         </div>
       </section>
 
-      <section className={l.section}>
+      <section className={l.section} id="routes">
         <div className="container">
           <SectionHead index="01" eyebrow="Overnight favourites" title="Popular bus routes" />
           <RouteBoard service="buses" title="Popular buses" />
         </div>
       </section>
 
-      <section className={l.section}>
+      <section className={l.section} id="operators">
         <div className="container">
           <SectionHead
             index="02"
-            eyebrow="Top-rated operators"
+            eyebrow="Operators"
             title={
               <>
-                Rated by people who <span className="serif-i">actually</span> rode.
+                Who <span className="serif-i">runs</span> the buses.
               </>
             }
-            lede="Ratings come only from completed Ekam trips — punctuality, cleanliness, staff and comfort."
+            lede="A few of the operators you can book on Ekam. Ratings on the results page come only from completed Ekam trips — punctuality, cleanliness, staff and comfort."
           />
           <table className={l.table} data-reveal>
             <thead>
               <tr>
                 <th>Operator</th>
                 <th>Known for</th>
-                <th style={{ textAlign: 'right' }}>Rating</th>
+                <th style={{ textAlign: 'right' }}>Main routes</th>
               </tr>
             </thead>
             <tbody>
               {OPERATORS.map((o) => (
                 <tr key={o.name}>
                   <td style={{ fontWeight: 600 }}>
-                    <Star size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 8, color: 'var(--accent)' }} />
                     {o.name}
                   </td>
                   <td className={l.muted}>{o.note}</td>
                   <td style={{ textAlign: 'right' }}>
-                    <Rating value={o.rating} count={o.reviews} />
+                    {o.routes}
                   </td>
                 </tr>
               ))}

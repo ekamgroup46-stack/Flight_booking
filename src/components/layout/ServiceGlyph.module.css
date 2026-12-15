@@ -1,0 +1,42 @@
+/* Illustrated icon palette: ink outline, white body, grey shading, dark windows and wheels.
+   A selected menu item re-points these (Navbar.module.css) to turn its icon blue. */
+.glyph {
+  --ink: #12151c;
+  --paper: #ffffff;
+  --shade: #b6bfcc;
+  --deep: #48515f;
+  overflow: visible;
+}
+.p {
+  fill: var(--paper);
+}
+.s {
+  fill: var(--shade);
+}
+.d {
+  fill: var(--deep);
+}
+.k,
+.o {
+  stroke: var(--ink);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.o {
+  fill: none;
+}
+/* light dividers on dark glass (bus windows) */
+.w {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+/* a row of cabin windows */
+.win {
+  fill: none;
+  stroke: var(--deep);
+  stroke-width: 1;
+  stroke-dasharray: 0.9 0.8;
+}

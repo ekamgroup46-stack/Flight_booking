@@ -1,0 +1,1299 @@
+/* Vehicle-shaped search card. Below 1280px: a plain glass card (the drawing is hidden).
+   From 1280px: the drawing fills the dock and each form pane is laid over the matching
+   window / door panel. Pane geometry is in % of the drawing (--l --t --w --h). */
+.art {
+  position: relative;
+}
+.svg,
+.tow {
+  display: none;
+}
+.ui {
+  position: relative;
+  z-index: 1;
+  padding: 12px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(16, 23, 38, 0.62), rgba(10, 15, 26, 0.5));
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 44px 90px -40px rgba(3, 6, 14, 0.7);
+}
+
+/* Trains and buses wear the flight hero's blue (not their service colour) on their hero search, at every size. */
+:is(.rail, .coach) form[data-service] {
+  --accent: #2f6bff;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(47, 107, 255, 0.2);
+  --accent-text: #9dbbff;
+  --accent-glow: rgba(47, 107, 255, 0.55);
+}
+
+/* Picture heroes (flights, trains, buses), at every size: the search dropdowns are white with dark text. The design
+   tokens are re-pointed to a light palette inside them, so every panel (cities, calendar, travellers,
+   multi-city) follows without its own overrides. */
+.jet [role='dialog'] {
+  color-scheme: light;
+  --text: #0e1a36;
+  --text-2: rgba(14, 26, 54, 0.8);
+  --text-3: rgba(14, 26, 54, 0.58);
+  --ink-700: rgba(14, 26, 54, 0.8);
+  --ink-600: rgba(14, 26, 54, 0.7);
+  --ink-500: rgba(14, 26, 54, 0.6);
+  --ink-400: rgba(14, 26, 54, 0.48);
+  --ink-300: rgba(14, 26, 54, 0.32);
+  --ink-200: rgba(14, 26, 54, 0.22);
+  --ink-150: rgba(14, 26, 54, 0.12);
+  --ink-100: rgba(14, 26, 54, 0.08);
+  --ink-50: rgba(14, 26, 54, 0.05);
+  --field: rgba(14, 26, 54, 0.04);
+  --field-hover: rgba(14, 26, 54, 0.08);
+  --hairline: rgba(14, 26, 54, 0.1);
+  --hairline-strong: rgba(14, 26, 54, 0.16);
+  --accent-soft: rgba(47, 107, 255, 0.12);
+  --accent-text: #1f4fd6;
+  --ok: #0b9158;
+  --warn: #a86400;
+  --bad: #cf3328;
+  --glass-pop: #ffffff;
+  color: var(--text);
+  text-shadow: none;
+  background: #ffffff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 0 0 1px rgba(14, 26, 54, 0.08),
+    0 28px 60px -22px rgba(2, 8, 30, 0.65);
+}
+/* "Done" is a pearl button on dark glass; on white it is the black one */
+.jet [role='dialog'] [class*='primary'] {
+  color: #fff;
+  background: var(--stone-900);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 18px -10px rgba(28, 25, 23, 0.55);
+}
+.jet [role='dialog'] button[aria-expanded='true'] {
+  background: var(--field-hover);
+}
+/* the field whose dropdown is open turns white too (the plain card below 1280px; the hero bar is below) */
+.jet button[aria-expanded='true']:not([role='dialog'] *) {
+  color: #0e1a36;
+  text-shadow: none;
+  background: #fff;
+}
+.jet button[aria-expanded='true']:not([role='dialog'] *) :is([class*='segLabel'], [class*='segSub']) {
+  color: rgba(14, 26, 54, 0.6);
+}
+
+@media (min-width: 1280px) {
+  /* drawing width (--pw): big, but short enough that the whole vehicle clears the headline */
+  .art {
+    --pw: max(1180px, min(92vw, 1560px, calc((100svh - 340px) / var(--ratio))));
+    width: var(--pw);
+    height: calc(var(--pw) * var(--ratio));
+    margin-left: calc(50% - var(--pw) / 2);
+  }
+  .car {
+    --ratio: 0.42;
+  }
+  .svg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 24px 22px rgba(3, 6, 14, 0.45));
+  }
+  .svg > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .svg {
+      animation: drive 1.4s var(--ease) both;
+    }
+  }
+
+  /* the form dissolves into the vehicle */
+  .ui {
+    --seg-min: 0px;
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .ui > form,
+  .ui [data-part='slab'],
+  .ui [data-part='pair'] {
+    display: contents;
+  }
+  .ui [data-part='slab'] > * {
+    grid-column: auto;
+  }
+  /* each pane sits exactly on a window / door panel of the drawing */
+  .ui [data-pane] {
+    position: absolute;
+    left: calc(var(--l) * 1%);
+    top: calc(var(--t) * 1%);
+    width: calc(var(--w) * 1%);
+    height: calc(var(--h) * 1%);
+    display: flex;
+    align-items: stretch;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(8, 16, 56, 0.62), rgba(5, 10, 40, 0.5));
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 0 0 1px rgba(160, 190, 255, 0.22);
+  }
+  .ui [data-pane='go'] {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .ui [data-pane] > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .ui [data-pane] > * > * {
+    border-radius: 14px;
+  }
+  .ui [data-part='pair']::after,
+  .ui [data-pane] > *::before {
+    display: none;
+  }
+  /* between two fields sharing one pane (departure date | return date) */
+  .ui [data-pane] > * + *::before {
+    display: block;
+  }
+  .ui [data-pane='go'] > * {
+    padding: 0;
+  }
+
+  .ui [data-part='swap'] {
+    left: calc(var(--sx) * 1%);
+    top: calc(var(--sy) * 1%);
+  }
+  /* chips (quota, trip type, service tabs) ride on the body above the field cards */
+  .ui [data-part='options'],
+  .ui [data-part='tabs'] {
+    position: absolute;
+    left: calc(var(--ox) * 1%);
+    top: calc(var(--oy) * 1%);
+    margin: 0;
+    flex-wrap: nowrap;
+  }
+  .ui [data-part='tabs'] {
+    display: flex;
+  }
+  .ui [data-part='error'] {
+    position: absolute;
+    top: calc(100% + 24px);
+    left: 3%;
+    margin: 0;
+  }
+
+  /* ---- picture heroes (flights, trains, buses): the vehicle is the user's picture. Its tabs, chips and search bar
+     are erased from it and rebuilt here from the live form, so text is crisp and nothing changes style when a
+     value changes. Everything is placed in % of the 1672 x 941 picture and sized in --u (1 picture px). ---- */
+  .jet {
+    --ratio: 0.5628;
+    /* the picture is the hero background: full window width, pinned to the top. On very wide windows it
+       is capped so at most the bottom ~17% of the picture (clouds) is cropped and the plane stays whole. */
+    --pw: max(640px, min(100vw, calc(100svh * 2.16)));
+    container-type: inline-size;
+    --u: calc(100cqw / 1672);
+    /* lift the plane as far as the window allows without leaving a gap under the picture */
+    --rise: min(calc(var(--pw) / 1672 * 100), max(calc(var(--pw) / 1672 * 46), calc(var(--pw) * 941 / 1672 - 100svh + 50px)));
+    margin-top: calc(var(--rise) * -1);
+  }
+  .jet .svg {
+    filter: none;
+    /* the picture is pinned to the top of the 100svh hero: trim whatever hangs below it */
+    clip-path: inset(0 0 max(0px, calc(var(--pw) * 941 / 1672 - var(--rise) - 100svh)) 0);
+    /* if the window is taller than the picture, its bottom edge melts into the hero's sky */
+    -webkit-mask-image: linear-gradient(180deg, #000 93%, transparent);
+    mask-image: linear-gradient(180deg, #000 93%, transparent);
+  }
+  .jet .svg > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* the bar the fields sit in: the body's own navy, a fine light rim and a soft gloss on top, no neon
+     (each vehicle places it with --bl --bt --bw --bh, % of the picture) */
+  .jet .ui::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--bl) * 1%);
+    top: calc(var(--bt) * 1%);
+    width: calc(var(--bw) * 1%);
+    height: calc(var(--bh) * 1%);
+    border-radius: calc(var(--u) * 30);
+    background:
+      linear-gradient(180deg, rgba(160, 195, 255, 0.16), transparent 42%),
+      linear-gradient(180deg, rgba(36, 60, 112, 0.66), rgba(16, 30, 66, 0.8));
+    -webkit-backdrop-filter: blur(6px) saturate(140%);
+    backdrop-filter: blur(6px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgba(205, 225, 255, 0.42),
+      inset 0 -1px 0 rgba(110, 160, 255, 0.5),
+      inset 0 0 0 1px rgba(130, 170, 255, 0.34),
+      0 12px 26px -14px rgba(2, 8, 30, 0.75);
+  }
+  .jet [data-pane] {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: calc(var(--u) * 22);
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease),
+      box-shadow 160ms var(--ease),
+      transform 120ms var(--ease);
+  }
+  .jet [data-pane]:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .jet [data-pane]:focus-within {
+    outline: 2px solid rgba(255, 255, 255, 0.7);
+    outline-offset: -2px;
+  }
+  /* hairlines between fields */
+  .jet [data-pane]::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--u) * -6);
+    top: 20%;
+    bottom: 20%;
+    width: 1px;
+    background: rgba(190, 210, 255, 0.28);
+  }
+  .jet [data-pane='from']::before,
+  .jet [data-pane='to']::before,
+  .jet [data-pane='go']::before {
+    display: none;
+  }
+  /* field icons */
+  .jet [data-pane]::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--u) * 26);
+    top: 50%;
+    width: calc(var(--u) * 22);
+    height: calc(var(--u) * 22);
+    translate: 0 -50%;
+    background: #fff;
+    opacity: 0.95;
+    pointer-events: none;
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+  }
+  .jet [data-pane='from'],
+  .jet [data-pane='to'] {
+    --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M20%2010c0%206-8%2012-8%2012s-8-6-8-12a8%208%200%200%201%2016%200Z'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'10'%20r%3D'3'%2F%3E%3C%2Fsvg%3E");
+  }
+  .jet [data-pane='depart'],
+  .jet [data-pane='date'],
+  .jet [data-pane='ret'] {
+    --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Crect%20width%3D'18'%20height%3D'18'%20x%3D'3'%20y%3D'4'%20rx%3D'2'%2F%3E%3Cpath%20d%3D'M16%202v4M8%202v4M3%2010h18'%2F%3E%3Cpath%20d%3D'M8%2014h.01M12%2014h.01M16%2014h.01M8%2018h.01M12%2018h.01'%2F%3E%3C%2Fsvg%3E");
+  }
+  .jet [data-pane='cabin'],
+  .jet [data-pane='class'] {
+    --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M5%203v8a3%203%200%200%200%203%203h9'%2F%3E%3Cpath%20d%3D'M5%203h3'%2F%3E%3Cpath%20d%3D'M17%2014l2%206'%2F%3E%3Cpath%20d%3D'M8%2014l-1%206'%2F%3E%3Cpath%20d%3D'M11%2020h8'%2F%3E%3C%2Fsvg%3E");
+  }
+  .jet [data-pane='pax'] {
+    --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'8'%20r%3D'4'%2F%3E%3Cpath%20d%3D'M4%2021a8%208%200%200%201%2016%200'%2F%3E%3C%2Fsvg%3E");
+  }
+  .jet [data-pane='go']::after,
+  .jet [data-pane='toggles']::after {
+    display: none;
+  }
+  /* the field triggers in the bar (popover contents keep their own sizes: they are excluded throughout) */
+  .jet [data-pane] :is(button, label):not([type='submit'], [aria-label^='Clear'], [role='dialog'] *, [data-part='switch']) {
+    padding: calc(var(--u) * 6) calc(var(--u) * 8) calc(var(--u) * 6) calc(var(--u) * 58);
+    border-radius: 0;
+  }
+  .jet [data-pane='to']::after {
+    left: calc(var(--u) * 11);
+  }
+  .jet [data-pane='to'] :is(button, label):not([role='dialog'] *) {
+    padding-left: calc(var(--u) * 45) !important;
+  }
+  .jet [data-pane] [class*='segLabel']:not([role='dialog'] *) {
+    white-space: nowrap;
+    font-size: calc(var(--u) * 13.5);
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-family: inherit;
+    color: rgba(225, 235, 255, 0.82);
+  }
+  /* one line; a value too long for its field ends in an ellipsis instead of running under the next one */
+  .jet [data-pane] [class*='segValue']:not([role='dialog'] *) {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: calc(var(--u) * 3);
+    font-size: calc(var(--u) * 17.5);
+    font-weight: 650;
+  }
+  .jet [data-pane] [class*='segPlaceholder']:not([role='dialog'] *) {
+    font-size: calc(var(--u) * 15);
+    font-weight: 450;
+    color: rgba(225, 235, 255, 0.62);
+  }
+  .jet [data-pane] [class*='segSub']:not([role='dialog'] *) {
+    margin-top: calc(var(--u) * 2);
+    font-size: calc(var(--u) * 10.5);
+  }
+  .jet [data-pane] svg:not([role='dialog'] *) {
+    width: calc(var(--u) * 20);
+    height: calc(var(--u) * 20);
+  }
+  /* the small "clear return date" button */
+  .jet [data-pane] [aria-label^='Clear'] {
+    position: absolute;
+    top: calc(var(--u) * 9);
+    right: calc(var(--u) * 6);
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 20);
+    height: calc(var(--u) * 20);
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .jet [data-pane] [aria-label^='Clear'] svg {
+    width: calc(var(--u) * 12);
+    height: calc(var(--u) * 12);
+  }
+  /* the search button: a blue pill inside the body */
+  .jet [data-pane='go'] {
+    border-radius: 999px;
+    background: linear-gradient(180deg, #4a86ff, #1f55e8 55%, #1946d2);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 0 0 calc(var(--u) * 1.5) rgba(170, 205, 255, 0.6),
+      0 8px 20px -8px rgba(40, 100, 255, 0.75);
+  }
+  .jet [data-pane='go']:hover {
+    background: linear-gradient(180deg, #6197ff, #2b60f0 55%, #2150dc);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 0 0 calc(var(--u) * 1.5) rgba(190, 220, 255, 0.75),
+      0 0 calc(var(--u) * 22) rgba(80, 140, 255, 0.6);
+  }
+  /* city list: compact rows, sized to the room left under the bar (its bottom edge is --bar-b picture px) */
+  .jet [class*='locList'] {
+    max-height: max(168px, calc(100svh - var(--ju) * var(--bar-b) + var(--rise) - 150px));
+  }
+  .jet [class*='locOption'] {
+    padding-block: 5px;
+  }
+  .jet [class*='locIcon'] {
+    height: 32px;
+  }
+  .jet [class*='locHeading'] {
+    margin-top: 8px;
+  }
+  .jet [data-pane='go']:active {
+    transform: scale(0.97);
+  }
+  .jet [data-pane='go']:focus-within {
+    outline-offset: 2px;
+  }
+  .jet [data-pane='go'] button {
+    height: 100%;
+    justify-content: center;
+    gap: calc(var(--u) * 12);
+    padding: 0 calc(var(--u) * 14);
+    font-size: calc(var(--u) * 20);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  .jet [data-pane='go'] button > svg:first-child {
+    width: calc(var(--u) * 24);
+    height: calc(var(--u) * 24);
+  }
+  /* trip type and fare chips ride on the fuselage above the bar */
+  .jet [data-part='options'] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 8);
+    width: max-content;
+    height: 4.676%;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    white-space: nowrap;
+  }
+  .jet [data-part='options'] > * {
+    flex: none;
+  }
+  .jet [data-part='options'] :is(button, span) {
+    font-size: calc(var(--u) * 15) !important;
+  }
+  .jet [data-part='options'] [role='radiogroup'] {
+    width: max-content;
+    padding: 0;
+    margin-right: calc(var(--u) * 30);
+    background: none;
+    box-shadow: none;
+    gap: 0;
+  }
+  .jet [data-part='options'] [role='radiogroup']::after {
+    content: '';
+    position: absolute;
+    right: calc(var(--u) * -20);
+    top: 18%;
+    bottom: 18%;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.4);
+  }
+  .jet [data-part='options'] [role='radiogroup'] > span {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(100% / var(--count));
+    border-radius: 999px;
+  }
+  .jet [data-part='options'] [role='radio'] {
+    height: calc(var(--u) * 36);
+    padding: 0 calc(var(--u) * 20);
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .jet [data-part='options'] [role='radio'][aria-checked='true'] {
+    color: var(--selected-ink);
+    text-shadow: none;
+  }
+  /* the swap button between From and To */
+  .jet [data-part='swap'] {
+    width: calc(var(--u) * 52);
+    height: calc(var(--u) * 52);
+    color: #fff;
+    background: radial-gradient(circle at 50% 28%, #ff9e8f, var(--tomato) 45%, #ee5640);
+    box-shadow:
+      inset 0 0 0 calc(var(--u) * 1.5) rgba(255, 205, 196, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      0 0 calc(var(--u) * 14) rgba(255, 117, 99, 0.45);
+  }
+  .jet [data-part='swap'] svg {
+    width: calc(var(--u) * 22);
+    height: calc(var(--u) * 22);
+  }
+
+  /* trip-type icons, chevrons, search arrow */
+  .jet [data-part='options'] [role='radio'] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--u) * 8);
+    padding: 0 calc(var(--u) * 16);
+  }
+  .jet [data-part='options'] [role='radio'] svg {
+    width: calc(var(--u) * 17);
+    height: calc(var(--u) * 17);
+  }
+  .jet [data-pane] [class*='segValue'] svg:not([role='dialog'] *) {
+    display: inline-block;
+    width: calc(var(--u) * 14);
+    height: calc(var(--u) * 14);
+    margin-left: calc(var(--u) * 6);
+    vertical-align: -0.1em;
+    opacity: 0.85;
+  }
+  .jet [data-pane='go'] [class*='submitArrow'] {
+    opacity: 1;
+    transform: none;
+    margin-left: 0;
+    width: calc(var(--u) * 22);
+    height: calc(var(--u) * 22);
+  }
+
+  /* the offer card towed behind the plane: rope tied to the tail, card swaying below it */
+  .jet .tow {
+    display: block;
+    position: absolute;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+    z-index: 2;
+  }
+  /* an open dropdown sits above the towed card and its rope */
+  .jet .ui:has([role='dialog']) {
+    z-index: 3;
+  }
+  .jet .tow .rope {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--u) * 600);
+    max-width: none;
+    height: calc(var(--u) * 70);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .jet .tow .rope path {
+    fill: none;
+    stroke: rgba(255, 244, 228, 0.95);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    filter: drop-shadow(0 1px 1px rgba(40, 20, 10, 0.5));
+  }
+  .jet .tow .rope circle {
+    fill: #fff3df;
+  }
+  .jet .tow .towCard {
+    position: absolute;
+    left: calc(var(--u) * 408);
+    top: calc(var(--u) * 56);
+    width: calc(var(--u) * 166);
+    display: grid;
+    gap: calc(var(--u) * 3);
+    padding: calc(var(--u) * 36) calc(var(--u) * 16) calc(var(--u) * 14);
+    border-radius: calc(var(--u) * 14);
+    color: #0e1c4d;
+    /* a boarding pass: blue header, ticket notches, tear line and a barcode */
+    background:
+      linear-gradient(90deg, #ffffff 0 0) 0 calc(var(--u) * 24) / 100% 0 no-repeat,
+      linear-gradient(180deg, #2a5bff, #1637c4) top / 100% calc(var(--u) * 24) no-repeat,
+      linear-gradient(160deg, #ffffff, #e6eeff 60%, #d3e1ff);
+    -webkit-mask: radial-gradient(circle at 0 calc(var(--u) * 24), transparent calc(var(--u) * 6), #000 calc(var(--u) * 6.5)), radial-gradient(circle at 100% calc(var(--u) * 24), transparent calc(var(--u) * 6), #000 calc(var(--u) * 6.5));
+    -webkit-mask-composite: source-in;
+    mask: radial-gradient(circle at 0 calc(var(--u) * 24), transparent calc(var(--u) * 6), #000 calc(var(--u) * 6.5)), radial-gradient(circle at 100% calc(var(--u) * 24), transparent calc(var(--u) * 6), #000 calc(var(--u) * 6.5));
+    mask-composite: intersect;
+    transform-origin: 50% 0;
+    pointer-events: auto;
+    text-decoration: none;
+  }
+  .jet .tow {
+    filter: drop-shadow(0 16px 14px rgba(20, 30, 70, 0.5));
+  }
+  .jet .tow .towCard::before {
+    content: 'EKAM  ·  BOARDING PASS';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: calc(var(--u) * 24);
+    display: grid;
+    place-items: center;
+    font-size: calc(var(--u) * 8.5);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #fff;
+  }
+  .jet .tow .towCard::after {
+    content: '';
+    position: absolute;
+    right: calc(var(--u) * 14);
+    bottom: calc(var(--u) * 14);
+    width: calc(var(--u) * 44);
+    height: calc(var(--u) * 22);
+    background: repeating-linear-gradient(90deg, #0e1c4d 0 1.5px, transparent 1.5px 3px, #0e1c4d 3px 5.5px, transparent 5.5px 7px, #0e1c4d 7px 8px, transparent 8px 11px);
+    opacity: 0.85;
+  }
+  .jet .tow .towCard small {
+    font-size: calc(var(--u) * 12);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #2f55d4;
+  }
+  .jet .tow .towCard strong {
+    font-size: calc(var(--u) * 30);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .jet .tow .towCard em {
+    font-size: calc(var(--u) * 13);
+    font-style: normal;
+    opacity: 0.75;
+  }
+  .jet .tow .towCard b {
+    justify-self: start;
+    margin-top: calc(var(--u) * 4);
+    padding: calc(var(--u) * 3) calc(var(--u) * 10);
+    border-radius: 999px;
+    font-size: calc(var(--u) * 12);
+    letter-spacing: 0.1em;
+    color: #fff;
+    background: #1f46d8;
+  }
+  .jet .tow .towCard:hover,
+  .jet .tow .towCard:focus-visible {
+    translate: 0 calc(var(--u) * -4);
+    outline: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .jet .tow {
+      animation: towsway 6s ease-in-out infinite alternate;
+    }
+    .jet .tow .towCard {
+      animation: towflap 3.2s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes towsway {
+    from {
+      rotate: -0.9deg;
+    }
+    to {
+      rotate: 0.9deg;
+    }
+  }
+  @keyframes towflap {
+    from {
+      rotate: -1.8deg;
+    }
+    to {
+      rotate: 1.8deg;
+    }
+  }
+
+  /* strobes: small, bright spots that double-flash fast (two quick blinks, then a short rest) */
+  .jet .svg .light {
+    --c: 215 235 255;
+    --hot: #ffffff;
+    position: absolute;
+    width: calc(var(--u) * 13);
+    height: calc(var(--u) * 13);
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 34%, var(--hot) 62%, rgb(var(--c) / 0.6) 100%);
+    box-shadow:
+      0 0 calc(var(--u) * 6) calc(var(--u) * 2) rgb(var(--c) / 1),
+      0 0 calc(var(--u) * 16) calc(var(--u) * 3) rgb(var(--c) / 0.6);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .jet .svg .light[data-tone='red'] {
+    --c: 255 40 50;
+    --hot: #ff2a3a;
+  }
+  .jet .svg .light[data-tone='green'] {
+    --c: 30 255 120;
+    --hot: #18ff6e;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .jet .svg .light {
+      animation: strobe 1.3s linear infinite;
+    }
+  }
+  @keyframes strobe {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    2%,
+    8% {
+      opacity: 1;
+    }
+    11%,
+    22% {
+      opacity: 0;
+    }
+    25%,
+    31% {
+      opacity: 1;
+    }
+    35% {
+      opacity: 0;
+    }
+  }
+
+  /* ---- the rules above are the shared picture-hero mechanics; each vehicle below places the live form on its
+     own body (pane and bar geometry in % of the 1672 x 941 picture, measured from the user's reference). ---- */
+
+  /* the service's own pages (SubNav) ride on the body above the bar, in a navy capsule like the bar */
+  .jet [data-part='subnav'] {
+    position: absolute;
+    left: calc(var(--nl) * 1%);
+    top: calc(var(--nt) * 1%);
+    width: calc(var(--nw) * 1%);
+    height: calc(var(--nh) * 1%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--u) * 8);
+    margin: 0;
+    padding: 0 calc(var(--u) * 22) 0 calc(var(--u) * 34);
+    overflow: visible;
+    border-radius: 999px;
+    background:
+      linear-gradient(180deg, rgba(160, 195, 255, 0.12), transparent 50%),
+      linear-gradient(180deg, rgba(36, 60, 112, 0.5), rgba(16, 30, 66, 0.68));
+    -webkit-backdrop-filter: blur(6px) saturate(140%);
+    backdrop-filter: blur(6px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgba(205, 225, 255, 0.32),
+      inset 0 0 0 1px rgba(130, 170, 255, 0.28),
+      0 10px 22px -14px rgba(2, 8, 30, 0.7);
+  }
+  .jet [data-part='subnav'] [class*='subnavTitle'] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--u) * 12);
+    padding-right: calc(var(--u) * 30);
+    font-size: calc(var(--u) * 23);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #fff;
+    border-right: 1px solid rgba(190, 210, 255, 0.35);
+  }
+  .jet [data-part='subnav'] [class*='subnavTitle'] > svg {
+    width: calc(var(--u) * 30);
+    height: calc(var(--u) * 30);
+  }
+  .jet [data-part='subnav'] [class*='subnavItem'] {
+    height: calc(var(--u) * 40);
+    gap: calc(var(--u) * 10);
+    padding: 0 calc(var(--u) * 20);
+    font-size: calc(var(--u) * 16.5);
+    font-weight: 550;
+    color: #fff;
+    background: transparent;
+    box-shadow: none;
+  }
+  .jet [data-part='subnav'] [class*='subnavItem']:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .jet [data-part='subnav'] [class*='subnavItem'][aria-current='page'] {
+    color: var(--selected-ink);
+    font-weight: 650;
+    text-shadow: none;
+    background: var(--selected-bg);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 0 0 1px var(--selected-edge),
+      var(--selected-shadow);
+  }
+  .jet [data-part='subnav'] [class*='subnavItem'] > svg {
+    width: calc(var(--u) * 20);
+    height: calc(var(--u) * 20);
+  }
+  .jet [data-part='subnav'] [class*='subnavItem']:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 2px;
+  }
+
+  /* two stacked on/off switches inside the bar (berths / flexible date, AC / sleeper) */
+  .jet [data-pane='toggles'] {
+    cursor: auto;
+  }
+  .jet [data-pane='toggles']:hover {
+    background: none;
+  }
+  .jet [data-pane='toggles'] [data-part='switches'] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(var(--u) * 6);
+    padding: 0 calc(var(--u) * 4) 0 calc(var(--u) * 10);
+  }
+  .jet [data-pane='toggles'] [data-part='switch'] {
+    justify-content: space-between;
+    width: 100%;
+    height: calc(var(--u) * 36);
+    padding: 0 calc(var(--u) * 6);
+    border-radius: calc(var(--u) * 12);
+    font-size: calc(var(--u) * 14);
+    font-weight: 550;
+    white-space: nowrap;
+    color: #fff;
+    background: transparent;
+    box-shadow: none;
+  }
+  .jet [data-pane='toggles'] [data-part='switch']:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  /* each switch rings itself when focused, so the pane doesn't */
+  .jet [data-pane='toggles']:focus-within {
+    outline: none;
+  }
+  .jet [data-pane='toggles'] [data-part='switch']:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    outline-offset: 0;
+  }
+  .jet [data-pane='toggles'] [data-knob] {
+    flex: none;
+    width: calc(var(--u) * 38);
+    height: calc(var(--u) * 22);
+    margin-left: calc(var(--u) * 8);
+    background: rgba(160, 185, 235, 0.32);
+  }
+  .jet [data-pane='toggles'] [data-knob]::after {
+    top: calc(var(--u) * 3);
+    left: calc(var(--u) * 3);
+    width: calc(var(--u) * 16);
+    height: calc(var(--u) * 16);
+  }
+  .jet [data-pane='toggles'] [aria-checked='true'] > [data-knob] {
+    background: var(--selected-bg);
+  }
+  .jet [data-pane='toggles'] [aria-checked='true'] > [data-knob]::after {
+    translate: calc(var(--u) * 16) 0;
+  }
+
+  /* trains and buses: the subnav and the switches replace the chips row; a search icon leads the button. Their
+     bars hold seven fields, so the icons sit a little further left. */
+  :is(.rail, .coach) [data-part='options'] {
+    display: none;
+  }
+  :is(.rail, .coach) [data-pane]::after {
+    left: calc(var(--u) * 20);
+  }
+  :is(.rail, .coach) [data-pane] :is(button, label):not([type='submit'], [aria-label^='Clear'], [role='dialog'] *, [data-part='switch']) {
+    padding-left: calc(var(--u) * 52);
+  }
+  :is(.rail, .coach) [data-pane='to']::after {
+    left: calc(var(--u) * 11);
+  }
+  :is(.rail, .coach) [data-pane='go'] button {
+    gap: calc(var(--u) * 10);
+    padding: 0 calc(var(--u) * 12);
+    font-size: calc(var(--u) * 18.5);
+  }
+  .jet [data-pane='go'] button > svg {
+    flex: none;
+  }
+  :is(.rail, .coach) [data-pane='go'] button > svg:first-child {
+    width: calc(var(--u) * 21);
+    height: calc(var(--u) * 21);
+  }
+  .jet [data-pane='quota'] {
+    --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z'/%3E%3Cpath d='M13 5v2M13 17v2M13 11v2'/%3E%3C/svg%3E");
+  }
+  .jet [data-pane='seats'] {
+    --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3'/%3E%3Cpath d='M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z'/%3E%3Cpath d='M5 18v2M19 18v2'/%3E%3C/svg%3E");
+  }
+  .jet [data-pane='kind'] {
+    --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6 2 7M10 6h4M22 7l-2-1'/%3E%3Crect width='16' height='16' x='4' y='3' rx='2'/%3E%3Cpath d='M4 11h16M8 15h.01M16 15h.01M6 19v2M18 21v-2'/%3E%3C/svg%3E");
+  }
+
+  /* ---- trains: the navy bullet train. Reference: tabs capsule 288-1918 x 246-313, bar 184-2030 x 318-462
+     (picture placed 210 px down the canvas), the Search button inside the bar, the door kept clear. ---- */
+  .rail {
+    --bl: 8.471;
+    --bt: 48.331;
+    --bw: 84.991;
+    --bh: 11.78;
+    --bar-b: 566;
+    --nl: 13.26;
+    --nt: 42.441;
+    --nw: 75.046;
+    --nh: 5.481;
+    --sx: 22.847;
+    --sy: 54.222;
+    --et: 61.2;
+    --el: 9.21;
+  }
+  .rail [data-pane] {
+    --t: 49.395;
+    --h: 9.653;
+  }
+  .rail [data-pane='from'] {
+    --l: 9.091;
+    --w: 12.201;
+  }
+  .rail [data-pane='to'] {
+    --l: 24.402;
+    --w: 11.364;
+  }
+  .rail [data-pane='date'] {
+    --l: 36.184;
+    --w: 9.689;
+  }
+  .rail [data-pane='class'] {
+    --l: 46.292;
+    --w: 10.167;
+  }
+  .rail [data-pane='quota'] {
+    --l: 56.878;
+    --w: 8.852;
+  }
+  .rail [data-pane='toggles'] {
+    --l: 66.148;
+    --w: 13.3;
+  }
+  .rail [data-pane='go'] {
+    --l: 79.927;
+    --t: 50.703;
+    --w: 13.135;
+    --h: 6.954;
+  }
+
+  /* ---- buses: the navy coach. Reference: tabs capsule 325-1886 x 264-331, bar 238-2096 x 340-474
+     (picture placed 240 px down the canvas), clear of the windows above and the wheel arches below. ---- */
+  .coach {
+    --bl: 10.958;
+    --bt: 53.319;
+    --bw: 85.543;
+    --bh: 10.962;
+    --bar-b: 605;
+    --nl: 14.963;
+    --nt: 47.102;
+    --nw: 71.869;
+    --nh: 5.481;
+    --sx: 24.954;
+    --sy: 58.8;
+    --et: 65.3;
+    --el: 11.51;
+  }
+  .coach [data-pane] {
+    --t: 54.301;
+    --h: 8.999;
+  }
+  .coach [data-pane='from'] {
+    --l: 11.51;
+    --w: 11.51;
+  }
+  .coach [data-pane='to'] {
+    --l: 26.888;
+    --w: 10.221;
+  }
+  .coach [data-pane='date'] {
+    --l: 37.753;
+    --w: 11.05;
+  }
+  .coach [data-pane='seats'] {
+    --l: 49.355;
+    --w: 8.564;
+  }
+  .coach [data-pane='kind'] {
+    --l: 58.471;
+    --w: 9.853;
+  }
+  .coach [data-pane='toggles'] {
+    --l: 68.969;
+    --w: 12.523;
+  }
+  .coach [data-pane='go'] {
+    --l: 82.274;
+    --t: 54.873;
+    --w: 13.352;
+    --h: 7.363;
+  }
+
+  /* ---- flights: the navy airliner. Reference: chips row at y 411-449, bar 145-1587 x 461-548, the Search
+     button inside the fuselage. ---- */
+  .plane {
+    --bl: 8.672;
+    --bt: 48.99;
+    --bw: 86.244;
+    --bh: 9.245;
+    --bar-b: 545;
+    --et: 59.6;
+    --el: 9.33;
+  }
+  .plane .ui {
+    --ox: 12.799;
+    --oy: 43.677;
+    --sx: 23.116;
+    --sy: 53.666;
+  }
+  .plane [data-pane] {
+    --t: 49.522;
+    --h: 8.183;
+  }
+  .plane [data-pane='from'] {
+    --l: 9.33;
+    --w: 12.081;
+  }
+  .plane [data-pane='to'] {
+    --l: 24.761;
+    --w: 11.124;
+  }
+  .plane [data-pane='depart'] {
+    --l: 36.603;
+    --w: 11.065;
+  }
+  .plane :is([data-pane='ret'], [data-pane='multi']) {
+    --l: 48.325;
+    --w: 10.646;
+  }
+  .plane [data-pane='pax'] {
+    --l: 59.629;
+    --w: 9.809;
+  }
+  .plane [data-pane='cabin'] {
+    --l: 70.096;
+    --w: 9.868;
+  }
+  .plane [data-pane='go'] {
+    --l: 81.4;
+    --t: 50.106;
+    --w: 13.038;
+    --h: 6.482;
+  }
+  .plane [data-pane='go'] button > svg:first-child {
+    display: none;
+  }
+  .plane [data-pane='multi'] {
+    --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'4.5'%20r%3D'2.5'%2F%3E%3Cpath%20d%3D'm10.2%206.3-3.9%203.9'%2F%3E%3Ccircle%20cx%3D'4.5'%20cy%3D'12'%20r%3D'2.5'%2F%3E%3Cpath%20d%3D'M7%2012h10'%2F%3E%3Ccircle%20cx%3D'19.5'%20cy%3D'12'%20r%3D'2.5'%2F%3E%3Cpath%20d%3D'm13.8%2017.7%203.9-3.9'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'19.5'%20r%3D'2.5'%2F%3E%3C%2Fsvg%3E");
+  }
+  /* the multi-city list drops under the bar; its own fields keep popover sizes */
+  .plane [class*='multiPanel'] {
+    cursor: auto;
+  }
+
+  /* chips row: trip type pills, then fare type and non-stop, all on the fuselage above the bar */
+  .plane [data-part='options'] {
+    height: 4.038%;
+    gap: calc(var(--u) * 14);
+  }
+  .plane [data-part='options'] [role='radiogroup'] {
+    gap: calc(var(--u) * 7);
+    margin-right: calc(var(--u) * 22);
+  }
+  .plane [data-part='options'] [role='radiogroup']::after {
+    right: calc(var(--u) * -18);
+    background: rgba(190, 210, 255, 0.4);
+  }
+  .plane [data-part='options'] [role='radiogroup'] > span {
+    display: none;
+  }
+  .plane [data-part='options'] :is([role='radio'], [data-part='pill'], [data-part='switch']) {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--u) * 10);
+    height: calc(var(--u) * 38);
+    padding: 0 calc(var(--u) * 20);
+    border-radius: 999px;
+    font-size: calc(var(--u) * 16) !important;
+    font-weight: 550;
+    color: #fff;
+    background: linear-gradient(180deg, rgba(48, 74, 128, 0.62), rgba(18, 34, 72, 0.7));
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 0 0 1px rgba(140, 175, 255, 0.3);
+    transition:
+      background-color 160ms var(--ease),
+      box-shadow 160ms var(--ease);
+  }
+  .plane [data-part='options'] :is([role='radio'], [data-part='pill'], [data-part='switch']) span {
+    font-size: inherit !important;
+  }
+  .plane [data-part='options'] :is([role='radio'], [data-part='pill'], [data-part='switch']):hover {
+    background: linear-gradient(180deg, rgba(62, 92, 152, 0.7), rgba(26, 44, 90, 0.76));
+  }
+  .plane [data-part='options'] [role='radio'][aria-checked='true'] {
+    color: var(--selected-ink);
+    font-weight: 650;
+    text-shadow: none;
+    background: var(--selected-bg);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 0 0 1px var(--selected-edge),
+      var(--selected-shadow);
+  }
+  .plane [data-part='options'] :is([role='radio'], [data-part='pill'], [data-part='switch']) > svg {
+    width: calc(var(--u) * 19);
+    height: calc(var(--u) * 19);
+  }
+  .plane [data-part='options'] [data-part='pill'] > svg:last-of-type {
+    width: calc(var(--u) * 15);
+    height: calc(var(--u) * 15);
+  }
+  .plane [data-part='options'] [data-part='pill'][data-on] {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 0 0 calc(var(--u) * 1.5) #8fb4ff;
+  }
+  .plane [data-part='options'] :is([data-part='pill'], [data-part='switch']):focus-within,
+  .plane [data-part='options'] [data-part='switch']:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    outline-offset: 2px;
+  }
+  .plane [data-part='options'] [data-knob] {
+    width: calc(var(--u) * 40);
+    height: calc(var(--u) * 22);
+    margin-left: calc(var(--u) * 6);
+  }
+  .plane [data-part='options'] [data-knob]::after {
+    top: calc(var(--u) * 3);
+    left: calc(var(--u) * 3);
+    width: calc(var(--u) * 16);
+    height: calc(var(--u) * 16);
+  }
+  .plane [data-part='options'] [aria-checked='true'] > [data-knob] {
+    background: var(--selected-bg);
+  }
+  .plane [data-part='options'] [aria-checked='true'] > [data-knob]::after {
+    translate: calc(var(--u) * 18) 0;
+  }
+
+  /* a validation message sits just under the bar, on the body's shadow side (--et --el per vehicle) */
+  .jet .ui [data-part='error'] {
+    top: calc(var(--et) * 1%);
+    left: calc(var(--el) * 1%);
+    padding: calc(var(--u) * 6) calc(var(--u) * 16);
+    border-radius: 999px;
+    font-size: calc(var(--u) * 14.5);
+    color: #ffe3de;
+    background: rgba(110, 18, 30, 0.62);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 0 1px rgba(255, 140, 140, 0.4);
+  }
+
+  /* the offer card is towed from the middle of the belly (x 1100), trailing back past the near wingtip */
+  .plane .tow .rope {
+    width: calc(var(--u) * 480);
+    height: calc(var(--u) * 60);
+  }
+  .plane .tow .towCard {
+    left: calc(var(--u) * 324);
+    top: calc(var(--u) * 25);
+  }
+
+  /* the field whose dropdown is open (or whose class list is focused) turns white with dark text and icon,
+     matching the white dropdown under it */
+  .jet [data-pane]:is(:has([aria-expanded='true']), :has(select:focus)) {
+    background: #fff;
+    box-shadow: 0 10px 24px -12px rgba(2, 8, 30, 0.7);
+    outline: none;
+  }
+  .jet [data-pane]:is(:has([aria-expanded='true']), :has(select:focus))::after {
+    background: #1f3f9a;
+  }
+  .jet [data-pane]:is(:has([aria-expanded='true']), :has(select:focus)) :is(button, label):not([type='submit'], [aria-label^='Clear'], [role='dialog'] *) {
+    color: #0e1a36;
+    background: transparent;
+    box-shadow: none;
+  }
+  .jet [data-pane]:is(:has([aria-expanded='true']), :has(select:focus)) :is([class*='segLabel'], [class*='segSub']):not([role='dialog'] *) {
+    color: rgba(14, 26, 54, 0.6);
+  }
+  .jet [data-pane]:is(:has([aria-expanded='true']), :has(select:focus)) [class*='segValue']:not([role='dialog'] *) {
+    color: #0e1a36;
+  }
+  .jet [data-pane]:is(:has([aria-expanded='true']), :has(select:focus)) [class*='segPlaceholder']:not([role='dialog'] *) {
+    color: rgba(14, 26, 54, 0.5);
+  }
+  .jet [data-pane]:is(:has([aria-expanded='true']), :has(select:focus)) [aria-label^='Clear']:not([role='dialog'] *) {
+    color: #0e1a36;
+    background: rgba(14, 26, 54, 0.08);
+  }
+  /* flights, trains and buses: the field buttons (from, to, dates, travellers, class, quota, seats, bus type) are white cards with
+     dark text and icons, so they stand clear of the navy body. The switches and the Search button keep their
+     own look; the field that is open gets a blue ring. */
+  :is(.plane, .rail, .coach) [data-pane]:not([data-pane='go'], [data-pane='toggles']) {
+    --text: #0e1a36;
+    --text-2: rgba(14, 26, 54, 0.8);
+    --text-3: rgba(14, 26, 54, 0.58);
+    color: #0e1a36;
+    text-shadow: none;
+    background: #fff;
+    box-shadow: 0 8px 18px -12px rgba(2, 8, 30, 0.75);
+  }
+  :is(.plane, .rail, .coach) [data-pane]:not([data-pane='go'], [data-pane='toggles']):hover {
+    background: #eef3ff;
+  }
+  :is(.plane, .rail, .coach) [data-pane]::before {
+    display: none;
+  }
+  :is(.plane, .rail, .coach) [data-pane]:not([data-pane='go'], [data-pane='toggles'])::after {
+    background: #1f3f9a;
+    opacity: 1;
+  }
+  /* the trigger inside is see-through and rounded like its card: its own hover tint (square-cornered)
+     would otherwise show as a light rim at the card's corners */
+  :is(.plane, .rail, .coach) [data-pane]:not([data-pane='go'], [data-pane='toggles']) :is(button, label):not([type='submit'], [aria-label^='Clear'], [role='dialog'] *),
+  :is(.plane, .rail, .coach) [data-pane]:not([data-pane='go'], [data-pane='toggles']) :is(button, label):not([type='submit'], [aria-label^='Clear'], [role='dialog'] *):hover {
+    color: #0e1a36;
+    text-shadow: none;
+    background: transparent;
+    border-radius: calc(var(--u) * 22);
+  }
+  :is(.plane, .rail, .coach) [data-pane] :is([class*='segLabel'], [class*='segSub']):not([role='dialog'] *) {
+    color: rgba(14, 26, 54, 0.6);
+  }
+  :is(.plane, .rail, .coach) [data-pane] [class*='segPlaceholder']:not([role='dialog'] *) {
+    color: rgba(14, 26, 54, 0.5);
+  }
+  :is(.plane, .rail, .coach) [data-pane] [aria-label^='Clear']:not([role='dialog'] *) {
+    color: #0e1a36;
+    background: rgba(14, 26, 54, 0.08);
+  }
+  :is(.plane, .rail, .coach) [data-pane]:not([data-pane='go'], [data-pane='toggles']):focus-within {
+    outline: 2px solid #2f6bff;
+    outline-offset: -2px;
+  }
+  :is(.plane, .rail, .coach) [data-pane]:is(:has([aria-expanded='true']), :has(select:focus)) {
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 2px #2f6bff,
+      0 10px 24px -12px rgba(2, 8, 30, 0.7);
+  }
+  /* the fare pill while its list is open */
+  .plane [data-part='options'] [data-part='pill']:focus-within {
+    color: #0e1a36;
+    background: #fff;
+    outline: none;
+  }
+
+  /* ---- car: trip-type chips, then pickup / drop / date / time cards and the search button on the door ---- */
+  .car [data-pane='a'] {
+    --l: 18;
+    --t: 42.857;
+    --w: 16.5;
+    --h: 20.476;
+  }
+  .car [data-pane='b'] {
+    --l: 35.5;
+    --t: 42.857;
+    --w: 15;
+    --h: 20.476;
+  }
+  .car [data-pane='c'] {
+    --l: 51.5;
+    --t: 42.857;
+    --w: 16.5;
+    --h: 20.476;
+  }
+  .car [data-pane='d'] {
+    --l: 69;
+    --t: 42.857;
+    --w: 11;
+    --h: 20.476;
+  }
+  .car [data-pane='go'] {
+    --l: 81;
+    --t: 41.905;
+    --w: 13;
+    --h: 22.381;
+  }
+  .car .ui {
+    --sx: 35;
+    --sy: 53.095;
+    --ox: 19;
+    --oy: 30.476;
+  }
+}
+
+@keyframes drive {
+  from {
+    opacity: 0;
+    translate: -4% 0;
+  }
+}

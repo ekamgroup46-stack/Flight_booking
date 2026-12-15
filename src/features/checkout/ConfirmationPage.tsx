@@ -7,6 +7,7 @@ import { SERVICES, type ServiceId } from '@/config/services'
 import { useDocumentTitle } from '@/hooks'
 import { copyToClipboard } from '@/lib/files'
 import { formatDateTime } from '@/lib/format'
+import { formatPhone } from '@/lib/phone'
 import { useBooking } from '@/services/bookings/api'
 import { toast } from '@/store/toast.store'
 import { BookingTicket, downloadCalendar } from '../bookings/BookingTicket'
@@ -69,6 +70,10 @@ export default function ConfirmationPage() {
                 <>
                   Pickup booked. <span className="serif-i">Leave it to us.</span>
                 </>
+              ) : booking.item.pending ? (
+                <>
+                  You’re on the list. <span className="serif-i">We’ll tell you when it confirms.</span>
+                </>
               ) : (
                 <>
                   You’re all set. <span className="serif-i">Bon voyage.</span>
@@ -76,7 +81,7 @@ export default function ConfirmationPage() {
               )}
             </h1>
             <p className={s.sub}>
-              Confirmation sent to <strong>{booking.contact.email}</strong> and +91 {booking.contact.phone}.
+              {booking.item.pending ? 'Ticket details sent to' : 'Confirmation sent to'} <strong>{booking.contact.email}</strong> and {formatPhone(booking.contact.phone, booking.contact.country)}.
             </p>
           </div>
         </header>

@@ -12,7 +12,7 @@ export const FAQS: Record<ServiceId | 'general', Faq[]> = {
     { id: 'g2', q: 'How do I cancel or change a booking?', a: 'Open My Bookings, choose the trip and tap Cancel. You will see the exact refund before you confirm. Refunds reach the original payment method in 3–7 working days; UPI refunds are usually instant.' },
     { id: 'g3', q: 'Can I book for someone else?', a: 'Yes. Enter the traveller’s details as they appear on their ID. Your email and phone receive the tickets and updates.' },
     { id: 'g4', q: 'Is my payment information safe?', a: 'Payments are processed by PCI-DSS Level 1 certified partners over encrypted connections. Ekam never stores your full card number or CVV.' },
-    { id: 'g5', q: 'How do I reach a human?', a: 'Call or WhatsApp us any time — the line is staffed 24×7. Most calls are answered within 90 seconds.' },
+    { id: 'g5', q: 'How do I reach a human?', a: 'Call or WhatsApp us any time — the line is staffed 24×7.' },
   ],
   flights: [
     { id: 'f1', q: 'What’s the difference between Saver, Flexi and Super Flexi?', a: 'Saver is the lowest fare with standard change and cancellation fees. Flexi adds a free date change and a meal. Super Flexi lets you change unlimited times and cancel free up to 24 hours before departure.' },

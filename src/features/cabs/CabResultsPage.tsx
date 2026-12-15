@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Briefcase, Check, Fuel, Leaf, Minus, Star, Users } from 'lucide-react'
 import { Roundel } from '@/components/brand/Brand'
-import { InvalidSearchGuard, ResultSkeletons, ResultsHeader, ResultsLayout, SortBar } from '@/components/results'
+import { InvalidSearchGuard, ResultSkeletons, ResultsHeader, ResultsLayout, ResultsPromo, SortBar } from '@/components/results'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Display'
 import { ErrorState } from '@/components/ui/Feedback'
@@ -195,7 +195,7 @@ function CabResults({ params }: { params: CabSearchParams }) {
         meta={`${formatDate(params.date, 'long')} · Pickup ${params.time}${params.trip === 'round' && params.ret ? ` · Return ${formatDate(params.ret, 'medium')}` : ''}`}
         form={<CabSearchForm initial={params} compact tone="light" />}
       />
-      <ResultsLayout>
+      <ResultsLayout promo={<ResultsPromo service="cabs" />}>
         {isLoading ? (
           <ResultSkeletons height={140} />
         ) : isError ? (

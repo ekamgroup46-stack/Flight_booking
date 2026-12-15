@@ -8,7 +8,13 @@
   transition:
     background-color var(--t) var(--ease),
     box-shadow var(--t) var(--ease),
-    color var(--t) var(--ease);
+    color var(--t) var(--ease),
+    transform 320ms var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav {
+    transition: none;
+  }
 }
 .transparent {
   color: #fff;
@@ -46,7 +52,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   margin: 0 auto;
   padding: 5px;
   border-radius: var(--r-pill);
@@ -87,34 +93,47 @@
 .solid .services::before {
   opacity: 0.7;
 }
+/* every service is a glossy chip; the active one is the brightest */
 .services .link {
   height: 36px;
-  padding: 0 14px;
+  padding: 0 14px 0 10px;
+  gap: 7px;
   border-radius: var(--r-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 4px 10px -8px rgba(0, 0, 0, 0.5);
 }
-.transparent .services .link:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
+.transparent .services .link:hover,
 .solid .services .link:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.09));
 }
-/* Active service: a raised glossy chip instead of an underline */
+.services .divider {
+  margin: 0 4px;
+}
+/* illustrated service icons (ServiceGlyph), lifted a little off the chip */
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3));
+}
+/* Active service: the selected state (a white pill on the glass bar) */
 .services .active::after {
   display: none;
 }
-.transparent .services .active {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.12));
+.transparent .services .active,
+.solid .services .active,
+.transparent .services .active:hover,
+.solid .services .active:hover {
+  color: var(--selected-ink);
+  text-shadow: none;
+  background: var(--selected-bg);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 6px 14px -8px rgba(0, 0, 0, 0.5);
-}
-.solid .services .active {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.12));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 6px 14px -8px rgba(0, 0, 0, 0.5);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px var(--selected-edge),
+    0 8px 18px -8px rgba(0, 0, 0, 0.55);
 }
 .right {
   display: flex;
@@ -159,13 +178,6 @@
   height: 2px;
   border-radius: 2px;
   background: var(--line, currentColor);
-}
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--line);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--line) 25%, transparent);
 }
 .divider {
   width: 1px;
@@ -266,6 +278,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .menu {
+  composes: paper from global;
   position: absolute;
   right: 0;
   top: calc(100% + 12px);
@@ -273,13 +286,10 @@
   padding: 6px;
   border-radius: 20px;
   color: var(--text);
-  background: var(--glass-pop);
-  -webkit-backdrop-filter: blur(10px) saturate(170%);
-  backdrop-filter: blur(10px) saturate(170%);
+  background: #ffffff;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 28px 60px -22px rgba(0, 0, 0, 0.7);
+    0 0 0 1px rgba(28, 25, 23, 0.08),
+    0 28px 60px -22px rgba(0, 0, 0, 0.6);
   transform-origin: top right;
   animation: pop 220ms var(--ease);
 }
@@ -349,6 +359,70 @@
   width: 18px;
   height: 18px;
   color: var(--text-3);
+}
+/* price alerts in the menu: a small heading, then each watched route (link) with a remove button */
+.menuLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.menuLabel svg {
+  width: 13px;
+  height: 13px;
+}
+.alertRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.alertLink {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  transition: background var(--t-fast);
+}
+.alertLink:hover,
+.alertLink:focus-visible {
+  background: var(--ink-50);
+}
+.alertLink span {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.alertLink em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.alertRemove {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--text-3);
+}
+.alertRemove:hover {
+  color: var(--text);
+  background: var(--ink-50);
+}
+.alertRemove svg {
+  width: 15px;
+  height: 15px;
 }
 .menuRule {
   display: block;
@@ -462,5 +536,244 @@
   .profileBtn {
     width: 40px;
     height: 40px;
+  }
+}
+
+/* ---------- Sides & docked (results pages, wide screens) ----------
+   Sides (always, there): the logo (mark over the word) and the profile sit in the page's side margins,
+   each centred in its margin, and stay put however the page scrolls.
+   Docked (once the page scrolls): the bar's strip goes too (see-through, letting clicks through to the
+   pinned search card under it) and the service buttons join the profile in the right margin, in a column
+   of their own (no capsule), starting level with the filters (--results-pin: set by the results header). */
+.sides .brand,
+.sides .right {
+  position: absolute;
+  top: 12px;
+}
+.sides .brand {
+  left: calc(var(--gutter) / 2);
+  translate: -50% 0;
+}
+.docked,
+.docked.solid {
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.docked .brand,
+.docked .services,
+.docked .right {
+  pointer-events: auto;
+}
+.docked .services {
+  position: absolute;
+  animation: dockIn 320ms var(--ease) both;
+}
+@keyframes dockIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.dockBrand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+}
+.dockBrand > span {
+  font-size: 17px;
+  font-weight: 640;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.sides .right {
+  right: calc(var(--gutter) / 2);
+  translate: 50% 0;
+}
+.docked .services,
+.solid.docked .services {
+  top: var(--results-pin, 160px);
+  right: calc(var(--gutter) / 2);
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  translate: 50% 0;
+  background: none;
+  box-shadow: none;
+}
+.docked .services::before,
+.docked .services .divider {
+  display: none;
+}
+.docked .services .link {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: 54px;
+  height: 48px;
+  padding: 0 3px;
+  border-radius: 14px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.docked .services .icon {
+  width: 19px;
+  height: 19px;
+}
+/* each button floats on its own, so it carries a little more shadow (the chosen one keeps its white look) */
+.docked .services .link:not(.active) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 10px 22px -12px rgba(0, 0, 0, 0.8);
+}
+/* "New" on Offers becomes a dot */
+.docked .new {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  font-size: 0;
+  box-shadow: 0 0 0 2px rgba(14, 30, 74, 0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .docked .services {
+    animation: none;
+  }
+}
+
+/* Account links, language switch and the notifications bell */
+.menuMeta {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.langRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 12px;
+}
+.langRow > svg {
+  width: 17px;
+  height: 17px;
+  margin-right: 4px;
+  color: var(--text-3);
+}
+.langBtn {
+  flex: 1;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.langBtn:hover {
+  color: var(--text);
+}
+.langOn,
+.langOn:hover {
+  color: var(--selected-ink);
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
+}
+.bellCount {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: var(--tomato);
+  box-shadow: 0 0 0 2px rgba(10, 18, 40, 0.85);
+}
+.bellMenu {
+  width: 340px;
+}
+.bellHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 6px 12px;
+}
+.bellHead strong {
+  font-size: 15px;
+}
+.bellTool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.bellTool:hover {
+  background: var(--accent-soft);
+}
+.bellTool svg {
+  width: 14px;
+  height: 14px;
+}
+.bellList {
+  max-height: min(380px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bellEmpty {
+  padding: 18px 12px;
+  font-size: 13.5px;
+  color: var(--text-3);
+}
+.bellAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.bellAll svg {
+  width: 15px;
+  height: 15px;
+}
+/* in the side margins the bell sits under the profile */
+.sides .right {
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+@media (max-width: 560px) {
+  .bellMenu {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: calc(var(--nav-h) + 6px);
+    width: auto;
   }
 }

@@ -31,13 +31,19 @@ export function DateField({
   onClear,
   footer,
   align = 'start',
+  hideSub,
+  icon,
 }: {
   label: string
+  /** Shown left of the label (the results bar). */
+  icon?: ReactNode
   value?: string
   onChange: (iso: string) => void
   min?: string
   max?: string
   placeholder?: string
+  /** Drop the "In 7 days" line under the value. */
+  hideSub?: boolean
   rangeStart?: string
   rangeEnd?: string
   prices?: Record<string, number | null>
@@ -67,9 +73,10 @@ export function DateField({
       trigger={
         <div className={s.dateTrigger}>
           <SegmentButton
+            icon={icon}
             label={label}
             value={value ? formatDate(value, 'medium') : undefined}
-            sub={value ? daysAway(value) : 'Pick a day'}
+            sub={hideSub ? undefined : value ? daysAway(value) : 'Pick a day'}
             placeholder={placeholder}
             active={open}
             onClick={() => setOpen(!open)}

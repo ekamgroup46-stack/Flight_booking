@@ -13,7 +13,8 @@ export function trainToCheckoutItem(params: TrainSearchParams, train: Train, ava
   return {
     service: 'trains',
     title: `${train.from.name} → ${train.to.name}`,
-    subtitle: `${formatDate(params.date)} · ${train.number} ${train.name} · ${availability.cls} · ${pluralize(pax, 'passenger')}`,
+    // the train's own date: a flexible-date search lists trains a day either side of the searched one
+    subtitle: `${formatDate(train.departAt.slice(0, 10))} · ${train.number} ${train.name} · ${availability.cls} · ${pluralize(pax, 'passenger')}`,
     start: train.departAt,
     end: train.arriveAt,
     segments: [
@@ -47,6 +48,7 @@ export function trainToCheckoutItem(params: TrainSearchParams, train: Train, ava
     policy: { refundable: true, summary: 'Cancellation charges as per railway rules; up to 50% within 12 hours of departure.', cancellationFeePct: 0.25 },
     couponTags: [...(info.ac ? ['ac-class'] : []), ...(params.quota === 'TQ' ? ['tatkal'] : [])],
     referenceLabel: 'PNR',
+    pending: availability.status === 'AVL' ? undefined : `${availability.status} ${availability.count}`,
     meta: {
       Train: `${train.number} ${train.name}`,
       Class: `${availability.cls} · ${info.label}`,

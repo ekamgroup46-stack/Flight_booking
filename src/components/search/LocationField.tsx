@@ -18,6 +18,8 @@ export function LocationField({
   onChange,
   placeholder = 'Where?',
   invalid,
+  codeOnly,
+  codeInline,
   onPicked,
 }: {
   kind: LocationKind
@@ -26,6 +28,10 @@ export function LocationField({
   onChange: (id: string, option: LocationOption) => void
   placeholder?: string
   invalid?: boolean
+  /** Show just the airport/station code under the name. */
+  codeOnly?: boolean
+  /** One line: "New Delhi (DEL)"; the full name is in the tooltip. */
+  codeInline?: boolean
   /** Called after a choice — used to advance focus to the next field. */
   onPicked?: () => void
 }) {
@@ -90,8 +96,18 @@ export function LocationField({
       trigger={
         <SegmentButton
           label={label}
-          value={selected?.label}
-          sub={selected ? [selected.code, selected.sublabel].filter(Boolean).join(' · ') : 'Type a city or code'}
+          value={
+            selected && codeInline && selected.code ? (
+              <>
+                {selected.label}
+                <small data-code>({selected.code})</small>
+              </>
+            ) : (
+              selected?.label
+            )
+          }
+          sub={codeInline ? undefined : selected ? (codeOnly ? selected.code : [selected.code, selected.sublabel].filter(Boolean).join(' · ')) : 'Type a city or code'}
+          title={selected ? `${selected.label} · ${[selected.sublabel, selected.code].filter(Boolean).join(' · ')}` : undefined}
           placeholder={placeholder}
           active={open}
           invalid={invalid}

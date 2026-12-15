@@ -30,6 +30,8 @@ export function buildIcs(event: {
   end: string
   location?: string
   description?: string
+  /** Minutes before the start to pop a reminder (default 3 hours). */
+  alarmMinutes?: number
 }): string {
   return [
     'BEGIN:VCALENDAR',
@@ -45,7 +47,7 @@ export function buildIcs(event: {
     event.location ? `LOCATION:${esc(event.location)}` : '',
     event.description ? `DESCRIPTION:${esc(event.description)}` : '',
     'BEGIN:VALARM',
-    'TRIGGER:-PT3H',
+    `TRIGGER:-PT${event.alarmMinutes ?? 180}M`,
     'ACTION:DISPLAY',
     `DESCRIPTION:${esc(event.title)}`,
     'END:VALARM',

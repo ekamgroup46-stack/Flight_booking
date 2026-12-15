@@ -1,6 +1,6 @@
 import { minutesOfDay } from '@/lib/dates'
 import { inWindows, type TimeWindowId } from '@/services/shared/timeWindows'
-import type { Train, TrainClass, TrainType } from './types'
+import type { ClassAvailability, Train, TrainClass, TrainType } from './types'
 
 export type TrainSort = 'departure' | 'duration' | 'arrival' | 'availability'
 
@@ -17,14 +17,16 @@ export function countActiveTrainFilters(f: TrainFilters) {
   return f.classes.length + f.types.length + f.departWindows.length + (f.availableOnly ? 1 : 0)
 }
 
+/** The class tiles a train shows: the chosen classes and, with "Confirmed or RAC only", just the bookable ones. */
+export function visibleTrainClasses(t: Train, f: TrainFilters): ClassAvailability[] {
+  return t.classes.filter((c) => (!f.classes.length || f.classes.includes(c.cls)) && (!f.availableOnly || c.status === 'AVL' || c.status === 'RAC'))
+}
+
 export function applyTrainFilters(list: Train[], f: TrainFilters): Train[] {
   return list.filter((t) => {
     if (f.types.length && !f.types.includes(t.type)) return false
     if (!inWindows(minutesOfDay(t.departAt), f.departWindows)) return false
-    const relevant = f.classes.length ? t.classes.filter((c) => f.classes.includes(c.cls)) : t.classes
-    if (!relevant.length) return false
-    if (f.availableOnly && !relevant.some((c) => c.status === 'AVL' || c.status === 'RAC')) return false
-    return true
+    return visibleTrainClasses(t, f).length > 0
   })
 }
 

@@ -84,10 +84,13 @@
   font-weight: 560;
   letter-spacing: -0.005em;
 }
+/* the current service: the selected state (a white pill on the dock) */
 .active {
-  color: #fff;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: var(--selected-ink);
+  background: var(--selected-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    var(--selected-shadow);
 }
 .active .icon {
   color: var(--line-ink);

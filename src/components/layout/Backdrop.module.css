@@ -81,6 +81,19 @@
   mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
   pointer-events: none;
 }
+/* Results pages (marked data-results) and the checkout (data-checkout): the sheet is deep navy glass, the
+   vehicles' fuselage navy, and the panels on it a lighter navy, so every line of text reads however bright
+   the photo behind is. Only the tokens move: header, date strip, sort, filters and cards all follow. */
+.sheet:has([data-results], [data-checkout]) {
+  --sheet-bg: linear-gradient(180deg, rgba(17, 32, 66, 0.86) 0px, rgba(12, 23, 50, 0.94) 480px, rgba(9, 17, 38, 0.97) 100%);
+  --surface: linear-gradient(180deg, rgba(58, 86, 150, 0.38) 0%, rgba(30, 50, 100, 0.44) 100%);
+  --paper: rgba(255, 255, 255, 0.045);
+  --text-2: rgba(244, 242, 237, 0.88);
+  --text-3: rgba(244, 242, 237, 0.74);
+  --hairline: rgba(170, 195, 255, 0.14);
+  --hairline-strong: rgba(170, 195, 255, 0.26);
+  padding-bottom: 48px;
+}
 @media (max-width: 640px) {
   .sheet {
     border-radius: 26px 26px 0 0;

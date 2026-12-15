@@ -68,6 +68,8 @@ export interface CheckoutItem {
   policy: { refundable: boolean; summary: string; cancellationFeePct: number }
   couponTags: string[]
   referenceLabel: string
+  /** Not confirmed yet by the operator, e.g. a train's 'WL 142' or 'RAC 28': shown in place of "Confirmed". */
+  pending?: string
   /** Display-only facts, e.g. { Class: '3A', Quota: 'General' }. */
   meta: Record<string, string>
 }
@@ -81,11 +83,16 @@ export interface Traveller {
   gender: '' | 'female' | 'male' | 'other'
   berth?: string
   seat?: string
+  /** What the chosen seat cost (flights' seat map; 0 or absent = free). */
+  seatFee?: number
 }
 
 export interface Contact {
   email: string
+  /** National number, digits only. */
   phone: string
+  /** ISO country of the phone's dialling code (config/countries); India when absent. */
+  country?: string
   gstin?: string
 }
 
@@ -132,7 +139,7 @@ export interface PricingSummary {
   couponNote?: string
 }
 
-export type PaymentMethod = 'upi' | 'card' | 'netbanking' | 'wallet'
+export type PaymentMethod = 'upi' | 'card' | 'netbanking' | 'wallet' | 'emi' | 'paylater'
 
 export interface Booking {
   id: string
@@ -150,6 +157,34 @@ export interface Booking {
   pricing: PricingSummary
   payment: { method: PaymentMethod; label: string; txnId: string; paidAt: string }
   cancellation?: { at: string; refundAmount: number; fee: number; status: 'processing' | 'refunded' }
+  /** Flights: web check-in done (seats are then fixed on the travellers). */
+  checkedIn?: { at: string }
+  /** Date changes, oldest first. */
+  changes?: DateChange[]
+}
+
+export interface DateChange {
+  at: string
+  fromDate: string
+  toDate: string
+  fee: number
+  fareDifference: number
+  /** What the traveller paid for the change: the fee plus any higher fare. */
+  paid: number
+}
+
+export interface RescheduleQuote {
+  bookingId: string
+  date: string
+  /** The same flights, moved to the new date. */
+  start: string
+  end: string
+  fee: number
+  /** New fare minus the old one, for everyone travelling (a lower fare is not refunded). */
+  fareDifference: number
+  toPay: number
+  allowed: boolean
+  reason?: string
 }
 
 export interface CreateBookingPayload {

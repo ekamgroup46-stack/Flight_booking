@@ -1,4 +1,5 @@
 .card {
+  composes: paper from global;
   border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: var(--sh-1);
@@ -18,7 +19,7 @@
 }
 .open {
   box-shadow:
-    0 0 0 1.5px var(--accent),
+    0 0 0 1.5px var(--stone-800),
     var(--sh-3);
 }
 .row {
@@ -26,7 +27,7 @@
   grid-template-columns: minmax(220px, 1fr) minmax(0, 1.25fr) auto;
   align-items: center;
   gap: 26px;
-  padding: 20px 22px 14px;
+  padding: 14px 20px 10px;
 }
 .opTop {
   display: flex;
@@ -48,7 +49,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 7px;
   color: var(--text-3);
 }
 .amen span {
@@ -120,12 +121,32 @@
   color: var(--bad);
   font-weight: 600;
 }
+/* wide cards: price beside its button (not stacked) */
+@media (min-width: 901px) {
+  .priceCol {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-items: end;
+    column-gap: 16px;
+  }
+  .priceCol > :not(button) {
+    grid-column: 1;
+  }
+  .priceCol > button {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+  .left {
+    margin-bottom: 0;
+  }
+}
 .tags {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  padding: 10px 22px 16px;
+  padding: 8px 20px 11px;
   border-top: 1px dashed var(--ink-150);
 }
 .policy {
@@ -173,10 +194,12 @@
   accent-color: var(--accent);
 }
 .pointOn {
-  box-shadow: inset 0 0 0 1.5px var(--accent);
-  background: var(--accent-soft);
+  composes: selected from global;
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
 }
 .summary {
+  composes: paper from global;
   display: flex;
   flex-direction: column;
   gap: 10px;

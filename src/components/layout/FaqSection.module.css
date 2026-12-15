@@ -11,6 +11,7 @@
   margin-bottom: 28px !important;
 }
 .help {
+  composes: paper from global;
   display: flex;
   flex-direction: column;
   gap: 6px;

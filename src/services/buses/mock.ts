@@ -97,14 +97,22 @@ export function generateBuses(fromId: string, toId: string, date: string): Bus[]
       distanceKm: dist,
     })
   }
+  for (const b of buses) {
+    // seat facts the filters need, from the same layout the seat map shows
+    const seats = layoutFor(b).decks.flatMap((d) => d.seats.map((s) => ({ ...s, lastCol: d.cols - 1 })))
+    const free = seats.filter((s) => s.status === 'available')
+    b.singleSeatsLeft = b.layout === 'sleeper' ? free.filter((s) => s.col === 0).length : 0
+    b.windowSeatsLeft = free.filter((s) => s.col === 0 || s.col === s.lastCol).length
+  }
   return buses.sort((a, b) => a.departAt.localeCompare(b.departAt))
 }
 
-export function mockSearchBuses(from: string, to: string, date: string): BusSearchResult {
+/** `seats`: how many travellers need seats on the same bus; buses with fewer left are not offered. */
+export function mockSearchBuses(from: string, to: string, date: string, seats = 1): BusSearchResult {
   const A = findCity(from)
   const B = findCity(to)
   if (!A || !B) throw new Error('Unknown city')
-  return { from: { id: A.id, name: A.name }, to: { id: B.id, name: B.name }, date, buses: generateBuses(from, to, date) }
+  return { from: { id: A.id, name: A.name }, to: { id: B.id, name: B.name }, date, buses: generateBuses(from, to, date).filter((b) => b.seatsLeft >= seats) }
 }
 
 function buildDeck(id: Deck['id'], layout: BusLayout, basePrice: number): Deck {
@@ -139,6 +147,11 @@ export function mockSeatLayout(busId: string): SeatLayout {
   // Look up by id — the list is sorted by departure, so positions don't match ids.
   const bus = generateBuses(from, to, date).find((b) => b.id === busId)
   if (!bus) throw new Error('Bus not found')
+  return layoutFor(bus)
+}
+
+function layoutFor(bus: Bus): SeatLayout {
+  const busId = bus.id
   const decks = bus.layout === 'sleeper' ? [buildDeck('lower', 'sleeper', bus.price), buildDeck('upper', 'sleeper', bus.price)] : [buildDeck('lower', bus.layout, bus.price)]
   const all = decks.flatMap((d) => d.seats)
   const rng = createRng(`seats|${busId}`)

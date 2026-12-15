@@ -14,7 +14,16 @@ export function trainSearchToQuery(p: TrainSearchParams): Record<string, string>
   if (p.cls !== 'ALL') q.cls = p.cls
   if (p.quota !== 'GN') q.quota = p.quota
   if (p.pax !== 1) q.pax = String(p.pax)
+  if (p.avail) q.avail = '1'
+  if (p.flex) q.flex = '1'
   return q
+}
+
+/** The dates a search covers: the journey date, plus a day either side when the dates are flexible (within the booking window). */
+export function trainSearchDates(p: Pick<TrainSearchParams, 'date' | 'flex' | 'quota'>): string[] {
+  if (!p.flex) return [p.date]
+  const last = addDays(todayISO(), p.quota === 'TQ' ? 1 : 60)
+  return [addDays(p.date, -1), p.date, addDays(p.date, 1)].filter((d) => d >= todayISO() && d <= last)
 }
 
 export function validateTrainSearch(p: TrainSearchParams): string | null {
@@ -38,6 +47,8 @@ export function parseTrainSearch(sp: URLSearchParams): TrainSearchParams | null 
     cls: CLASSES.includes(cls) ? cls : 'ALL',
     quota: QUOTAS.includes(quota) ? quota : 'GN',
     pax: Number.isInteger(pax) ? pax : 1,
+    avail: sp.get('avail') === '1' || undefined,
+    flex: sp.get('flex') === '1' || undefined,
   }
   return validateTrainSearch(params) ? null : params
 }

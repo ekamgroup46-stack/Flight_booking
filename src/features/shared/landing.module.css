@@ -143,6 +143,7 @@
   gap: 24px;
 }
 .panel {
+  composes: paper from global;
   min-width: 0;
   padding: clamp(20px, 3vw, 30px);
   border-radius: var(--r-xl);

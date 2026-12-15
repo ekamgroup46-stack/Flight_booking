@@ -1,3 +1,4 @@
+import { haversineKm } from '@/lib/geo'
 import { appConfig } from '@/config/app.config'
 import { http } from '@/lib/api/http'
 import { mockResponse } from '@/lib/api/mock'
@@ -8,6 +9,19 @@ import type { Airport, City, LocationKind, LocationOption, Place, Station } from
 
 export const findAirport = (code?: string | null): Airport | undefined =>
   code ? AIRPORTS.find((a) => a.code === code.toUpperCase()) : undefined
+
+/** How far (km, straight line) an airport can be to count as nearby. */
+export const NEARBY_KM = 300
+
+/** Other airports within NEARBY_KM of code, nearest first, with the distance. */
+export function nearbyAirports(code: string, maxKm = NEARBY_KM): Array<Airport & { km: number }> {
+  const a = findAirport(code)
+  if (!a) return []
+  return AIRPORTS.filter((b) => b.code !== a.code)
+    .map((b) => ({ ...b, km: Math.round(haversineKm(a, b)) }))
+    .filter((b) => b.km <= maxKm)
+    .sort((x, y) => x.km - y.km)
+}
 export const findStation = (code?: string | null): Station | undefined =>
   code ? STATIONS.find((s) => s.code === code.toUpperCase()) : undefined
 export const findCity = (id?: string | null): City | undefined => (id ? CITIES.find((c) => c.id === id) : undefined)

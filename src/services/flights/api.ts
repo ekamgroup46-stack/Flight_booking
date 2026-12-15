@@ -3,6 +3,7 @@ import { appConfig } from '@/config/app.config'
 import { http } from '@/lib/api/http'
 import { mockResponse } from '@/lib/api/mock'
 import { addDays } from '@/lib/dates'
+import { nearbyAirports } from '@/services/locations/api'
 import { mockFareCalendar, mockSearchFlights } from './mock'
 import { flightSearchToQuery } from './query'
 import type { CabinClass, FareDay, FlightSearchParams, FlightSearchResult } from './types'
@@ -47,5 +48,29 @@ export function useFareCalendar(from: string, to: string, start: string, days: n
     enabled: enabled && !!from && !!to && from !== to,
     staleTime: 10 * 60_000,
     placeholderData: keepPreviousData,
+  })
+}
+
+/** The routes a nearby-airports search adds: up to two airports near each end. */
+export function nearbyRoutes(p: FlightSearchParams): Array<{ from: string; to: string; km: number; near: 'from' | 'to' }> {
+  const fromAlts = nearbyAirports(p.from).filter((a) => a.code !== p.to).slice(0, 2)
+  const toAlts = nearbyAirports(p.to).filter((a) => a.code !== p.from).slice(0, 2)
+  return [...fromAlts.map((a) => ({ from: a.code, to: p.to, km: a.km, near: 'from' as const })), ...toAlts.map((a) => ({ from: p.from, to: a.code, km: a.km, near: 'to' as const }))]
+}
+
+/** One-way searches on the nearby routes, as one query (nothing runs unless `enabled`). */
+export function useNearbyFlightSearches(p: FlightSearchParams, enabled: boolean) {
+  return useQuery({
+    queryKey: ['flights', 'nearby', p] as const,
+    queryFn: ({ signal }) =>
+      Promise.all(
+        nearbyRoutes(p).map(async (r) => {
+          const q: FlightSearchParams = { ...p, trip: 'oneway', ret: undefined, legs: undefined, from: r.from, to: r.to, nearby: undefined, flex: undefined }
+          const res = await flightsApi.search(q, signal)
+          return { ...r, flights: res.outbound }
+        }),
+      ),
+    enabled,
+    staleTime: 5 * 60_000,
   })
 }

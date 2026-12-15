@@ -1,4 +1,5 @@
 .weights {
+  composes: paper from global;
   display: grid;
   grid-template-columns: 1fr 1fr 1.3fr;
   border-radius: var(--r-xl);
@@ -42,6 +43,7 @@
   color: var(--text-2);
 }
 .quote {
+  composes: paper from global;
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
   gap: 24px;

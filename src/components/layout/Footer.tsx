@@ -5,6 +5,7 @@ import { appConfig } from '@/config/app.config'
 import { ROUTES } from '@/config/routes'
 import { SERVICE_ORDER, SERVICES } from '@/config/services'
 import { isEmail } from '@/lib/validation'
+import { useConsentStore } from '@/store/consent.store'
 import { toast } from '@/store/toast.store'
 import { LineBundle, Logo } from '../brand/Brand'
 import s from './Footer.module.css'
@@ -34,14 +35,26 @@ const COLUMNS: Array<{ title: string; links: Array<{ label: string; to: string }
       { label: 'Booking policies', to: ROUTES.bookingPolicy },
       { label: 'Terms & conditions', to: ROUTES.terms },
       { label: 'Privacy policy', to: ROUTES.privacy },
+      { label: 'Cookies & ads', to: `${ROUTES.privacy}#cookies` },
     ],
   },
 ]
 
 const YEAR = new Date().getFullYear()
+const { brand } = appConfig
+/** Only real profiles: a bare domain (https://instagram.com/) is a placeholder and stays hidden. */
+const SOCIALS = brand.socials.filter((soc) => {
+  try {
+    return new URL(soc.href).pathname.replace(/\/+$/, '').length > 0
+  } catch {
+    return false
+  }
+})
+const REGISTRATION = [brand.cin && `CIN ${brand.cin}`, brand.gstin && `GSTIN ${brand.gstin}`].filter(Boolean).join(' · ')
 
 export function Footer() {
   const [email, setEmail] = useState('')
+  const openCookieSettings = useConsentStore((st) => st.openSettings)
   const onSubscribe = (e: FormEvent) => {
     e.preventDefault()
     if (!isEmail(email)) return toast.error('That email doesn’t look right', 'Check for typos and try again.')
@@ -70,6 +83,9 @@ export function Footer() {
                 <ArrowRight />
               </button>
             </div>
+            <p className={s.alertNote}>
+              One email a week; unsubscribe from any of them. See our <Link to={ROUTES.privacy}>privacy policy</Link>.
+            </p>
           </form>
         </div>
 
@@ -114,14 +130,16 @@ export function Footer() {
               </li>
               <li className={s.hours}>{appConfig.brand.support.hours}</li>
             </ul>
-            <div className={s.socials}>
-              {appConfig.brand.socials.map((soc) => (
-                <a key={soc.label} href={soc.href} target="_blank" rel="noreferrer">
-                  {soc.label}
-                  <ArrowUpRight />
-                </a>
-              ))}
-            </div>
+            {SOCIALS.length > 0 && (
+              <div className={s.socials}>
+                {SOCIALS.map((soc) => (
+                  <a key={soc.label} href={soc.href} target="_blank" rel="noreferrer">
+                    {soc.label}
+                    <ArrowUpRight />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -132,9 +150,25 @@ export function Footer() {
         <div className={s.bottom}>
           <Logo tone="paper" size={22} />
           <span>
-            © {YEAR} {appConfig.brand.legalName}
+            © {YEAR} {brand.legalName}
           </span>
+          <button type="button" className={s.cookieBtn} onClick={openCookieSettings}>
+            Cookie settings
+          </button>
           <span className={s.proto}>Prototype build — all fares, schedules and availability shown are illustrative.</span>
+        </div>
+        {/* who we are and what we aren't: a verifiable business identity, and no implied affiliation with carriers */}
+        <div className={s.legal}>
+          <p>
+            {brand.legalName} · Registered office: {brand.address}
+            {REGISTRATION && <> · {REGISTRATION}</>} · <a href={`mailto:${brand.support.email}`}>{brand.support.email}</a> ·{' '}
+            <a href={brand.support.phoneHref}>{brand.support.phone}</a>
+          </p>
+          <p>
+            Ekam is an independent online travel agent. Airline, railway, bus and cab operator names and logos belong to their owners and are shown only to identify
+            their services; Ekam is not owned by, affiliated with or endorsed by any airline, Indian Railways or IRCTC. Every price shown includes taxes; Ekam
+            charges no convenience fee.
+          </p>
         </div>
       </div>
     </footer>

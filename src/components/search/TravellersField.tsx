@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { appConfig } from '@/config/app.config'
 import { pluralize } from '@/lib/format'
 import { Button } from '../ui/Button'
@@ -21,7 +22,11 @@ export function TravellersField<C extends string>({
   onCabinChange,
   label = 'Travellers',
   extra,
+  plain,
+  icon,
 }: {
+  /** Shown left of the label (the results bar). */
+  icon?: ReactNode
   value: PaxValue
   onChange: (v: PaxValue) => void
   cabin?: C
@@ -29,6 +34,8 @@ export function TravellersField<C extends string>({
   onCabinChange?: (c: C) => void
   label?: string
   extra?: ReactNode
+  /** "1 Adult" with a chevron, nothing underneath. */
+  plain?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const total = value.adults + value.children + value.infants
@@ -47,7 +54,25 @@ export function TravellersField<C extends string>({
       align="end"
       label="Travellers and class"
       panelClassName={s.paxPanel}
-      trigger={<SegmentButton label={label} value={pluralize(total, 'traveller')} sub={cabinLabel ?? `${value.adults} adult${value.adults > 1 ? 's' : ''}`} active={open} onClick={() => setOpen(!open)} />}
+      trigger={
+        plain ? (
+          <SegmentButton
+            icon={icon}
+            label={label}
+            value={
+              <>
+                {pluralize(value.adults, 'Adult')}
+                {value.children + value.infants > 0 ? ` +${value.children + value.infants}` : ''}
+                <ChevronDown aria-hidden />
+              </>
+            }
+            active={open}
+            onClick={() => setOpen(!open)}
+          />
+        ) : (
+          <SegmentButton icon={icon} label={label} value={pluralize(total, 'traveller')} sub={cabinLabel ?? `${value.adults} adult${value.adults > 1 ? 's' : ''}`} active={open} onClick={() => setOpen(!open)} />
+        )
+      }
     >
       <Counter label="Adults" description="12 years and above" value={value.adults} min={1} max={max - value.children} onChange={(adults) => set({ adults })} />
       <Counter label="Children" description="2 – 11 years" value={value.children} max={max - value.adults} onChange={(children) => set({ children })} />

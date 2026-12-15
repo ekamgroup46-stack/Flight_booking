@@ -1,6 +1,9 @@
+/* The checkout rides the navy results theme (data-checkout, Backdrop.module.css): every panel is a white card
+   (composes paper, tokens.css), fields are light stone boxes (data-fields, Field.module.css), and whatever is
+   chosen (step, add-on, seat, payment method, plan) is the stone selected state. */
 .page {
   position: relative;
-  padding: 28px 0 0;
+  padding: 24px 0 0;
 }
 .page::before {
   content: '';
@@ -10,45 +13,71 @@
   background: radial-gradient(50% 100% at 80% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
   pointer-events: none;
 }
+/* the top card: back, the steps, and a secure-checkout note, on a white card like the results' search card */
 .top {
+  composes: paper from global;
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px 32px;
-  margin-bottom: 24px;
+  gap: 12px 24px;
+  margin-bottom: 18px;
+  padding: 8px;
+  border-radius: 22px;
+  box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.65);
 }
 .top ol {
   flex: 1;
-  max-width: 560px;
+  max-width: 620px;
 }
 .back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border-radius: 14px;
   font-size: 14px;
-  font-weight: 550;
-  color: var(--text-2);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--stone-50);
+  box-shadow: inset 0 0 0 1px var(--stone-200);
+  transition: background var(--t-fast);
 }
 .back:hover {
-  color: var(--text);
+  background: var(--stone-100);
 }
 .back svg {
   width: 17px;
   height: 17px;
 }
+.secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px 0 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ok);
+}
+.secure svg {
+  width: 18px;
+  height: 18px;
+}
 .nudge {
+  composes: paper from global;
   position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 18px;
-  padding: 12px 16px;
+  padding: 11px 16px;
   border-radius: 14px;
   font-size: 14px;
   color: var(--text-2);
-  background: var(--surface);
+  background: #ffffff;
   box-shadow: var(--sh-1);
 }
 .nudge svg {
@@ -89,7 +118,7 @@
   gap: 12px;
 }
 .blockTitle {
-  font-size: 22px;
+  font-size: 21px;
   letter-spacing: -0.03em;
 }
 .blockSub {
@@ -97,14 +126,21 @@
   font-size: 14px;
   color: var(--text-3);
 }
+/* a panel of fields */
 .traveller {
+  composes: paper from global;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 20px 22px 22px;
-  border-radius: var(--r-xl);
+  padding: 18px 20px 20px;
+  border-radius: 20px;
   background: var(--surface);
-  box-shadow: var(--sh-1);
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.7);
+}
+.cc {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
 }
 .travellerHead {
   display: flex;
@@ -130,8 +166,9 @@
   border-radius: 99px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--accent-text);
-  background: var(--accent-soft);
+  color: var(--text);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 .grid2 {
   display: grid;
@@ -156,28 +193,33 @@
   gap: 10px;
 }
 .addon {
+  composes: paper from global;
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: 16px 18px;
+  padding: 14px 18px;
   border-radius: 18px;
   text-align: left;
   background: var(--surface);
-  box-shadow: var(--sh-1);
+  box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
   transition:
     box-shadow var(--t-fast),
     background var(--t-fast);
 }
 .addon:hover {
   box-shadow:
-    0 0 0 1px var(--ink-300),
-    var(--sh-1);
+    inset 0 0 0 1px var(--stone-300),
+    0 10px 24px -18px rgba(0, 0, 0, 0.7);
+}
+/* an added extra: the stone selected state (its tokens re-pointed for the badge and the small print) */
+.addonOn {
+  composes: selected from global;
 }
 .addonOn,
 .addonOn:hover {
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 1.5px var(--accent);
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
 }
 .addonCheck {
   display: grid;
@@ -189,9 +231,9 @@
   box-shadow: inset 0 0 0 1.5px var(--ink-200);
 }
 .addonOn .addonCheck {
-  color: var(--accent-ink);
+  color: var(--selected-bg);
   text-shadow: none;
-  background: var(--accent);
+  background: #ffffff;
   box-shadow: none;
 }
 .addonCheck svg {
@@ -237,39 +279,45 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+/* coupons: white with a dashed stone edge, as on the flight cards */
 .suggestion {
+  composes: paper from global;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 14px;
   text-align: left;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--hairline-strong);
-  border: 1px dashed transparent;
-  transition: box-shadow var(--t-fast);
+  background: #ffffff;
+  border: 1px dashed var(--stone-400);
+  transition:
+    background var(--t-fast),
+    border-color var(--t-fast);
 }
 .suggestion:hover {
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: var(--stone-50);
+  border-color: var(--stone-500);
 }
 .suggestion .mono {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--accent-text);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--text);
 }
 .suggestion span:last-child {
   font-size: 12.5px;
   color: var(--text-2);
 }
 .applied {
+  composes: paper from global;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: var(--ok-soft);
-  box-shadow: inset 0 0 0 1px rgba(11, 138, 95, 0.25);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 .applied > svg {
   width: 20px;
@@ -300,18 +348,137 @@
   background: rgba(11, 18, 32, 0.06);
 }
 
-/* Payment */
+/* Payment: the methods down the left (the chosen one stone), its form on the right */
 .payBox {
-  border-radius: var(--r-xl);
+  composes: paper from global;
+  display: grid;
+  grid-template-columns: minmax(230px, 0.82fr) minmax(0, 1.6fr);
+  border-radius: 20px;
   background: var(--surface);
-  box-shadow: var(--sh-1);
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.7);
   overflow: hidden;
 }
-.payBox > [role='tablist'] {
-  padding: 0 14px;
+.methods {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--stone-50);
+  border-right: 1px solid var(--hairline);
+}
+.method {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 10px 10px 10px;
+  border-radius: 14px;
+  text-align: left;
+  color: var(--text);
+  transition: background var(--t-fast);
+}
+.method:hover {
+  background: var(--stone-100);
+}
+.methodIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: var(--accent-text);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.methodIcon svg {
+  width: 18px;
+  height: 18px;
+}
+.methodText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.methodText strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.methodText span {
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-3);
+}
+.methodChev {
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+  opacity: 0;
+  transition: opacity var(--t-fast);
+}
+.methodOn {
+  composes: selected from global;
+}
+.methodOn,
+.methodOn:hover {
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
+}
+.methodOn .methodIcon {
+  color: var(--selected-bg);
+  background: #ffffff;
+  box-shadow: none;
+}
+.methodOn .methodChev {
+  opacity: 1;
 }
 .payPanel {
-  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px 22px 22px;
+}
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--hairline-strong);
+}
+.panelHead strong {
+  font-size: 16px;
+}
+.panelHead span {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.panelHead b {
+  margin-left: 4px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 2px 4px;
+}
+.trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.trust svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ok);
 }
 .upi {
   display: grid;
@@ -415,17 +582,13 @@
 }
 
 /* Summary */
+/* the trip and its price: a white card */
 .summary {
+  composes: paper from global;
   position: sticky;
   top: calc(var(--nav-h) + 16px);
-  border-radius: var(--r-xl);
-  background: var(--glass-light);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
-  backdrop-filter: blur(10px) saturate(160%);
-  box-shadow:
-    var(--glass-sheen),
-    0 0 0 1px rgba(11, 18, 32, 0.06),
-    var(--sh-3);
+  border-radius: 22px;
+  box-shadow: 0 26px 50px -24px rgba(0, 0, 0, 0.7);
 }
 .summaryToggle {
   display: none;
@@ -492,7 +655,7 @@
 }
 .segRail::before {
   top: -4px;
-  background: #0d1424;
+  background: #ffffff;
   box-shadow: inset 0 0 0 3px var(--accent);
 }
 .segRail::after {
@@ -570,7 +733,7 @@
   justify-content: space-between;
   margin-top: 10px;
   padding-top: 14px;
-  border-top: 2px solid rgba(255, 255, 255, 0.5);
+  border-top: 1px solid var(--hairline-strong);
   font-weight: 600;
 }
 .total strong {
@@ -602,6 +765,7 @@
   }
 }
 .processingCard {
+  composes: paper from global;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -609,10 +773,8 @@
   padding: 28px;
   border-radius: var(--r-xl);
   text-align: center;
-  background: var(--glass-pop);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    var(--sh-4);
+  background: #ffffff;
+  box-shadow: var(--sh-4);
 }
 .processingCard strong {
   margin-top: 10px;
@@ -637,9 +799,7 @@
     max-height: 82vh;
     overflow-y: auto;
     border-radius: 22px 22px 0 0;
-    background: var(--glass-pop);
-    -webkit-backdrop-filter: blur(10px) saturate(160%);
-    backdrop-filter: blur(10px) saturate(160%);
+    background: #ffffff;
   }
   .summaryToggle {
     display: flex;
@@ -681,7 +841,38 @@
     padding-bottom: 90px;
   }
 }
+@media (max-width: 860px) {
+  .secure {
+    display: none;
+  }
+  /* the methods go on top, two by two */
+  .payBox {
+    grid-template-columns: 1fr;
+  }
+  .methods {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .method {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 9px;
+  }
+  .methodIcon {
+    width: 32px;
+    height: 32px;
+  }
+  .methodChev {
+    display: none;
+  }
+}
 @media (max-width: 640px) {
+  .top ol {
+    order: 2;
+    flex-basis: 100%;
+    max-width: none;
+  }
   .grid3 {
     grid-template-columns: 1fr 1fr;
   }
@@ -696,5 +887,305 @@
   }
   .actions button:last-child {
     flex: 1;
+  }
+}
+
+/* Saved travellers: one-tap chips above the traveller forms */
+.savedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.savedLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.savedLabel svg {
+  width: 15px;
+  height: 15px;
+}
+.savedChip {
+  composes: paper from global;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--r-pill);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.6);
+  transition: background var(--t-fast), box-shadow var(--t-fast);
+}
+.savedChip:hover {
+  background: var(--stone-100);
+}
+.savedChip svg {
+  width: 14px;
+  height: 14px;
+}
+.savedChip em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.savedChipOn {
+  composes: selected from global;
+}
+.savedChipOn,
+.savedChipOn:hover {
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
+}
+
+/* Seat map (flights) */
+.seatWho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.seatWhoBtn {
+  composes: paper from global;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 130px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  text-align: left;
+  background: var(--surface);
+  box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.6);
+}
+.seatWhoBtn span {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.seatWhoBtn b {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.seatWhoOn {
+  composes: selected from global;
+}
+.seatWhoBtn.seatWhoOn {
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
+}
+.seatMap {
+  composes: paper from global;
+  overflow-x: auto;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.7);
+  scrollbar-width: thin;
+}
+.cabin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+}
+.nose {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 196px;
+  margin-right: 6px;
+  border-radius: 90px 10px 10px 90px;
+  color: var(--text-3);
+  background: var(--stone-100);
+}
+.nose svg {
+  width: 18px;
+  height: 18px;
+  transform: rotate(-90deg);
+}
+.seatCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 1px;
+}
+.exitCol {
+  margin: 0 5px;
+  border-inline: 1px dashed rgba(5, 150, 105, 0.5);
+  padding: 0 4px;
+}
+.rowNum {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+.seat {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px 6px 8px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1c1917;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--stone-300);
+  transition: transform var(--t-fast), background var(--t-fast);
+}
+button.seat:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(0.94);
+}
+.seat_free {
+  box-shadow: inset 0 0 0 1.5px var(--stone-400);
+}
+.seat_std {
+  background: rgba(47, 107, 255, 0.1);
+  box-shadow: inset 0 0 0 1.5px rgba(47, 107, 255, 0.7);
+}
+.seat_front {
+  background: rgba(245, 158, 11, 0.14);
+  box-shadow: inset 0 0 0 1.5px rgba(217, 119, 6, 0.85);
+}
+.seat_legroom {
+  background: rgba(16, 185, 129, 0.12);
+  box-shadow: inset 0 0 0 1.5px rgba(5, 150, 105, 0.85);
+}
+.seatTaken,
+.seatTaken:disabled {
+  cursor: not-allowed;
+  background: var(--stone-100);
+  box-shadow: none;
+  background-image: linear-gradient(45deg, transparent 45%, rgba(28, 25, 23, 0.2) 45% 55%, transparent 55%);
+}
+/* a seat picked for a traveller: the stone selected state */
+.seatMine,
+.seatMine:disabled {
+  color: var(--selected-ink);
+  background: var(--selected-bg);
+  box-shadow: 0 0 0 1.5px var(--selected-edge);
+}
+.seatLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.seatLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.seatLegend .seat {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+/* EMI and pay later */
+.payNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.payNote svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.emiPlans {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.emiPlan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-align: left;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.emiPlan:hover {
+  box-shadow: inset 0 0 0 1px var(--stone-400);
+}
+.emiPlan strong {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.emiPlan span {
+  font-size: 17px;
+  font-weight: 700;
+}
+.emiPlan span em {
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.emiPlan i {
+  font-size: 11.5px;
+  font-style: normal;
+  color: var(--ok);
+}
+.emiPlanOn {
+  composes: selected from global;
+}
+.emiPlanOn,
+.emiPlanOn:hover {
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
+}
+.payLater {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.payLaterHead {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--stone-50);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.payLaterHead > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--accent-text);
+}
+.payLaterHead div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.payLaterHead span {
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+@media (max-width: 640px) {
+  .emiPlans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

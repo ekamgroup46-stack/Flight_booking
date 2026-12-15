@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarPlus, ChevronRight, Info, Printer, XCircle } from 'lucide-react'
+import { CalendarPlus, ChevronRight, FileText, Info, Printer, XCircle } from 'lucide-react'
 import { Roundel } from '@/components/brand/Brand'
 import { SectionHead } from '@/components/layout/Section'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Badge, Tabs } from '@/components/ui/Display'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback'
 import { Modal } from '@/components/ui/Overlay'
-import { ROUTES } from '@/config/routes'
+import { ROUTES, withQuery } from '@/config/routes'
 import { SERVICES } from '@/config/services'
 import { useDocumentTitle } from '@/hooks'
 import { getErrorMessage } from '@/lib/api/errors'
@@ -18,8 +18,12 @@ import { formatDate, formatMoney } from '@/lib/format'
 import { bookingsApi, bookingTab, useBookings, useCancelBooking, type BookingTab } from '@/services/bookings/api'
 import type { Booking } from '@/services/bookings/types'
 import { useAuthStore } from '@/store/auth.store'
+import { notify } from '@/store/notifications.store'
 import { toast } from '@/store/toast.store'
+import { useWalletStore } from '@/store/wallet.store'
+import { BookingActions } from './BookingActions'
 import { BookingTicket, downloadCalendar } from './BookingTicket'
+import { downloadInvoice } from './invoice'
 import s from './MyBookings.module.css'
 
 function CancelDialog({ booking, onClose }: { booking: Booking | null; onClose: () => void }) {
@@ -45,7 +49,9 @@ function CancelDialog({ booking, onClose }: { booking: Booking | null; onClose: 
             onClick={() =>
               cancel.mutate(booking!.id, {
                 onSuccess: (b) => {
-                  toast.success('Booking cancelled', `${formatMoney(b.cancellation?.refundAmount ?? 0)} is on its way to your original payment method.`)
+                  if (b.payment.method === 'wallet' && b.cancellation?.refundAmount) useWalletStore.getState().record('refund', `Refund · ${b.item.title}`, b.cancellation.refundAmount)
+                  notify({ kind: 'cancel', title: `Cancelled · ${b.item.title}`, body: `Refund of ${formatMoney(b.cancellation?.refundAmount ?? 0)} to ${b.payment.method === 'wallet' ? 'Ekam Wallet' : 'your original payment method'}.`, href: withQuery(ROUTES.bookings, { tab: 'cancelled' }) })
+                  toast.success('Booking cancelled', `${formatMoney(b.cancellation?.refundAmount ?? 0)} is on its way to ${b.payment.method === 'wallet' ? 'your Ekam Wallet' : 'your original payment method'}.`)
                   onClose()
                 },
                 onError: (e) => toast.error('Couldn’t cancel', getErrorMessage(e)),
@@ -95,7 +101,10 @@ function BookingRow({ booking, onView, onCancel }: { booking: Booking; onView: (
       <button type="button" className={s.rowMain} onClick={onView}>
         <span className={s.rowTop}>
           <span className="mono">{formatDate(dateOf(booking.item.start), 'medium')} · {timeOf(booking.item.start)}</span>
-          <Badge tone={tab === 'cancelled' ? 'bad' : tab === 'completed' ? 'neutral' : 'ok'}>{tab === 'cancelled' ? 'Cancelled' : tab === 'completed' ? 'Completed' : 'Upcoming'}</Badge>
+          {/* an upcoming train ticket still on the waitlist / RAC says so */}
+          <Badge tone={tab === 'cancelled' ? 'bad' : tab === 'completed' ? 'neutral' : booking.item.pending ? 'warn' : 'ok'}>
+            {tab === 'cancelled' ? 'Cancelled' : tab === 'completed' ? 'Completed' : booking.item.pending ? `Upcoming · ${booking.item.pending}` : 'Upcoming'}
+          </Badge>
         </span>
         <strong>{booking.item.title}</strong>
         <span className={s.rowSub}>{booking.item.subtitle}</span>
@@ -131,7 +140,9 @@ export default function MyBookingsPage() {
   const [params, setParams] = useSearchParams()
   const tab: BookingTab = TABS.includes(params.get('tab') as BookingTab) ? (params.get('tab') as BookingTab) : 'upcoming'
   const setTab = (t: BookingTab) => setParams({ tab: t }, { replace: true })
-  const [viewing, setViewing] = useState<Booking | null>(null)
+  // the id, not a copy: check-in and date changes refresh the booking while it is open
+  const [viewingId, setViewingId] = useState<string | null>(null)
+  const viewing = data?.find((b) => b.id === viewingId) ?? null
   const [cancelling, setCancelling] = useState<Booking | null>(null)
 
   const groups = useMemo(() => {
@@ -186,13 +197,13 @@ export default function MyBookingsPage() {
             action={tab === 'upcoming' ? <ButtonLink to={ROUTES.home}>Plan a trip</ButtonLink> : undefined}
           />
         ) : (
-          list.map((b) => <BookingRow key={b.id} booking={b} onView={() => setViewing(b)} onCancel={() => setCancelling(b)} />)
+          list.map((b) => <BookingRow key={b.id} booking={b} onView={() => setViewingId(b.id)} onCancel={() => setCancelling(b)} />)
         )}
       </div>
 
       <Modal
         open={!!viewing}
-        onClose={() => setViewing(null)}
+        onClose={() => setViewingId(null)}
         size="lg"
         tone={viewing?.service}
         title={viewing ? `${SERVICES[viewing.service].label} · ${viewing.reference.value}` : ''}
@@ -203,6 +214,11 @@ export default function MyBookingsPage() {
               <Button variant="ghost" iconLeft={<Printer />} onClick={() => window.print()}>
                 Print
               </Button>
+              {viewing.status === 'confirmed' && (
+                <Button variant="ghost" iconLeft={<FileText />} onClick={() => downloadInvoice(viewing)}>
+                  Invoice
+                </Button>
+              )}
               <Button variant="secondary" iconLeft={<CalendarPlus />} onClick={() => downloadCalendar(viewing)}>
                 Add to calendar
               </Button>
@@ -210,7 +226,12 @@ export default function MyBookingsPage() {
           )
         }
       >
-        {viewing && <BookingTicket booking={viewing} />}
+        {viewing && (
+          <>
+            <BookingTicket booking={viewing} />
+            <BookingActions booking={viewing} />
+          </>
+        )}
       </Modal>
       <CancelDialog booking={cancelling} onClose={() => setCancelling(null)} />
     </div>

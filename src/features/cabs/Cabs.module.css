@@ -1,8 +1,10 @@
 .fleet {
+  composes: paper from global;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--hairline-strong);
-  border-left: 1px solid var(--hairline);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.6);
 }
 .car {
   display: flex;
@@ -14,16 +16,14 @@
   transition: background var(--t);
 }
 .car:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--stone-50);
 }
 .carPhoto {
   margin: -6px -6px 14px;
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 14px 30px -18px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 10px 24px -16px rgba(28, 25, 23, 0.45);
 }
 .carPhoto img {
   width: 100%;
@@ -91,6 +91,7 @@
   gap: 10px;
 }
 .airport {
+  composes: paper from global;
   display: flex;
   flex-direction: column;
   gap: 2px;

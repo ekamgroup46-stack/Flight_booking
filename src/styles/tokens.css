@@ -1,8 +1,10 @@
 /* ==========================================================================
-   Ekam design tokens — dark glass edition
-   Concept: transit wayfinding over one fixed flight photograph. Every surface
-   is frosted glass with a specular top edge; each service owns one "line"
-   colour, used sparingly like a metro map. No opaque white backgrounds.
+   Ekam design tokens
+   Concept: transit wayfinding over one fixed flight photograph. The page and
+   its chrome are glass; every card on it is white paper (.paper below). A
+   selected thing (--selected-*) is a white pill on the glass and a stone
+   button inside a white card. Each service owns
+   one "line" colour, used sparingly like a metro map.
    ========================================================================== */
 
 :root {
@@ -34,6 +36,8 @@
   /* Brand signal (logo dot, live indicators) */
   --saffron: #ff7a35;
   --saffron-deep: #ff9a62;
+  /* the From/To swap button, in every service */
+  --tomato: #ff7563;
 
   /* Service lines */
   --line-flights: #2f6bff;
@@ -71,6 +75,34 @@
   --accent-soft: rgba(255, 255, 255, 0.12);
   --accent-text: #ffffff;
   --accent-glow: rgba(255, 255, 255, 0.3);
+
+  /* Stone — the warm neutrals of the white cards and of every selected state */
+  --stone-50: #fafaf9;
+  --stone-100: #f5f5f4;
+  --stone-200: #e7e5e4;
+  --stone-300: #d6d3d1;
+  --stone-400: #a8a29e;
+  --stone-500: #78716c;
+  --stone-600: #57534e;
+  --stone-700: #44403c;
+  --stone-800: #292524;
+  --stone-900: #1c1917;
+
+  /* Selected state — the chosen date, fare, tab, filter, seat, plan or chip. On the glass page and chrome
+     (navbar, hero search, bottom dock) it is a white pill with dark text; inside a white card (.paper below)
+     the same tokens turn into the black button. Change that shade in .paper. */
+  --selected-bg: #ffffff;
+  --selected-hover: var(--stone-100);
+  --selected-ink: var(--stone-900);
+  --selected-ink-2: rgba(28, 25, 23, 0.62);
+  --selected-edge: rgba(255, 255, 255, 0.9);
+  --selected-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.55);
+
+  /* Accent as used inside white cards (re-pointed per service below) */
+  --paper-accent: var(--stone-800);
+  --paper-accent-ink: #ffffff;
+  --paper-accent-soft: var(--stone-100);
+  --paper-accent-text: var(--stone-800);
 
   /* Type */
   --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
@@ -128,6 +160,10 @@
   --accent-soft: rgba(47, 107, 255, 0.2);
   --accent-text: #9dbbff;
   --accent-glow: rgba(47, 107, 255, 0.55);
+  --paper-accent: var(--line-flights);
+  --paper-accent-ink: #ffffff;
+  --paper-accent-soft: rgba(47, 107, 255, 0.08);
+  --paper-accent-text: #1d4ed8;
 }
 [data-service='trains'] {
   --accent: var(--line-trains);
@@ -135,6 +171,10 @@
   --accent-soft: rgba(228, 71, 59, 0.2);
   --accent-text: #ff9d94;
   --accent-glow: rgba(228, 71, 59, 0.5);
+  --paper-accent: var(--line-trains);
+  --paper-accent-ink: #ffffff;
+  --paper-accent-soft: rgba(228, 71, 59, 0.08);
+  --paper-accent-text: #b42318;
 }
 [data-service='buses'] {
   --accent: var(--line-buses);
@@ -142,6 +182,10 @@
   --accent-soft: rgba(14, 159, 110, 0.22);
   --accent-text: #6be3b5;
   --accent-glow: rgba(14, 159, 110, 0.5);
+  --paper-accent: var(--line-buses);
+  --paper-accent-ink: #ffffff;
+  --paper-accent-soft: rgba(14, 159, 110, 0.09);
+  --paper-accent-text: #047857;
 }
 [data-service='cabs'] {
   --accent: var(--line-cabs);
@@ -149,6 +193,10 @@
   --accent-soft: rgba(255, 194, 26, 0.18);
   --accent-text: #ffd65c;
   --accent-glow: rgba(255, 194, 26, 0.5);
+  --paper-accent: var(--line-cabs);
+  --paper-accent-ink: #1d1600;
+  --paper-accent-soft: rgba(255, 194, 26, 0.16);
+  --paper-accent-text: #8a5a00;
 }
 [data-service='cargo'] {
   --accent: var(--line-cargo);
@@ -156,4 +204,115 @@
   --accent-soft: rgba(123, 92, 255, 0.22);
   --accent-text: #bba9ff;
   --accent-glow: rgba(123, 92, 255, 0.55);
+  --paper-accent: var(--line-cargo);
+  --paper-accent-ink: #ffffff;
+  --paper-accent-soft: rgba(123, 92, 255, 0.09);
+  --paper-accent-text: #5b3fd6;
+}
+
+/* ==========================================================================
+   Paper — white cards. A card opts in from its CSS module with
+     composes: paper from global;
+   (or a list makes each of its children a card with  composes: paper-items from global;)
+   and everything inside it re-points to dark ink on white: text, hairlines, the translucent ink ramp,
+   status colours, fields, shadows and the service accent. Inner rules keep using the usual tokens.
+   ========================================================================== */
+.paper,
+.paper-items > *,
+.paper [data-service],
+.paper-items > * [data-service] {
+  --accent: var(--paper-accent);
+  --accent-ink: var(--paper-accent-ink);
+  --accent-soft: var(--paper-accent-soft);
+  --accent-text: var(--paper-accent-text);
+  --accent-glow: rgba(28, 25, 23, 0.18);
+}
+.paper,
+.paper-items > * {
+  --ink-700: rgba(28, 25, 23, 0.82);
+  --ink-600: rgba(28, 25, 23, 0.74);
+  --ink-500: rgba(28, 25, 23, 0.66);
+  --ink-400: rgba(28, 25, 23, 0.56);
+  --ink-300: rgba(28, 25, 23, 0.4);
+  --ink-200: rgba(28, 25, 23, 0.16);
+  --ink-150: rgba(28, 25, 23, 0.1);
+  --ink-100: rgba(28, 25, 23, 0.07);
+  --ink-50: rgba(28, 25, 23, 0.04);
+  --paper: var(--stone-50);
+  --paper-deep: var(--stone-100);
+  --paper-edge: var(--stone-200);
+  --white: #ffffff;
+  --ok: #047857;
+  --ok-soft: rgba(4, 120, 87, 0.09);
+  --warn: #a35200;
+  --warn-soft: rgba(217, 119, 6, 0.11);
+  --bad: #c0261c;
+  --bad-soft: rgba(220, 38, 38, 0.08);
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-sunk: var(--stone-100);
+  --field: var(--stone-50);
+  --field-hover: var(--stone-100);
+  --text: var(--stone-900);
+  --text-2: rgba(28, 25, 23, 0.8);
+  --text-3: rgba(28, 25, 23, 0.62);
+  --hairline: var(--stone-200);
+  --hairline-strong: var(--stone-300);
+  --focus: #2563eb;
+  --sh-1: 0 1px 2px rgba(28, 25, 23, 0.06), 0 4px 12px -8px rgba(28, 25, 23, 0.2);
+  --sh-2: 0 1px 2px rgba(28, 25, 23, 0.06), 0 10px 24px -14px rgba(28, 25, 23, 0.3);
+  --sh-3: 0 2px 4px rgba(28, 25, 23, 0.06), 0 20px 40px -20px rgba(28, 25, 23, 0.35);
+  --glass-light: linear-gradient(180deg, #ffffff, var(--stone-50));
+  --glass-dark: var(--stone-100);
+  --glass-edge: var(--stone-200);
+  --glass-edge-dark: var(--stone-300);
+  --glass-sheen: inset 0 0 0 0 transparent;
+  /* inside a white card the selected state is the black button (the same black as the action buttons) */
+  --selected-bg: var(--stone-900);
+  --selected-hover: #0c0a09;
+  --selected-ink: #ffffff;
+  --selected-ink-2: rgba(255, 255, 255, 0.78);
+  --selected-edge: #0c0a09;
+  --selected-shadow: 0 8px 18px -10px rgba(12, 10, 9, 0.7);
+  color-scheme: light;
+  color: var(--text);
+  background: #ffffff;
+  text-shadow: none;
+}
+
+/* Selected — the black state inside a white card. A module rule opts in with `composes: selected from global;` and everything
+   inside (muted text, status colours, hairlines) turns light on stone. Where a :hover or :disabled rule of
+   the base class would win, the module repeats background: var(--selected-bg) for those states. */
+.selected,
+.paper .selected {
+  --text: var(--selected-ink);
+  --text-2: var(--selected-ink-2);
+  --text-3: var(--selected-ink-2);
+  --ink-700: rgba(255, 255, 255, 0.82);
+  --ink-600: rgba(255, 255, 255, 0.74);
+  --ink-500: rgba(255, 255, 255, 0.7);
+  --ink-400: rgba(255, 255, 255, 0.6);
+  --ink-300: rgba(255, 255, 255, 0.5);
+  --ink-200: rgba(255, 255, 255, 0.22);
+  --ink-150: rgba(255, 255, 255, 0.14);
+  --ink-100: rgba(255, 255, 255, 0.1);
+  --ink-50: rgba(255, 255, 255, 0.08);
+  --hairline: rgba(255, 255, 255, 0.16);
+  --hairline-strong: rgba(255, 255, 255, 0.28);
+  --field: rgba(255, 255, 255, 0.08);
+  --field-hover: rgba(255, 255, 255, 0.12);
+  --ok: #86efac;
+  --ok-soft: rgba(134, 239, 172, 0.16);
+  --warn: #fcd34d;
+  --warn-soft: rgba(252, 211, 77, 0.16);
+  --bad: #fca5a5;
+  --bad-soft: rgba(252, 165, 165, 0.16);
+  --accent: #ffffff;
+  --accent-ink: var(--stone-800);
+  --accent-text: #ffffff;
+  --accent-soft: rgba(255, 255, 255, 0.14);
+  color: var(--selected-ink);
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
+  text-shadow: none;
 }

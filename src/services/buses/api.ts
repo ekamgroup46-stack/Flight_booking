@@ -8,7 +8,7 @@ import type { BusSearchParams, BusSearchResult, SeatLayout } from './types'
 
 export const busesApi = {
   search(p: BusSearchParams, signal?: AbortSignal): Promise<BusSearchResult> {
-    if (appConfig.api.useMocks) return mockResponse(() => mockSearchBuses(p.from, p.to, p.date), { signal })
+    if (appConfig.api.useMocks) return mockResponse(() => mockSearchBuses(p.from, p.to, p.date, p.seats), { signal })
     return http.get('/buses/search', busSearchToQuery(p), { signal })
   },
   /** Seat maps are fetched lazily, per bus, exactly as a live inventory API would. */

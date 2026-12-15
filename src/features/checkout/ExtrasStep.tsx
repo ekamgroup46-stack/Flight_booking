@@ -12,6 +12,7 @@ import type { PricingSummary } from '@/services/bookings/types'
 import { offersApi, offersFor } from '@/services/offers/api'
 import { useCheckoutStore } from '@/store/checkout.store'
 import { toast } from '@/store/toast.store'
+import { SeatPicker } from './SeatPicker'
 import s from './Checkout.module.css'
 
 export function ExtrasStep({ pricing }: { pricing: PricingSummary }) {
@@ -43,6 +44,7 @@ export function ExtrasStep({ pricing }: { pricing: PricingSummary }) {
 
   return (
     <div className={s.stepBody}>
+      {draft.item.service === 'flights' && <SeatPicker />}
       <section className={s.block}>
         <h2 className={s.blockTitle}>Make the trip smoother</h2>
         <p className={s.blockSub}>Optional. Nothing here is pre-selected — add only what you need.</p>

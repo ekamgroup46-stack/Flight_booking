@@ -1,0 +1,353 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 24px 0 64px;
+}
+.lede {
+  max-width: 64ch;
+  font-size: 14.5px;
+  color: var(--text-2);
+}
+.h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.h2 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent-text);
+}
+.note {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+/* cards */
+.cards {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 14px;
+}
+.card {
+  composes: paper from global;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.7);
+}
+.cardHero {
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--accent-soft), transparent 60%),
+    var(--surface);
+}
+.cardLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.cardLabel svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent-text);
+}
+.big {
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.cardSub {
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.topUp {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+}
+.topUp > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.topUp > button {
+  flex: none;
+}
+.earn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.earn b {
+  color: var(--text);
+}
+.earn a {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* wallet history */
+.ledger {
+  composes: paper from global;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.ledger li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+.ledger li:last-child {
+  border-bottom: 0;
+}
+.ledger span {
+  display: flex;
+  flex-direction: column;
+}
+.ledger strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.ledger em {
+  font-size: 12px;
+  font-style: normal;
+  color: var(--text-3);
+}
+.credit {
+  color: var(--ok);
+  font-variant-numeric: tabular-nums;
+}
+.debit {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* saved travellers, price alerts, fare locks */
+.people {
+  composes: paper-items from global;
+}
+.lock {
+  composes: paper from global;
+}
+.people,
+.locks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.locks {
+  grid-template-columns: 1fr;
+}
+.people li,
+.lock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.avatar svg {
+  width: 18px;
+  height: 18px;
+}
+.personMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: inherit;
+}
+.personMain strong {
+  font-size: 14.5px;
+}
+.personMain em {
+  font-size: 12.5px;
+  font-style: normal;
+  color: var(--text-3);
+}
+.iconBtn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--text-3);
+}
+.iconBtn:hover {
+  color: var(--text);
+  background: var(--ink-50);
+}
+.iconBtn svg {
+  width: 16px;
+  height: 16px;
+}
+.addForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+  padding: 4px 0 0;
+}
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 110px;
+  gap: 12px;
+}
+.lockIcon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--accent-text);
+}
+.lockSide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lockOff {
+  opacity: 0.7;
+}
+
+/* refer & earn */
+.refer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.refer > .note {
+  grid-column: 1 / -1;
+}
+.referTitle {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
+.code {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 14px;
+  background: #fffaf0;
+  border: 1.5px dashed rgba(180, 115, 0, 0.55);
+}
+.code .mono {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.shareRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.shareLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.shareLink svg {
+  width: 17px;
+  height: 17px;
+}
+.steps {
+  composes: paper-items from global;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 14.5px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.steps b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+/* notifications */
+.listHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.listTools {
+  display: flex;
+  gap: 4px;
+}
+
+@media (max-width: 900px) {
+  .cards,
+  .refer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .formGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lock {
+    flex-wrap: wrap;
+  }
+  .lockSide {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

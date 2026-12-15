@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Check, Gauge, Leaf, Scale } from 'lucide-react'
 import { Roundel } from '@/components/brand/Brand'
-import { InvalidSearchGuard, Notice, ResultSkeletons, ResultsHeader, ResultsLayout, SortBar } from '@/components/results'
+import { InvalidSearchGuard, Notice, ResultSkeletons, ResultsHeader, ResultsLayout, ResultsPromo, SortBar } from '@/components/results'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Display'
 import { EmptyState, ErrorState } from '@/components/ui/Feedback'
@@ -65,7 +65,7 @@ function CargoQuotes({ params }: { params: CargoSearchParams }) {
         meta={`Pickup ${formatDate(params.date, 'long')} · ${formatNumber(params.weight, 1)} kg · ${params.pieces} piece${params.pieces > 1 ? 's' : ''}`}
         form={<CargoSearchForm initial={params} compact tone="light" />}
       />
-      <ResultsLayout>
+      <ResultsLayout promo={<ResultsPromo service="cargo" />}>
         {isLoading ? (
           <ResultSkeletons height={170} count={4} />
         ) : isError ? (

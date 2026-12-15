@@ -12,6 +12,10 @@ export interface TrainSearchParams {
   cls: TrainClass | 'ALL'
   quota: Quota
   pax: number
+  /** Only trains with confirmed or RAC berths (seeds the results' availability filter). */
+  avail?: boolean
+  /** Also show trains a day either side of `date`. */
+  flex?: boolean
 }
 
 export interface ClassAvailability {

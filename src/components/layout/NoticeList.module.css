@@ -1,0 +1,108 @@
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.notice {
+  composes: paper from global;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.unread {
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.link {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 10px 10px 12px;
+  border-radius: 12px;
+  text-align: left;
+  color: inherit;
+}
+.link:hover {
+  background: var(--ink-50);
+}
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--ink-300);
+}
+.unread .dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.dot[data-kind='cancel'] {
+  background: var(--bad);
+}
+.dot[data-kind='wallet'],
+.dot[data-kind='offer'] {
+  background: var(--saffron);
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.main strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.unread .main strong {
+  font-weight: 700;
+}
+.main span {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.main em {
+  font-size: 11.5px;
+  font-style: normal;
+  color: var(--text-3);
+}
+.remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-top: 6px;
+  border-radius: 50%;
+  color: var(--text-3);
+}
+.remove:hover {
+  color: var(--text);
+  background: var(--ink-50);
+}
+.remove svg {
+  width: 15px;
+  height: 15px;
+}
+/* in the header bell */
+.compact {
+  gap: 2px;
+}
+.compact .notice {
+  background: none;
+  box-shadow: none;
+}
+.compact .link {
+  padding: 8px 8px 8px 10px;
+}
+.compact .main span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}

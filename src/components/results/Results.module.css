@@ -48,19 +48,84 @@
   font-size: 15px;
   color: var(--text-2);
 }
-.modify {
+/* ---------- Search card: the search bar, and the nearby dates under it ----------
+   Narrow screens: the form folds behind "Modify search" and opens as a glass card; the dates stay in view.
+   From 1101px: one glowing navy card. Its first line is the form as white field cards (with white dropdowns),
+   its second the date strip and the result count. */
+.searchCard {
+  composes: paper from global;
   position: relative;
   margin-top: 22px;
-  padding: 14px;
-  border-radius: 22px;
-  background: var(--glass-light);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow:
-    var(--glass-sheen),
-    0 0 0 1px var(--hairline),
-    var(--sh-2);
-  animation: drop 320ms var(--ease);
+  padding: 6px;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.6);
+}
+.bar {
+  position: relative;
+}
+.dates {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+.dates > .stripWrap {
+  flex: 1;
+}
+.dates > .count {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 12px 0 16px;
+  white-space: nowrap;
+}
+/* notes at the foot of the search card (nearby airports, flexible dates): plain lines under a hairline */
+.cardNotes {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+  border-top: 1px solid var(--hairline);
+}
+.cardNote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 4px 4px 12px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.cardNote + .cardNote {
+  border-top: 1px dashed var(--hairline);
+}
+.cardNote > svg {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  color: var(--text-3);
+}
+.cardNoteText {
+  flex: 1;
+  min-width: 0;
+}
+.cardNoteText strong {
+  font-weight: 600;
+  color: var(--text);
+}
+/* phones: the action drops under the text, so the text keeps the card's width */
+@media (max-width: 640px) {
+  .cardNote {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 10px 8px 10px 10px;
+    font-size: 13px;
+  }
+  .cardNoteText {
+    flex-basis: calc(100% - 30px);
+  }
+  .cardNote > button {
+    margin-left: 27px;
+  }
 }
 @keyframes drop {
   from {
@@ -68,27 +133,452 @@
     transform: translateY(-6px);
   }
 }
+@media (max-width: 1100px) {
+  .bar:not(.barOpen) {
+    display: none;
+  }
+  .bar {
+    padding: 10px;
+    border-radius: 16px;
+    background: var(--stone-50);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    animation: drop 320ms var(--ease);
+  }
+  .dates {
+    margin-top: 6px;
+  }
+  .dates .stripWrap {
+    box-shadow: none;
+  }
+  .bar:not(.barOpen) + .dates {
+    margin-top: 0;
+  }
+  /* the page's sort bar shows the count here */
+  .dates > .count {
+    display: none;
+  }
+}
+@media (min-width: 1101px) {
+  /* one line: the bar carries the route, dates and travellers, so the summary above it is kept for screen
+     readers only (it is still the page's h1) */
+  /* pinned: as the page scrolls the header's top padding slides off (sticky top = STICKY_TOP in Results.tsx)
+     and the search card stays put at the top of the screen, where the nav was (it slides away, Navbar) */
+  .header {
+    position: sticky;
+    z-index: 30;
+    top: -10px;
+    padding: 16px 0 18px;
+    transition: background-color var(--t) var(--ease);
+  }
+  /* once pinned, a band behind the card hides the results scrolling underneath, down to a clear gap under the card
+     (they fade out over its last few pixels). Its blues are the ones the page shows around the card at the top
+     (sky photo through the sheet), so the top keeps its colour. */
+  .header[data-stuck] {
+    background: linear-gradient(180deg, rgb(57 73 103 / 0.98), rgb(38 54 86 / 0.98) calc(100% - 5px), rgb(38 54 86 / 0));
+  }
+  .headRow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .modifyBtn {
+    display: none !important;
+  }
+  /* one white card */
+  .searchCard {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 0;
+    padding: 8px;
+    border-radius: 22px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.6),
+      0 22px 44px -24px rgba(0, 0, 0, 0.65);
+  }
+  /* its date row: the strip on a faint stone panel, the count after a hairline */
+  .dates {
+    padding: 3px;
+    border-radius: 14px;
+    background: var(--stone-50);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  .dates .stripWrap {
+    border-radius: 12px;
+    background: none;
+    box-shadow: none;
+  }
+  .cardNotes {
+    margin-top: -2px;
+  }
+  .dates .strip {
+    padding: 0;
+    gap: 4px;
+    grid-auto-columns: minmax(84px, 1fr);
+  }
+  .dates > .count {
+    margin-left: 6px;
+    border-left: 1px solid var(--hairline-strong);
+  }
+  /* the field line. The form and its slab step aside (display: contents), so every field, the sort and the
+     Search button are items of the same flex line: each field is as wide as its value, plus an equal share
+     of what is left. */
+  .bar {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .bar > form,
+  .bar [data-part='slab'],
+  .sortSlot {
+    display: contents;
+  }
+  /* the cells (a Pane is layout-transparent, so its cell is the flex item) */
+  .bar [data-part='slab'] > :not([data-pane]),
+  .bar [data-part='slab'] > [data-pane] > *,
+  .sortSlot > * {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-left: 0;
+  }
+  /* Sort by sits just before the button, at a fixed width (so picking another sort doesn't shift the bar);
+     a form error floats just under the fields, over the dates */
+  .sortSlot > * {
+    flex: 0 1 236px;
+    order: 1;
+  }
+  .bar [data-part='slab'] > [data-pane='go'] > * {
+    flex: 0 0 auto;
+    order: 2;
+  }
+  .bar [data-part='error'] {
+    position: absolute;
+    z-index: 3;
+    top: 100%;
+    left: 8px;
+    margin: 6px 0 0;
+    padding: 7px 12px;
+    border-radius: 10px;
+    color: #cf3328;
+    background: #ffffff;
+    box-shadow: 0 12px 28px -12px rgba(2, 8, 30, 0.7);
+  }
+  .bar [data-part='pair'] {
+    gap: 10px;
+  }
+  .bar [class*='cell']::before,
+  .bar [data-part='pair']::after {
+    display: none;
+  }
+  /* white field cards: a small label in normal case, a bold value, a chevron at the right */
+  .bar :is(button, label):not([type='submit'], [data-part='swap'], [aria-label^='Clear'], [role='dialog'] *) {
+    --text: #1c1917;
+    --text-2: rgba(28, 25, 23, 0.8);
+    --text-3: rgba(28, 25, 23, 0.58);
+    min-height: 54px;
+    padding: 6px 34px 6px 15px;
+    color: #1c1917;
+    text-shadow: none;
+    background: var(--stone-50);
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--stone-200);
+  }
+  .bar :is(button, label):not([type='submit'], [data-part='swap'], [aria-label^='Clear'], [role='dialog'] *)::after {
+    content: '';
+    position: absolute;
+    top: calc(50% + 2px);
+    right: 13px;
+    width: 15px;
+    height: 15px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    opacity: 0.85;
+    pointer-events: none;
+    transition: transform var(--t) var(--ease);
+  }
+  .bar :is(button, label)[aria-expanded='true']:not([role='dialog'] *)::after {
+    transform: rotate(180deg);
+  }
+  /* the swap button overlaps the From/To seam: keep From's chevron and To's text clear of it */
+  .bar [data-pane='from'] button:not([role='dialog'] *) {
+    padding-right: 42px;
+  }
+  .bar [data-pane='from'] button:not([role='dialog'] *)::after {
+    right: 22px;
+  }
+  .bar [data-pane='to'] button:not([role='dialog'] *) {
+    padding-left: 22px;
+  }
+  /* the chevron replaces the inline one; a filled return date shows its clear (×) button there instead */
+  .bar [class*='segValue']:not([role='dialog'] *) > svg,
+  .bar :has(> [aria-label^='Clear']) > button::after {
+    display: none;
+  }
+  .bar :is(button, label):not([type='submit'], [data-part='swap'], [aria-label^='Clear'], [role='dialog'] *):hover {
+    background: var(--stone-100);
+    box-shadow: inset 0 0 0 1px var(--stone-300);
+  }
+  /* the open field: white, ringed in the selected stone */
+  .bar :is(button, label):not([type='submit'], [data-part='swap'], [aria-label^='Clear'], [role='dialog'] *):is([aria-expanded='true'], :focus-within) {
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 2px var(--selected-bg),
+      0 10px 24px -14px rgba(28, 25, 23, 0.45);
+  }
+  .bar [class*='segLabel']:not([role='dialog'] *) {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: rgba(28, 25, 23, 0.66);
+  }
+  .bar [class*='segValue']:not([role='dialog'] *) {
+    margin-top: 1px;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: #1c1917;
+  }
+  .bar [class*='segPlaceholder']:not([role='dialog'] *) {
+    font-weight: 500;
+    color: rgba(28, 25, 23, 0.5);
+  }
+  .bar [class*='segIcon']:not([role='dialog'] *) {
+    color: #1c1917;
+  }
+  .bar [aria-label^='Clear']:not([role='dialog'] *) {
+    color: #1c1917;
+    background: rgba(28, 25, 23, 0.08);
+  }
+  .bar [type='submit'] {
+    min-height: 54px;
+    padding: 0 26px;
+    gap: 9px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    background-image: linear-gradient(180deg, #ff7262, #ec4234 55%, #d8302a);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+      0 10px 26px -10px rgba(236, 66, 52, 0.75);
+  }
+  .bar [type='submit'] svg:first-child {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2.4;
+  }
+  .bar [type='submit'] svg:last-child {
+    display: none;
+  }
+  .bar [data-part='swap'] {
+    width: 34px;
+    height: 34px;
+  }
+}
+/* below ~1600px the line is short of room: the field icons go first and the cards tighten, so the values
+   keep it; up to 1440px the cards tighten again and the button keeps only its magnifier (the label stays for screen readers) */
+@media (min-width: 1101px) and (max-width: 1600px) {
+  .bar [class*='segIcon']:not([role='dialog'] *) {
+    display: none;
+  }
+  .bar [class*='withIcon']:not([role='dialog'] *) {
+    column-gap: 0;
+  }
+  .bar :is(button, label):not([type='submit'], [data-part='swap'], [aria-label^='Clear'], [role='dialog'] *) {
+    padding: 6px 27px 6px 13px;
+  }
+  .bar :is(button, label):not([type='submit'], [data-part='swap'], [aria-label^='Clear'], [role='dialog'] *)::after {
+    right: 10px;
+    width: 13px;
+    height: 13px;
+  }
+  .bar [class*='segLabel']:not([role='dialog'] *) {
+    font-size: 12px;
+  }
+  .bar [class*='segValue']:not([role='dialog'] *) {
+    font-size: 15.5px;
+  }
+  .sortSlot > * {
+    flex-basis: 200px;
+  }
+  .bar [type='submit'] {
+    padding: 0 20px;
+    font-size: 17px;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1440px) {
+  .bar {
+    gap: 8px;
+  }
+  .bar :is(button, label):not([type='submit'], [data-part='swap'], [aria-label^='Clear'], [role='dialog'] *) {
+    padding: 6px 23px 6px 11px;
+  }
+  .bar :is(button, label):not([type='submit'], [data-part='swap'], [aria-label^='Clear'], [role='dialog'] *)::after {
+    right: 8px;
+  }
+  .bar [data-pane='from'] button:not([role='dialog'] *) {
+    padding-right: 34px;
+  }
+  .bar [data-pane='from'] button:not([role='dialog'] *)::after {
+    right: 18px;
+  }
+  .bar [data-pane='to'] button:not([role='dialog'] *) {
+    padding-left: 18px;
+  }
+  .bar [class*='segValue']:not([role='dialog'] *) {
+    font-size: 14.5px;
+  }
+  .sortSlot > * {
+    flex-basis: 160px;
+  }
+  .bar [type='submit'] {
+    padding: 0 20px;
+  }
+  .bar [type='submit'] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1100px) {
+  /* narrow screens fold the bar away, so they keep the page's own sort bar */
+  .sortSlot {
+    display: none;
+  }
+}
+/* the Update button is the train red on every service (the button reads its colours from these tokens) */
+.bar [type='submit'] {
+  --accent: var(--line-trains);
+  --accent-ink: #ffffff;
+  --accent-glow: rgba(228, 71, 59, 0.5);
+}
+/* the bar's dropdowns are white with dark text: the tokens are re-pointed inside them (as on the heroes) */
+.bar [role='dialog'] {
+  color-scheme: light;
+  --text: #1c1917;
+  --text-2: rgba(28, 25, 23, 0.8);
+  --text-3: rgba(28, 25, 23, 0.58);
+  --ink-700: rgba(28, 25, 23, 0.8);
+  --ink-600: rgba(28, 25, 23, 0.7);
+  --ink-500: rgba(28, 25, 23, 0.6);
+  --ink-400: rgba(28, 25, 23, 0.48);
+  --ink-300: rgba(28, 25, 23, 0.32);
+  --ink-200: rgba(28, 25, 23, 0.22);
+  --ink-150: rgba(28, 25, 23, 0.12);
+  --ink-100: rgba(28, 25, 23, 0.08);
+  --ink-50: rgba(28, 25, 23, 0.05);
+  --field: rgba(28, 25, 23, 0.04);
+  --field-hover: rgba(28, 25, 23, 0.08);
+  --hairline: rgba(28, 25, 23, 0.1);
+  --hairline-strong: rgba(28, 25, 23, 0.16);
+  --accent-soft: rgba(47, 107, 255, 0.12);
+  --accent-text: #1f4fd6;
+  --ok: #0b9158;
+  --warn: #a86400;
+  --bad: #cf3328;
+  --glass-pop: #ffffff;
+  color: var(--text);
+  text-shadow: none;
+  background: #ffffff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 0 0 1px rgba(28, 25, 23, 0.08),
+    0 28px 60px -22px rgba(2, 8, 30, 0.65);
+}
+.bar [role='dialog'] [class*='primary'] {
+  color: #fff;
+  background: var(--stone-900);
+}
 
-/* ---------- Date strip ---------- */
-.strip {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(92px, 1fr);
-  gap: 6px;
-  padding: 6px;
+/* ---------- Date strip ----------
+   The days scroll sideways; at an end with more days the strip fades out under a ‹ or › button. */
+.stripWrap {
+  composes: paper from global;
+  position: relative;
+  min-width: 0;
   border-radius: 18px;
   background: var(--surface);
   box-shadow: var(--sh-1);
+}
+.strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(84px, 1fr);
+  gap: 6px;
+  padding: 6px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+.stripWrap[data-fade='start'] .strip {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px);
+  mask-image: linear-gradient(90deg, transparent, #000 56px);
+}
+.stripWrap[data-fade='end'] .strip {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
+}
+.stripWrap[data-fade='both'] .strip {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+}
+.stripNav {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #1c1917;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px var(--stone-200),
+    0 4px 10px -4px rgba(28, 25, 23, 0.35);
+  translate: 0 -50%;
+  transition:
+    background var(--t-fast),
+    scale var(--t-fast);
+}
+.stripNav:hover {
+  background: var(--stone-100);
+  scale: 1.08;
+}
+.stripNav svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.4;
+}
+.stripPrev {
+  left: 4px;
+}
+.stripNext {
+  right: 4px;
 }
 .stripDay {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  padding: 9px 6px;
-  border-radius: 13px;
+  gap: 0;
+  padding: 3px 6px;
+  border-radius: 10px;
+  white-space: nowrap;
   transition: background var(--t-fast);
 }
 .stripDay:hover:not(:disabled) {
@@ -98,59 +588,249 @@
   opacity: 0.4;
 }
 .stripTop {
+  margin-right: 1px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-3);
 }
 .stripMain {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 .stripSub {
-  min-height: 16px;
-  font-size: 12.5px;
+  min-height: 14px;
+  font-size: 12px;
+  line-height: 14px;
   color: var(--text-2);
 }
 .stripCheap {
   color: var(--ok);
   font-weight: 600;
 }
+/* the chosen day: the stone selected state */
 .stripOn,
 .stripOn:hover:not(:disabled) {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  --text-2: var(--selected-ink-2);
+  --text-3: var(--selected-ink-2);
+  --ok: #86efac;
+  color: var(--selected-ink);
+  text-shadow: none;
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
 }
 
 /* ---------- Layout ---------- */
 .layout {
+  position: relative;
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
   align-items: start;
-  gap: 28px;
-  padding-top: 8px;
+  gap: 24px;
 }
 .noFilters {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* ---------- Left-margin column (ResultsPromo) ----------
+   From 1280px the page's left margin is wide enough (--gutter ≥ 128px) for a column of short notes. It spans
+   the layout's height in the margin, and its stack pins at the filters' height as the page scrolls. On shorter
+   screens the least important notes step out so the stack still fits. */
+.promoRail {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .promoRail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: var(--gutter);
+  }
+}
+.promoStick {
+  position: sticky;
+  top: var(--results-pin, calc(var(--nav-h) + 16px));
+  width: min(156px, calc(var(--gutter) - 26px));
+  margin: 0 auto;
+}
+.promo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* the deal: a plain white coupon with a dashed stone edge (as on the flight cards); its code copies on a click */
+.promoDeal {
+  composes: paper from global;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 11px 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px dashed var(--stone-400);
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.7);
+}
+.promoKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.promoKicker svg {
+  width: 13px;
+  height: 13px;
+}
+.promoHeadline {
+  font-size: clamp(19px, 1.5vw, 24px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.promoText {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+.promoCode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 5px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  color: var(--text);
+  text-shadow: none;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--stone-300);
+  transition:
+    background var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.promoCode:hover {
+  background: var(--stone-50);
+  box-shadow: inset 0 0 0 1px var(--stone-400);
+}
+.promoCode b {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+}
+.promoCode svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+/* a note: icon, a bold line, a small line */
+.promoCard {
+  composes: paper from global;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px;
+  border-radius: 16px;
+  text-align: left;
+  background: var(--surface);
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.7);
+  transition:
+    background var(--t-fast),
+    box-shadow var(--t-fast);
+}
+a.promoCard:hover,
+button.promoCard:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--stone-300),
+    0 14px 30px -20px rgba(0, 0, 0, 0.7);
+}
+.promoCard strong {
+  font-size: 13px;
+  line-height: 1.25;
+}
+.promoCard > span:last-child {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--text-3);
+}
+.promoIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  color: var(--text);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.promoIcon svg {
+  width: 16px;
+  height: 16px;
+}
+/* the price alert, once on: the stone selected state */
+.promoOn,
+.promoOn:hover {
+  --text-3: var(--selected-ink-2);
+  color: var(--selected-ink);
+  text-shadow: none;
+  background: var(--selected-bg);
+}
+.promoOn .promoIcon {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+@media (max-height: 820px) {
+  .promoLeast {
+    display: none;
+  }
+}
+@media (max-height: 700px) {
+  .promoMinor {
+    display: none;
+  }
+}
+/* the filters panel stays put as the results scroll (pinned under the nav, or under the pinned search card
+   on wide screens: --results-pin is that card's bottom edge, set by ResultsHeader). It scrolls on its own only
+   when its open groups are taller than the room left. */
 .aside {
+  composes: paper from global;
   position: sticky;
   top: calc(var(--nav-h) + 16px);
   max-height: calc(100vh - var(--nav-h) - 32px);
   overflow-y: auto;
-  padding: 6px 18px 18px;
+  overscroll-behavior: contain;
+  padding: 6px 18px 14px;
   border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: var(--sh-1);
   scrollbar-width: thin;
+  scrollbar-color: var(--stone-300) transparent;
+}
+@media (min-width: 1101px) {
+  .aside {
+    top: var(--results-pin, var(--nav-h));
+    max-height: calc(100vh - var(--results-pin, var(--nav-h)) - 16px);
+  }
 }
 .asideHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 0 6px;
+  padding: 11px 0 5px;
 }
 .asideHead strong {
   font-size: 16px;
@@ -163,8 +843,16 @@
 .main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
+}
+
+@media (min-width: 1101px) {
+  /* "Sort by" is a field of the search card here and the count sits beside its dates, so the page's own
+     sort bar (which narrower screens keep) steps aside */
+  .header:has(.sortSlot) ~ .layout .sortWrap {
+    display: none;
+  }
 }
 
 /* ---------- Sort ---------- */
@@ -175,6 +863,7 @@
   gap: 12px;
 }
 .sort {
+  composes: paper from global;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -192,6 +881,7 @@
   padding: 8px 14px;
   border-radius: 12px;
   text-align: left;
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 560;
   color: var(--text-2);
@@ -211,12 +901,13 @@
 }
 .sortOn,
 .sortOn:hover {
-  color: var(--text);
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--selected-ink);
+  text-shadow: none;
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
 }
 .sortOn em {
-  color: var(--text-2);
+  color: var(--selected-ink-2);
 }
 .sortSide {
   display: flex;
@@ -241,9 +932,67 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 14px 0;
+  padding: 8px 0;
   font-size: 14px;
   font-weight: 600;
+}
+/* a searchable group: the small search box sits in the header row, between the title and its chevron */
+.groupTop {
+  position: relative;
+}
+.groupSearch {
+  position: absolute;
+  top: 50%;
+  right: 24px;
+  left: 80px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 9px;
+  color: rgba(28, 25, 23, 0.55);
+  background: var(--stone-50);
+  box-shadow: inset 0 0 0 1px var(--stone-200);
+  translate: 0 -50%;
+  cursor: text;
+}
+.groupSearch:focus-within {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px var(--selected-bg);
+}
+.groupSearch svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+.groupSearch input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  font-size: 13px;
+  color: #1c1917;
+  text-shadow: none;
+  background: transparent;
+}
+.groupSearch input::placeholder {
+  color: rgba(28, 25, 23, 0.5);
+}
+.facetHeading {
+  display: block;
+  margin: 10px 4px 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.facetEmpty {
+  padding: 4px 4px 2px;
+  font-size: 13px;
+  color: var(--text-3);
 }
 .groupChev {
   width: 16px;
@@ -257,15 +1006,15 @@
 .groupBody {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-bottom: 14px;
+  gap: 2px;
+  padding-bottom: 9px;
 }
 .facet {
   position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 4px;
+  padding: 3px 4px;
   border-radius: 8px;
   font-size: 14px;
   cursor: pointer;
@@ -279,27 +1028,24 @@
   width: 1px;
   height: 1px;
 }
+/* unticked: an empty box. Ticked: a stone box with a white tick (the selected state) */
 .facetBox {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
   border-radius: 5px;
   box-shadow: inset 0 0 0 1.5px var(--ink-300);
-  background: var(--field)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
-    center / 12px no-repeat;
+  background: var(--field) center / 12px no-repeat;
   transition: background-color var(--t-fast);
 }
 .facetInput:checked + .facetBox {
-  background-color: var(--accent);
+  background-color: var(--selected-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
   box-shadow: none;
 }
 .facetInput:focus-visible + .facetBox {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-}
-:global([data-service='cabs']) .facetInput:checked + .facetBox {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1600' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
 }
 .swatch {
   width: 10px;
@@ -320,42 +1066,54 @@
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
+/* icon on the left, name and hours beside it: short tiles with no empty corner */
 .window {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  padding: 7px 9px;
   border-radius: 12px;
   text-align: left;
+  white-space: nowrap;
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
   transition:
     box-shadow var(--t-fast),
     background var(--t-fast);
 }
 .window svg {
-  width: 17px;
-  height: 17px;
+  grid-row: 1 / span 2;
+  width: 18px;
+  height: 18px;
   color: var(--text-3);
 }
 .window strong {
-  margin-top: 4px;
+  grid-column: 2;
   font-size: 13px;
+  line-height: 1.25;
 }
 .window span {
-  font-size: 11.5px;
+  grid-column: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  line-height: 1.3;
   color: var(--text-3);
 }
 .window:hover {
   box-shadow: inset 0 0 0 1px var(--ink-300);
 }
+/* selected: the stone selected state, like every selected thing on the site */
 .windowOn,
 .windowOn:hover {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  --text-3: var(--selected-ink-2);
+  color: var(--selected-ink);
+  text-shadow: none;
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
 }
 .windowOn svg {
-  color: var(--accent-text);
+  color: var(--selected-ink);
 }
 
 .slider {
@@ -407,6 +1165,7 @@
   gap: 14px;
 }
 .skelCard {
+  composes: paper from global;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -429,6 +1188,7 @@
 }
 
 .notice {
+  composes: paper from global;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -436,7 +1196,8 @@
   border-radius: 14px;
   font-size: 14px;
   color: var(--text-2);
-  background: var(--accent-soft);
+  background: #ffffff;
+  box-shadow: var(--sh-1);
 }
 .notice svg {
   flex-shrink: 0;
@@ -445,7 +1206,10 @@
   color: var(--accent-text);
 }
 .noticeWarn {
-  background: var(--warn-soft);
+  background: #ffffff;
+}
+.noticeWarn svg {
+  color: var(--warn);
 }
 
 @media (max-width: 1000px) {

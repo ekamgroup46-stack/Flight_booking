@@ -1,4 +1,5 @@
 .card {
+  composes: paper from global;
   border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: var(--sh-1);
@@ -19,8 +20,15 @@
 }
 .active {
   box-shadow:
-    0 0 0 1.5px var(--accent),
+    0 0 0 1.5px var(--stone-800),
     var(--sh-2);
+}
+/* another date is loading: the card stays in place, dimmed, until its trains arrive */
+.updating .timing,
+.updating .classes,
+.updating .book > div {
+  opacity: 0.45;
+  transition: opacity var(--t-fast);
 }
 .head {
   display: flex;
@@ -28,7 +36,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 20px;
-  padding: 18px 22px 0;
+  padding: 13px 20px 0;
 }
 .name {
   display: flex;
@@ -42,8 +50,9 @@
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 600;
-  color: var(--accent-text);
-  background: var(--accent-soft);
+  color: var(--text);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 .name strong {
   font-size: 17px;
@@ -108,7 +117,7 @@
   grid-template-columns: minmax(150px, auto) minmax(120px, 1fr) minmax(150px, auto);
   align-items: center;
   gap: 22px;
-  padding: 16px 22px;
+  padding: 9px 20px 10px;
 }
 .end {
   display: flex;
@@ -133,18 +142,20 @@
 }
 .classes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-  padding: 14px 22px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 124px));
+  gap: 6px;
+  padding: 8px 20px 10px;
   border-top: 1px dashed var(--ink-150);
 }
 .cls {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  padding: 12px 14px;
-  border-radius: 14px;
+  gap: 0;
+  min-width: 0;
+  padding: 4px 8px 5px;
+  border-radius: 9px;
+  line-height: 1.3;
   text-align: left;
   background: var(--paper);
   box-shadow: inset 0 0 0 1px var(--hairline);
@@ -164,8 +175,9 @@
 .clsTop {
   display: flex;
   justify-content: space-between;
+  gap: 6px;
   width: 100%;
-  font-size: 14px;
+  font-size: 12px;
 }
 .clsTop b {
   font-family: var(--font-mono);
@@ -175,12 +187,16 @@
 }
 .status {
   font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: 11.5px;
   font-weight: 600;
 }
 .chance {
-  font-size: 11.5px;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10px;
   color: var(--text-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .st_AVL .status {
   color: var(--ok);
@@ -194,33 +210,47 @@
 .st_REGRET .status {
   color: var(--ink-300);
 }
+.clsOn {
+  composes: selected from global;
+}
 .clsOn,
 .clsOn:hover:not(:disabled) {
-  background: var(--accent-soft);
-  box-shadow:
-    inset 0 0 0 2px var(--accent),
-    0 10px 22px -14px var(--accent-glow);
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
 }
 .book {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 22px;
-  background: var(--accent-soft);
+  gap: 10px;
+  padding: 9px 20px;
+  border-top: 1px solid var(--hairline);
+  background: #ffffff;
   animation: cardIn 300ms var(--ease);
 }
-.book strong {
+/* the class and its price (not the Book button's own label) */
+.book > div > strong {
   display: block;
-  font-size: 15px;
+  font-size: 14px;
 }
-.book span {
-  font-size: 13.5px;
+.book > div > span {
+  font-size: 12.5px;
   color: var(--text-2);
 }
-.book b {
+.book > div b {
   color: var(--text);
+}
+.book > .regret {
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--bad);
+}
+/* Book now / Book on waitlist: the compact size of the flight card's buttons */
+.book > button {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
 }
 
 /* Route drawer */
@@ -253,7 +283,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #0d1424;
+  background: #ffffff;
   box-shadow: inset 0 0 0 4px var(--accent);
 }
 .terminal .stopDot {
@@ -290,6 +320,132 @@
     grid-row: 2;
   }
   .classes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+}
+
+/* Under the chosen class: the next days' availability and, when waitlisted, confirmed seats elsewhere */
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 20px 12px;
+}
+.cal {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 88px));
+  gap: 5px;
+}
+.calDay {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 3px;
+  padding: 3px 4px;
+  border-radius: 8px;
+  font-size: 9.5px;
+  line-height: 1.3;
+  color: var(--text-2);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.calDay:not(:disabled):hover {
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.calDay b {
+  font-size: 11px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.calDay em {
+  grid-column: 1 / -1;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.cal_AVL em {
+  color: var(--ok);
+}
+.cal_RAC em,
+.cal_WL em {
+  color: var(--warn);
+}
+.cal_REGRET em {
+  color: var(--bad);
+}
+/* the chosen day: the stone selected state (its status colours turn light) */
+.calOn {
+  composes: selected from global;
+}
+.calOn,
+.calDay.calOn:not(:disabled):hover {
+  background: var(--selected-bg);
+  box-shadow: var(--selected-shadow);
+}
+.calLoading {
+  opacity: 0.6;
+}
+.alts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.altsHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--warn);
+}
+.altsHead svg {
+  width: 15px;
+  height: 15px;
+}
+.alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  text-align: left;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  transition:
+    background var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.alt:hover {
+  background: var(--stone-50);
+  box-shadow: inset 0 0 0 1px var(--stone-400);
+}
+/* one line where it fits: the train, then its class, times, status and fare */
+.alt span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  min-width: 0;
+}
+.alt b {
+  font-size: 12.5px;
+}
+.alt em {
+  font-size: 11px;
+  font-style: normal;
+  color: var(--text-2);
+}
+.alt > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text);
+}
+@media (max-width: 560px) {
+  .cal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
