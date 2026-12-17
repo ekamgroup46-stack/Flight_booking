@@ -4,6 +4,7 @@ import { InvalidSearch } from './InvalidSearch'
 
 export * from './Results'
 export { ResultsPromo } from './ResultsPromo'
+export { useDateStrip } from './useDateStrip'
 export { InvalidSearch }
 
 /** Renders children for a valid search, or a friendly "fix your search" state. */

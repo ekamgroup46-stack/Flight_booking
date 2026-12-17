@@ -96,8 +96,8 @@ export function FlightSearchForm({ initial, compact, tone = 'dark' }: { initial?
       <SearchSlab compact={compact}>
         {/* the results bar has no trip row: Return switches one way ⇄ round trip, and a multi-city search
             gets a Trip field so it can switch back */}
-        {compact && multi && <SelectSegment chevron span={2} spanMd={12} label="Trip" value={p.trip} options={TRIPS} onChange={setTrip} />}
-        <PairCell span={4} spanMd={12} onSwap={() => update({ from: p.to, to: p.from })}>
+        {compact && multi && <SelectSegment chevron span={2} spanMd={3} spanSm={6} label="Trip" value={p.trip} options={TRIPS} onChange={setTrip} />}
+        <PairCell span={4} spanMd={compact ? (multi ? 9 : 6) : 12} spanSm={12} onSwap={() => update({ from: p.to, to: p.from })}>
           <Pane name="from">
             <LocationField kind="airport" label="From" codeInline={!compact} value={p.from} onChange={(from) => update({ from })} />
           </Pane>
@@ -106,7 +106,7 @@ export function FlightSearchForm({ initial, compact, tone = 'dark' }: { initial?
           </Pane>
         </PairCell>
         <Pane name="depart">
-          <Cell span={2} spanMd={6} spanSm={6}>
+          <Cell span={2} spanMd={compact ? 3 : 6} spanSm={6}>
             <DateField
               label={compact ? 'Depart' : 'Departure'}
               icon={compact ? <CalendarDays /> : undefined}
@@ -124,7 +124,7 @@ export function FlightSearchForm({ initial, compact, tone = 'dark' }: { initial?
           </Cell>
         </Pane>
         <Pane name={multi ? 'multi' : 'ret'}>
-          <Cell span={2} spanMd={6} spanSm={6}>
+          <Cell span={2} spanMd={compact ? 3 : 6} spanSm={6}>
             {multi ? (
               <MultiCityField
                 first={{ from: p.from, to: p.to, depart: p.depart }}
@@ -158,7 +158,7 @@ export function FlightSearchForm({ initial, compact, tone = 'dark' }: { initial?
           </Cell>
         </Pane>
         <Pane name="pax">
-          <Cell span={2} spanMd={6}>
+          <Cell span={2} spanMd={compact ? (multi ? 3 : 4) : 6} spanSm={compact && !multi ? 4 : 6}>
             {/* the results bar has its own Class field, so its travellers popover leaves the cabin out */}
             <TravellersField
               value={{ adults: p.adults, children: p.children, infants: p.infants }}
@@ -171,11 +171,11 @@ export function FlightSearchForm({ initial, compact, tone = 'dark' }: { initial?
             />
           </Cell>
         </Pane>
-        <Pane name="cabin" jetOnly={!compact}>
-          <SelectSegment chevron span={2} spanMd={compact ? 6 : undefined} label="Class" icon={compact ? <Armchair /> : undefined} value={p.cabin} options={CABINS} onChange={(cabin) => update({ cabin })} />
+        <Pane name="cabin" jetOnly={!compact} phoneOnly={!compact}>
+          <SelectSegment chevron span={2} spanMd={compact ? (multi ? 3 : 4) : undefined} spanSm={compact && multi ? 8 : 6} label="Class" icon={compact ? <Armchair /> : undefined} value={p.cabin} options={CABINS} onChange={(cabin) => update({ cabin })} />
         </Pane>
         <Pane name="go">
-          <SearchSubmit span={2} spanMd={6} label={compact ? 'Search' : 'Search Flights'} compact={compact} />
+          <SearchSubmit span={2} spanMd={compact ? (multi ? 12 : 4) : 6} spanSm={compact ? (multi ? 4 : 2) : 12} label={compact ? 'Search' : 'Search Flights'} compact={compact} />
         </Pane>
       </SearchSlab>
       <FormError message={error} />

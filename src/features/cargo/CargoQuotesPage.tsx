@@ -131,7 +131,7 @@ function CargoQuotes({ params }: { params: CargoSearchParams }) {
                     {q.transitDays[0] === q.transitDays[1] ? q.transitDays[0] : `${q.transitDays[0]}–${q.transitDays[1]}`} day{q.transitDays[1] > 1 ? 's' : ''}
                   </strong>
                   <span>by {formatDate(q.deliveryBy, 'medium')}</span>
-                  <span className={s.label} style={{ marginTop: 14 }}>
+                  <span className={cn(s.label, s.slotLabel)}>
                     Pickup slot
                   </span>
                   <div className={s.slots}>

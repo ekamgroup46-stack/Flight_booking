@@ -1,9 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { appConfig } from '@/config/app.config'
 import { ArrowLeftRight, Info } from 'lucide-react'
 import { Roundel } from '@/components/brand/Brand'
-import { DateStrip, FacetRow, FilterGroup, InvalidSearchGuard, Notice, ResultSkeletons, ResultsHeader, ResultsLayout, ResultsPromo, SortBar, SortField, WindowGrid, WindowTile } from '@/components/results'
+import { DateStrip, FacetRow, FilterGroup, InvalidSearchGuard, Notice, ResultSkeletons, ResultsHeader, ResultsLayout, ResultsPromo, SortBar, SortField, useDateStrip, WindowGrid, WindowTile } from '@/components/results'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, ErrorState } from '@/components/ui/Feedback'
 import { Modal } from '@/components/ui/Overlay'
@@ -23,8 +22,6 @@ import { ClassTools, type TrainAlternative } from './ClassTools'
 import { TrainCard } from './TrainCard'
 import s from './TrainCard.module.css'
 import { TrainSearchForm } from './TrainSearchForm'
-
-const STRIP_DAYS = appConfig.search.dateStripDays
 
 /** "Sort by" in the search bar (wide screens). */
 const SORT_FIELD: Array<{ value: TrainSort; label: string }> = [
@@ -104,8 +101,8 @@ function TrainResults({ params }: { params: TrainSearchParams }) {
   const [mobileFilters, setMobileFilters] = useState(false)
   const startCheckout = useStartCheckout()
 
-  const stripStart = addDays(params.date, -2) < todayISO() ? todayISO() : addDays(params.date, -2)
-  const dates = useTrainDateSummary(params.from, params.to, stripStart, STRIP_DAYS)
+  const strip = useDateStrip(`${params.from}-${params.to}`, params.date, 2)
+  const dates = useTrainDateSummary(params.from, params.to, strip.start, strip.dates.length)
   const trains = useMemo(() => data?.trains ?? [], [data])
   const sorted = useMemo(() => sortTrains(applyTrainFilters(trains, filters), sort), [trains, filters, sort])
   const presentClasses = useMemo(() => [...new Set(trains.flatMap((t) => t.classes.map((c) => c.cls)))], [trains])
@@ -183,13 +180,13 @@ function TrainResults({ params }: { params: TrainSearchParams }) {
         dates={
           <DateStrip
             value={params.date}
-            onSelect={(date) => {
+            x={strip.x}
+            onSelect={(date, x) => {
               setSelection((sel) => sel && { ...sel, day: date })
-              setSp(trainSearchToQuery({ ...params, date }))
+              setSp(trainSearchToQuery({ ...params, date }), strip.goTo(date, x))
             }}
             loading={dates.isLoading}
-            days={Array.from({ length: STRIP_DAYS }, (_, i) => {
-              const date = addDays(stripStart, i)
+            days={strip.dates.map((date) => {
               const d = dates.data?.find((x) => x.date === date)
               return {
                 date,
@@ -269,7 +266,7 @@ function TrainResults({ params }: { params: TrainSearchParams }) {
                         pin.current = top === undefined ? null : { number: t.number, day: date, top }
                         setSelection({ ...selection, day: date, calStart })
                         // the same page, another date: stay where you are rather than jump to the top
-                        setSp(trainSearchToQuery({ ...params, date }), { preventScrollReset: true })
+                        setSp(trainSearchToQuery({ ...params, date }), { preventScrollReset: true, ...strip.goTo(date) })
                       }}
                       onPickAlternative={pickAlternative}
                     />

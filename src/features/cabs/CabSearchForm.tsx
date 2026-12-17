@@ -42,14 +42,16 @@ export function CabSearchForm({ initial, compact, tone = 'dark' }: { initial?: C
     go(cabSearchToQuery(p))
   }
 
+  // the results bar: a round trip has one field more, so its last two lines are split differently
+  const roundBar = compact && p.trip === 'round'
   const dateCell = (span: number) => (
-    <Cell span={span} spanMd={4} spanSm={6}>
+    <Cell span={span} spanMd={roundBar ? 3 : 4} spanSm={compact && p.trip === 'rental' ? 5 : 6}>
       <DateField label="Pickup date" icon={compact ? <CalendarDays /> : undefined} value={p.date} max={addDays(todayISO(), 90)} onChange={(date) => update({ date, ret: p.ret && p.ret < date ? date : p.ret })} quickPicks />
     </Cell>
   )
   const timeCell = (span: number) => (
     <Pane name="d">
-      <SelectSegment span={span} spanMd={4} spanSm={6} label="Pickup time" icon={compact ? <Clock3 /> : undefined} value={p.time} options={TIMES} onChange={(time) => update({ time })} sub="24-hour clock" />
+      <SelectSegment span={span} spanMd={roundBar ? 3 : 4} spanSm={!compact ? 6 : p.trip === 'round' || p.trip === 'rental' ? 5 : 8} label="Pickup time" icon={compact ? <Clock3 /> : undefined} value={p.time} options={TIMES} onChange={(time) => update({ time })} sub="24-hour clock" />
     </Pane>
   )
 
@@ -74,26 +76,26 @@ export function CabSearchForm({ initial, compact, tone = 'dark' }: { initial?: C
         </OptionRow>
       )}
       <SearchSlab compact={compact}>
-        {compact && <SelectSegment chevron span={2} spanMd={12} label="Trip" value={p.trip} options={TRIPS} onChange={switchTrip} />}
+        {compact && <SelectSegment chevron span={2} spanMd={3} spanSm={6} label="Trip" value={p.trip} options={TRIPS} onChange={switchTrip} />}
         {p.trip === 'rental' ? (
           <>
             <Pane name="a">
-              <Cell span={4} spanMd={12}>
+              <Cell span={4} spanMd={compact ? 5 : 12} spanSm={12}>
                 <LocationField kind="cabPlace" label="Pickup" value={p.from} onChange={(from) => update({ from })} placeholder="Area or landmark" />
               </Cell>
             </Pane>
             <Pane name="b">
-              <SelectSegment span={2} spanMd={4} spanSm={12} label="Package" value={p.pkg ?? '4-40'} options={PACKAGES} onChange={(pkg) => update({ pkg })} sub="Extra km & hours billed" />
+              <SelectSegment span={2} spanMd={4} spanSm={compact ? 6 : 12} label="Package" value={p.pkg ?? '4-40'} options={PACKAGES} onChange={(pkg) => update({ pkg })} sub="Extra km & hours billed" />
             </Pane>
             <Pane name="c">{dateCell(2)}</Pane>
             {timeCell(2)}
             <Pane name="go">
-              <SearchSubmit span={2} spanMd={12} label={compact ? 'Search' : 'See cabs'} compact={compact} />
+              <SearchSubmit span={2} spanMd={compact ? 4 : 12} spanSm={compact ? 2 : 12} label={compact ? 'Search' : 'See cabs'} compact={compact} />
             </Pane>
           </>
         ) : (
           <>
-            <PairCell span={p.trip === 'round' ? 4 : 5} spanMd={12} onSwap={() => update({ from: p.to ?? p.from, to: p.from })}>
+            <PairCell span={p.trip === 'round' ? 4 : 5} spanMd={compact ? 9 : 12} spanSm={12} onSwap={() => update({ from: p.to ?? p.from, to: p.from })}>
               <Pane name="a">
                 <LocationField kind="cabPlace" label="Pickup" value={p.from} onChange={(from) => update({ from })} placeholder={p.trip === 'airport' ? 'Airport or area' : 'Area or city'} />
               </Pane>
@@ -104,14 +106,14 @@ export function CabSearchForm({ initial, compact, tone = 'dark' }: { initial?: C
             <Pane name="c">
               {dateCell(2)}
               {p.trip === 'round' && (
-                <Cell span={2} spanMd={4} spanSm={6}>
+                <Cell span={2} spanMd={roundBar ? 3 : 4} spanSm={roundBar ? 5 : 6}>
                   <DateField label="Return" icon={compact ? <CalendarDays /> : undefined} value={p.ret} min={p.date} max={addDays(todayISO(), 90)} onChange={(ret) => update({ ret })} align="end" />
                 </Cell>
               )}
             </Pane>
             {timeCell(2)}
             <Pane name="go">
-              <SearchSubmit span={p.trip === 'round' ? 2 : 3} spanMd={p.trip === 'round' ? 6 : 12} label={compact ? 'Search' : 'See cabs'} compact={compact} />
+              <SearchSubmit span={p.trip === 'round' ? 2 : 3} spanMd={roundBar ? 3 : compact ? 4 : p.trip === 'round' ? 6 : 12} spanSm={!compact ? (p.trip === 'round' ? 6 : 12) : roundBar ? 2 : 4} label={compact ? 'Search' : 'See cabs'} compact={compact} />
             </Pane>
           </>
         )}

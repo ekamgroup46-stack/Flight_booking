@@ -57,7 +57,7 @@ export function TrainSearchForm({ initial, compact }: { initial?: TrainSearchPar
       {/* compact (the results bar): the quota is a field in the one-line bar instead of a row of chips above it */}
       {!compact && <OptionRow>{switches}</OptionRow>}
       <SearchSlab compact={compact}>
-        <PairCell span={4} spanMd={12} onSwap={() => update({ from: p.to, to: p.from })}>
+        <PairCell span={4} spanMd={compact ? 6 : 12} spanSm={12} onSwap={() => update({ from: p.to, to: p.from })}>
           <Pane name="from">
             <LocationField kind="station" label="From" codeInline={!compact} value={p.from} onChange={(from) => update({ from })} />
           </Pane>
@@ -66,21 +66,19 @@ export function TrainSearchForm({ initial, compact }: { initial?: TrainSearchPar
           </Pane>
         </PairCell>
         <Pane name="date">
-          <Cell span={2} spanMd={6} spanSm={12}>
+          <Cell span={2} spanMd={compact ? 3 : 6} spanSm={6}>
             <DateField label={compact ? 'Date' : 'Journey Date'} icon={compact ? <CalendarDays /> : undefined} hideSub={!compact} value={p.date} max={addDays(todayISO(), 60)} onChange={(date) => update({ date })} quickPicks footer="Reservations open 60 days ahead · Tatkal opens a day before" />
           </Cell>
         </Pane>
-        {/* passengers: a field of the results bar only (the hero form doesn't show it) */}
-        {compact && (
-          <Pane name="pax">
-            <SelectSegment span={2} spanMd={6} spanSm={6} label="Passengers" icon={<UserRound />} chevron value={String(p.pax)} options={PAX} onChange={(v) => update({ pax: Number(v) })} />
-          </Pane>
-        )}
+        {/* passengers: a field of the results bar and of a phone's search card (the hero form doesn't show it) */}
+        <Pane name="pax" phoneOnly={!compact}>
+          <SelectSegment span={2} spanMd={3} spanSm={6} label="Passengers" icon={compact ? <UserRound /> : undefined} chevron value={String(p.pax)} options={PAX} onChange={(v) => update({ pax: Number(v) })} />
+        </Pane>
         <Pane name="class">
-          <SelectSegment span={2} spanMd={6} spanSm={6} label={compact ? 'Class' : 'Travel Class'} icon={compact ? <Armchair /> : undefined} chevron value={p.cls} options={CLASS_OPTIONS} onChange={(cls) => update({ cls })} />
+          <SelectSegment span={2} spanMd={compact ? 4 : 6} spanSm={compact ? 5 : 6} label={compact ? 'Class' : 'Travel Class'} icon={compact ? <Armchair /> : undefined} chevron value={p.cls} options={CLASS_OPTIONS} onChange={(cls) => update({ cls })} />
         </Pane>
         <Pane name="quota">
-          <SelectSegment span={2} spanMd={6} spanSm={6} label="Quota" icon={compact ? <Ticket /> : undefined} chevron value={p.quota} options={QUOTA_OPTIONS} onChange={setQuota} />
+          <SelectSegment span={2} spanMd={compact ? 4 : 6} spanSm={compact ? 5 : 6} label="Quota" icon={compact ? <Ticket /> : undefined} chevron value={p.quota} options={QUOTA_OPTIONS} onChange={setQuota} />
         </Pane>
         {/* inside the hero bar the switches sit beside the button (in the plain card they are in the row above) */}
         {!compact && (
@@ -89,7 +87,7 @@ export function TrainSearchForm({ initial, compact }: { initial?: TrainSearchPar
           </Pane>
         )}
         <Pane name="go">
-          <SearchSubmit span={2} spanMd={6} label={compact ? 'Search' : 'Search Trains'} compact={compact} />
+          <SearchSubmit span={2} spanMd={compact ? 4 : 6} spanSm={compact ? 2 : 12} label={compact ? 'Search' : 'Search Trains'} compact={compact} />
         </Pane>
       </SearchSlab>
       <FormError message={error} />

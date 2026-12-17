@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, Pencil, Search, SlidersHorizontal } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { SelectSegment } from '../search/SearchUI'
 import { Button } from '../ui/Button'
@@ -26,8 +26,8 @@ function useStuck(ref: RefObject<HTMLElement | null>, top: number): boolean {
 }
 
 /**
- * Summary of the current search + the search form. Wide screens show the form as a one-line bar at all
- * times; narrower ones fold it behind "Modify search".
+ * The search form, open at every size so a search can be changed right there: a one-line bar on wide screens, a few
+ * short lines of fields on narrower ones. The eyebrow, title and meta say the same in words, for screen readers.
  * `sort` (a SortField) joins the bar's line, just before the Search button, on wide screens only:
  * there it replaces the page's SortBar, which narrower screens keep.
  * `dates` (a DateStrip) is the card's second line, with `count` beside it on wide screens.
@@ -52,7 +52,6 @@ export function ResultsHeader({
   count?: number
   note?: ReactNode
 }) {
-  const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const stuck = useStuck(ref, STICKY_TOP)
   // the pinned header's bottom edge, so the filters panel can pin just under it (Results.module.css)
@@ -74,17 +73,12 @@ export function ResultsHeader({
       <div className={s.glow} aria-hidden />
       <div className="container">
         <div className={s.headRow}>
-          <div className={s.headText}>
-            <p className={s.eyebrow}>{eyebrow}</p>
-            <h1 className={s.title}>{title}</h1>
-            <p className={s.meta}>{meta}</p>
-          </div>
-          <Button className={s.modifyBtn} variant={open ? 'primary' : 'secondary'} iconLeft={<Pencil />} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-            {open ? 'Close' : 'Modify search'}
-          </Button>
+          <p>{eyebrow}</p>
+          <h1>{title}</h1>
+          <p>{meta}</p>
         </div>
         <div className={s.searchCard}>
-          <div className={cn(s.bar, open && s.barOpen)} data-surface="light">
+          <div className={s.bar} data-surface="light">
             {form}
             {sort && <div className={s.sortSlot}>{sort}</div>}
           </div>
@@ -130,9 +124,40 @@ export interface DateStripDay {
   highlight?: boolean
 }
 
-/** A sideways-scrolling row of days. ‹ › buttons (and a fade) appear at whichever end has more days. */
-export function DateStrip({ days, value, onSelect, loading }: { days: DateStripDay[]; value: string; onSelect: (date: string) => void; loading?: boolean }) {
+/** Room the ‹ › buttons take at the ends of the strip. */
+const STRIP_NAV = 40
+
+/**
+ * A sideways-scrolling row of days. ‹ › buttons (and a fade) appear at whichever end has more days.
+ * `onSelect` also gets the day's distance from the strip's left edge; passed back as `x` (see useDateStrip), the
+ * day stays exactly where it was clicked, even if the page is rebuilt or days are added before it.
+ */
+export function DateStrip({ days, value, x, onSelect, loading }: { days: DateStripDay[]; value: string; x?: number; onSelect: (date: string, x: number) => void; loading?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
+  const first = days[0]?.date
+  useLayoutEffect(() => {
+    const el = ref.current
+    const day = el?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!el || !day) return
+    const left = day.offsetLeft - el.offsetLeft
+    const place = () => {
+      if (x !== undefined) el.scrollLeft = left - Math.max(STRIP_NAV, Math.min(x, el.clientWidth - day.offsetWidth - STRIP_NAV))
+      else {
+        // picked elsewhere (the Date field, a train's own calendar): only move if the day is out of sight or under an arrow
+        const start = el.scrollLeft > 2 ? STRIP_NAV : 0
+        const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 2 ? STRIP_NAV : 0
+        if (left < el.scrollLeft + start || left + day.offsetWidth > el.scrollLeft + el.clientWidth - end) el.scrollLeft = left - Math.min(2 * day.offsetWidth, (el.clientWidth - day.offsetWidth) / 2)
+      }
+      return el.scrollLeft
+    }
+    let placed = place()
+    // the strip narrows once the result count shows beside it: place the day again, unless it was scrolled since
+    const ro = new ResizeObserver(() => {
+      if (Math.abs(el.scrollLeft - placed) < 2) placed = place()
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [first, value, x])
   const [more, setMore] = useState({ before: false, after: false })
   useEffect(() => {
     const el = ref.current
@@ -173,7 +198,10 @@ export function DateStrip({ days, value, onSelect, loading }: { days: DateStripD
             aria-selected={d.date === value}
             disabled={d.disabled}
             className={cn(s.stripDay, d.date === value && s.stripOn)}
-            onClick={() => onSelect(d.date)}
+            onClick={(e) => {
+              const el = ref.current!
+              onSelect(d.date, e.currentTarget.offsetLeft - el.offsetLeft - el.scrollLeft)
+            }}
           >
             {/* two slim lines: "THU 17 Dec", then the price or availability */}
             <span className={s.stripMain}>

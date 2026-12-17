@@ -19,16 +19,20 @@ export function SearchSlab({ children, className, compact }: { children: ReactNo
  * Names the area of a vehicle (a window, a door panel, a roof sign) that its children sit in
  * when the form is drawn inside the hero vehicle art (components/layout/VehicleArt). Everywhere
  * else it is transparent to layout, so forms look exactly as before.
+ * `jetOnly` / `phoneOnly`: a field only the hero bar, or only a phone's search card, has room for (pass both for both).
  */
-export function Pane({ name, children, jetOnly }: { name: string; children: ReactNode; jetOnly?: boolean }) {
+export function Pane({ name, children, jetOnly, phoneOnly }: { name: string; children: ReactNode; jetOnly?: boolean; phoneOnly?: boolean }) {
   return (
-    <div className={cn(s.pane, jetOnly && s.paneJetOnly)} data-pane={name}>
+    <div className={cn(s.pane, jetOnly && s.paneJetOnly, phoneOnly && (jetOnly ? s.paneOnPhones : s.panePhoneOnly))} data-pane={name}>
       {children}
     </div>
   )
 }
 
 type SpanProps = { span?: number; spanMd?: number; spanSm?: number }
+
+/** three fields to a line on phones */
+const isSmall = (spanSm?: number) => (spanSm ?? 12) <= 4
 
 export function spanStyle({ span = 2, spanMd, spanSm }: SpanProps): CSSProperties {
   return { ['--span' as string]: span, ['--span-md' as string]: spanMd ?? Math.min(6, span * 2), ['--span-sm' as string]: spanSm ?? 12 }
@@ -71,7 +75,7 @@ export function SegmentButton({
 /** Grid cell wrapper — gives each field its column span. */
 export function Cell({ children, className, ...span }: SpanProps & { children: ReactNode; className?: string }) {
   return (
-    <div className={cn(s.cell, className)} style={spanStyle(span)}>
+    <div className={cn(s.cell, isSmall(span.spanSm) && s.cellSmall, className)} style={spanStyle(span)}>
       {children}
     </div>
   )
@@ -132,7 +136,7 @@ export function SelectSegment<T extends string>({
 /** A segment with an inline text/number input. */
 export function InputSegment({ label, sub, suffix, span, spanMd, spanSm, className, ...rest }: SpanProps & ComponentProps<'input'> & { label: string; sub?: ReactNode; suffix?: ReactNode }) {
   return (
-    <div className={cn(s.cell, className)} style={spanStyle({ span, spanMd, spanSm })}>
+    <div className={cn(s.cell, isSmall(spanSm) && s.cellSmall, className)} style={spanStyle({ span, spanMd, spanSm })}>
       <label className={cn(s.segment, s.inputSeg)}>
         <span className={s.segLabel}>{label}</span>
         <span className={s.inputRow}>

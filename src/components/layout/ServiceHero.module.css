@@ -474,16 +474,55 @@
     transform: translateY(16px);
   }
 }
+/* Phones: the search is the first screen. A one-line title, the form right under it with its button in view, and the
+   service's points below the form. The bottom dock already names the service, and the vehicle steps aside. */
 @media (max-width: 640px) {
   .hero {
     min-height: auto;
-    padding: calc(var(--nav-h) + 36px) 0 18px;
+    padding: calc(var(--nav-h) + 4px) 0 18px;
   }
   .panel {
-    padding: 10px;
-    border-radius: 20px;
+    padding: 8px;
+    border-radius: 19px;
   }
-  .blurb {
+  .hero .inner {
+    gap: 0;
+  }
+  .copy {
+    display: contents;
+  }
+  .crumb,
+  .credit,
+  .hero .vehicle {
     display: none;
+  }
+  .hero .title {
+    margin: 0 0 9px;
+    font-size: min(5.5vw, 25px);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .hero[data-service='buses'] .title {
+    font-size: min(4.5vw, 22px);
+  }
+  .hero .title br {
+    display: none;
+  }
+  .hero .dock {
+    margin: 0;
+    padding: 0;
+  }
+  .hero .aside {
+    order: 1;
+    margin-top: 12px;
+  }
+  .hero .aside > * {
+    gap: 5px 14px;
+    font-size: 12.5px;
+  }
+  .hero .aside svg {
+    width: 14px;
+    height: 14px;
   }
 }

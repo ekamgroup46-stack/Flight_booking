@@ -47,6 +47,15 @@
     max-height: 70vh;
     overflow: auto;
   }
+  /* A search form's fields are often half as wide as the screen: their dropdowns span the whole form, right under
+     the field (no `top`: an absolute box then keeps the place it would have in the flow). */
+  :global([data-part='slab']) .popRoot {
+    position: static;
+  }
+  :global([data-part='slab']) .popPanel {
+    top: auto;
+    margin-top: 6px;
+  }
 }
 
 /* ---------- Modal ---------- */

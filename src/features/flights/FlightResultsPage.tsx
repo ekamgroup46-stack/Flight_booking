@@ -1,15 +1,14 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
-import { appConfig } from '@/config/app.config'
+import { useSearchParams, type NavigateOptions } from 'react-router'
 import { ArrowLeftRight, CalendarRange, Info, MapPin } from 'lucide-react'
 import { CarrierMark, Roundel } from '@/components/brand/Brand'
-import { DateStrip, FacetEmpty, FacetLabel, FacetRow, FilterGroup, InvalidSearchGuard, Notice, PriceSlider, ResultSkeletons, ResultsHeader, ResultsLayout, ResultsPromo, SearchNote, SortBar, SortField, WindowGrid, WindowTile } from '@/components/results'
+import { DateStrip, FacetEmpty, FacetLabel, FacetRow, FilterGroup, InvalidSearchGuard, Notice, PriceSlider, ResultSkeletons, ResultsHeader, ResultsLayout, ResultsPromo, SearchNote, SortBar, SortField, useDateStrip, WindowGrid, WindowTile } from '@/components/results'
 import { Button } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Field'
 import { EmptyState, ErrorState } from '@/components/ui/Feedback'
 import { useDocumentTitle } from '@/hooks'
 import { smoothScroll } from '@/lib/smoothScroll'
-import { addDays, dateOf, diffInDays, timeOf, todayISO } from '@/lib/dates'
+import { dateOf, diffInDays, timeOf } from '@/lib/dates'
 import { formatDate, formatDuration, formatMoney, formatMoneyCompact, pluralize } from '@/lib/format'
 import { nearbyRoutes, useFareCalendar, useFlightSearch, useNearbyFlightSearches } from '@/services/flights/api'
 import type { CheckoutItem } from '@/services/bookings/types'
@@ -36,7 +35,6 @@ export default function FlightResultsPage() {
   )
 }
 
-const STRIP_DAYS = appConfig.search.dateStripDays
 /** A cheaper flight with other stops is only worth pointing at if it saves at least this much. */
 const MIN_ALT_SAVING = 150
 /** "Layovers up to …" choices, in minutes. */
@@ -69,7 +67,7 @@ function MultiCityResults({ params }: { params: FlightSearchParams }) {
         index,
         count: flights.length,
         minDate: index > 0 ? flights[index - 1].depart : undefined,
-        onSetDate: (date) => setSp(flightSearchToQuery(withLegDate(params, index, date))),
+        onSetDate: (date, options) => setSp(flightSearchToQuery(withLegDate(params, index, date)), options),
         tabs: (
           <Segmented
             label="Flights in this trip"
@@ -78,7 +76,7 @@ function MultiCityResults({ params }: { params: FlightSearchParams }) {
               setActive(Number(v))
               smoothScroll.to(0)
             }}
-            options={flights.map((f, i) => ({ value: String(i), label: `${i + 1}. ${f.from} → ${f.to} · ${formatDate(f.depart, 'short')}` }))}
+            options={flights.map((f, i) => ({ value: String(i), label: `${i + 1}. ${f.from} → ${f.to} · ${formatDate(f.depart, 'short').replace(' ', '\u00a0')}` }))}
           />
         ),
       }}
@@ -93,7 +91,7 @@ interface MultiLeg {
   count: number
   /** The previous flight's date: this one can't leave earlier. */
   minDate?: string
-  onSetDate: (date: string) => void
+  onSetDate: (date: string, options: NavigateOptions) => void
   tabs: ReactNode
 }
 
@@ -141,8 +139,8 @@ function FlightResults({ params, multi }: { params: FlightSearchParams; multi?: 
   const minPrice = prices.length ? Math.min(...prices) : 0
   const maxPrice = prices.length ? Math.max(...prices) : 0
 
-  const stripStart = addDays(legDate, -3) < todayISO() ? todayISO() : addDays(legDate, -3)
-  const calendar = useFareCalendar(legFrom.code, legTo.code, stripStart, STRIP_DAYS, params.cabin)
+  const strip = useDateStrip(`${multi?.index ?? ''}${legFrom.code}-${legTo.code}`, legDate, 3)
+  const calendar = useFareCalendar(legFrom.code, legTo.code, strip.start, strip.dates.length, params.cabin)
   const cheapestDay = calendar.data?.reduce<number | null>((m, d) => (d.price && (m === null || d.price < m) ? d.price : m), null)
   // flexible dates: the cheapest day within 3 days either side
   const flexBest = params.flex
@@ -152,10 +150,11 @@ function FlightResults({ params, multi }: { params: FlightSearchParams; multi?: 
     : null
   const flexToday = calendar.data?.find((d) => d.date === legDate)?.price ?? null
 
-  const setDate = (date: string) => {
-    if (multi) return multi.onSetDate(date)
+  const setDate = (date: string, x?: number) => {
+    const options = strip.goTo(date, x)
+    if (multi) return multi.onSetDate(date, options)
     const next = isReturn ? { ...params, ret: date } : { ...params, depart: date, ret: params.ret && params.ret < date ? date : params.ret }
-    setSp(flightSearchToQuery(next))
+    setSp(flightSearchToQuery(next), options)
   }
 
   const itemFor = (flight: Flight, fare: FareOption) =>
@@ -332,7 +331,7 @@ function FlightResults({ params, multi }: { params: FlightSearchParams; multi?: 
       icon={<MapPin aria-hidden />}
       action={
         params.trip === 'oneway' && !multi ? (
-          <Button size="sm" variant="secondary" onClick={() => setSp(flightSearchToQuery({ ...params, nearby: nearbyOn ? undefined : true }))}>
+          <Button size="sm" variant="secondary" onClick={() => setSp(flightSearchToQuery({ ...params, nearby: nearbyOn ? undefined : true }), strip.goTo(legDate, strip.x))}>
             {nearbyOn ? `Only ${from.code}–${to.code}` : 'Include them'}
           </Button>
         ) : (
@@ -379,10 +378,10 @@ function FlightResults({ params, multi }: { params: FlightSearchParams; multi?: 
         dates={
           <DateStrip
             value={legDate}
+            x={strip.x}
             onSelect={setDate}
             loading={calendar.isLoading}
-            days={Array.from({ length: STRIP_DAYS }, (_, i) => {
-              const date = addDays(stripStart, i)
+            days={strip.dates.map((date) => {
               const price = calendar.data?.find((d) => d.date === date)?.price
               return {
                 date,

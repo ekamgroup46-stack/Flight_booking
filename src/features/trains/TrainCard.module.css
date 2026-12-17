@@ -324,6 +324,109 @@
   }
 }
 
+/* Phones: a slim card. Number, name and Route on one line; type, days, rating and pantry on the next; the times on
+   one line; and the classes in a row that scrolls sideways. */
+@media (max-width: 640px) {
+  .card {
+    border-radius: 14px;
+  }
+  .head {
+    position: relative;
+    justify-content: flex-start;
+    gap: 4px 8px;
+    padding: 8px 12px 0;
+  }
+  .name {
+    display: contents;
+  }
+  .num {
+    padding: 1px 6px;
+    font-size: 11.5px;
+  }
+  .name strong {
+    flex: 1 1 calc(100% - 130px);
+    margin-right: 64px;
+    overflow: hidden;
+    font-size: 14px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .name > [class*='badge'] {
+    height: 19px;
+    padding: 0 7px;
+    font-size: 10.5px;
+  }
+  .meta {
+    flex-wrap: nowrap;
+    gap: 8px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .days {
+    gap: 1px;
+  }
+  .days i {
+    width: 14px;
+    height: 16px;
+    font-size: 9.5px;
+  }
+  .routeBtn {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    height: 22px;
+    font-size: 12.5px;
+  }
+  .timing {
+    grid-template-columns: minmax(0, auto) minmax(76px, 1fr) minmax(0, auto);
+    gap: 9px;
+    padding: 4px 12px 6px;
+  }
+  .timing > :nth-child(2) {
+    grid-column: auto;
+    grid-row: auto;
+    gap: 0;
+  }
+  .timing > :nth-child(2) > span {
+    font-size: 10.5px;
+  }
+  .end {
+    min-width: 0;
+  }
+  .end b {
+    font-size: 17px;
+    line-height: 1.25;
+  }
+  .end span {
+    overflow: hidden;
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .classes {
+    display: flex;
+    gap: 6px;
+    padding: 6px 12px 9px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .classes::-webkit-scrollbar {
+    display: none;
+  }
+  .cls {
+    flex: 0 0 98px;
+    padding: 3px 8px 4px;
+  }
+  .book {
+    flex-wrap: nowrap;
+    padding: 7px 12px;
+  }
+  .tools {
+    padding: 0 12px 10px;
+  }
+}
+
 /* Under the chosen class: the next days' availability and, when waitlisted, confirmed seats elsewhere */
 .tools {
   display: flex;

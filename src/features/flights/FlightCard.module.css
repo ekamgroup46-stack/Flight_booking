@@ -195,21 +195,6 @@
     display: none;
   }
 }
-/* phones: the row may wrap after all */
-@container (max-width: 560px) {
-  .tags {
-    flex-wrap: wrap;
-    row-gap: 6px;
-  }
-  .tags > .facts {
-    flex-basis: 100%;
-    height: auto;
-  }
-  .deals {
-    flex-wrap: wrap;
-    margin-left: 0;
-  }
-}
 .alt svg,
 .offer svg {
   width: 13px;
@@ -409,17 +394,6 @@
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 480px) {
-  .end b {
-    font-size: 19px;
-  }
-  .row,
-  .tags,
-  .expand {
-    padding-left: 14px;
-    padding-right: 14px;
-  }
-}
 
 /* Fare lock: under each fare's Book button, and the facts in its dialog */
 .lockBtn {
@@ -475,17 +449,173 @@
     gap: 10px;
   }
 }
-/* too narrow for one row: the journey drops under the airline and the price */
+/* Too narrow for one row (phones): a slim card. The airline over the journey on the left, the price and its button
+   on the right, and everything else on one line that scrolls sideways. */
 @container (max-width: 660px) {
   .row {
     grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 14px;
+    padding: 8px 12px 6px;
+  }
+  .airline {
+    gap: 8px;
+  }
+  .airline > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 7px;
+    min-width: 0;
+  }
+  .airline strong {
+    font-size: 13.5px;
+  }
+  .airline > div > span {
+    font-size: 10.5px;
   }
   .journey {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 2;
+    grid-template-columns: auto minmax(44px, 1fr) auto;
+    gap: 7px;
+  }
+  .end b {
+    font-size: 16px;
+  }
+  .end span {
+    font-size: 10.5px;
+  }
+  .line {
+    gap: 0;
+    padding-bottom: 0;
+  }
+  .line > span {
+    font-size: 10.5px;
   }
   .priceCol {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 1 / span 2;
+    justify-content: center;
+    gap: 0;
+  }
+  .price {
+    font-size: 18px;
+  }
+  .per {
+    margin-bottom: 5px;
+    font-size: 10px;
+  }
+  .priceCol > button {
+    height: 30px;
+  }
+  .tags {
+    gap: 7px;
+    padding: 4px 12px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .tags::-webkit-scrollbar {
+    display: none;
+  }
+  .tags > [class*='badge'] {
+    height: 20px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+  .tags > .facts {
+    flex: none;
+    flex-wrap: nowrap;
+    column-gap: 9px;
+    height: 20px;
+  }
+  .fact {
+    flex: none;
+    font-size: 11.5px;
+  }
+  .deals {
+    flex-wrap: nowrap;
+    gap: 7px;
+    margin-left: 0;
+  }
+  .alt,
+  .offer {
+    height: 20px;
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+}
+/* the fares, on phones: name, price and button on one line, what is included under it */
+@media (max-width: 640px) {
+  .expand {
+    padding: 0 10px 10px;
+  }
+  .expand [role='tab'] {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .fares {
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .fare {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 12px;
+    padding: 9px 11px 8px;
+    border-radius: 13px;
+  }
+  .fareRec {
+    margin-top: 4px;
+    padding-top: 12px;
+  }
+  .rec {
+    top: -9px;
+    left: 11px;
+    padding: 1px 9px;
+    font-size: 10.5px;
+  }
+  .fareHead strong {
+    font-size: 14.5px;
+  }
+  .farePrice {
+    font-size: 18px;
+  }
+  .fare > button:not(.lockBtn) {
+    grid-area: 1 / 2;
+    width: auto;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+  .fareList {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    font-size: 11.5px;
+    letter-spacing: -0.01em;
+  }
+  .fareList li {
+    gap: 4px;
+  }
+  .fareList svg {
+    width: 12px;
+    height: 12px;
+    margin-top: 2px;
+  }
+  .lockBtn {
+    grid-area: 3 / 1;
+    justify-self: start;
+    margin: 0;
+    padding: 1px 0;
+    font-size: 12px;
+  }
+  .fareTotal {
+    grid-area: 3 / 2;
+    font-size: 11px;
   }
 }

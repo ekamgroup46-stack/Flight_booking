@@ -59,7 +59,7 @@ export function BusSearchForm({ initial, compact }: { initial?: BusSearchParams;
         </>
       )}
       <SearchSlab compact={compact}>
-        <PairCell span={4} spanMd={12} onSwap={() => update({ from: p.to, to: p.from })}>
+        <PairCell span={4} spanMd={compact ? 6 : 12} spanSm={12} onSwap={() => update({ from: p.to, to: p.from })}>
           <Pane name="from">
             <LocationField kind="busCity" label="From" codeInline={!compact} value={p.from} onChange={(from) => update({ from })} />
           </Pane>
@@ -68,15 +68,15 @@ export function BusSearchForm({ initial, compact }: { initial?: BusSearchParams;
           </Pane>
         </PairCell>
         <Pane name="date">
-          <Cell span={2} spanMd={6} spanSm={12}>
+          <Cell span={2} spanMd={compact ? 3 : 6} spanSm={compact ? 6 : 4}>
             <DateField label={compact ? 'Date' : 'Journey Date'} icon={compact ? <CalendarDays /> : undefined} hideSub={!compact} value={p.date} max={addDays(todayISO(), 90)} onChange={(date) => update({ date })} quickPicks />
           </Cell>
         </Pane>
         <Pane name="seats">
-          <SelectSegment span={2} spanMd={6} spanSm={6} label="Seats" icon={compact ? <UserRound /> : undefined} chevron value={String(p.seats ?? 1)} options={SEATS} onChange={(v) => update({ seats: Number(v) > 1 ? Number(v) : undefined })} />
+          <SelectSegment span={2} spanMd={compact ? 3 : 6} spanSm={compact ? 6 : 4} label="Seats" icon={compact ? <UserRound /> : undefined} chevron value={String(p.seats ?? 1)} options={SEATS} onChange={(v) => update({ seats: Number(v) > 1 ? Number(v) : undefined })} />
         </Pane>
         <Pane name="kind">
-          <SelectSegment span={2} spanMd={6} spanSm={6} label={compact ? 'Bus type' : 'Bus Type'} icon={compact ? <Armchair /> : undefined} chevron value={p.type ?? 'all'} options={KINDS} onChange={setKind} />
+          <SelectSegment span={2} spanMd={6} spanSm={compact ? 8 : 4} label={compact ? 'Bus type' : 'Bus Type'} icon={compact ? <Armchair /> : undefined} chevron value={p.type ?? 'all'} options={KINDS} onChange={setKind} />
         </Pane>
         {/* inside the hero bar the switches sit beside the button (in the plain card they are in the row above) */}
         {!compact && (
@@ -85,7 +85,7 @@ export function BusSearchForm({ initial, compact }: { initial?: BusSearchParams;
           </Pane>
         )}
         <Pane name="go">
-          <SearchSubmit span={2} spanMd={6} label={compact ? 'Search' : 'Search Buses'} compact={compact} />
+          <SearchSubmit span={2} spanMd={6} spanSm={compact ? 4 : 12} label={compact ? 'Search' : 'Search Buses'} compact={compact} />
         </Pane>
       </SearchSlab>
       <FormError message={error} />

@@ -6,6 +6,18 @@
   min-height: calc(100vh - var(--nav-h) - 14px);
   margin-top: 14px;
 }
+/* Wide screens: the flights, train and bus heroes paint their own picture over the whole first screen. Plain
+   dark lies under it, so the site's wing photo doesn't show for a moment while the page opens or refreshes. */
+@media (min-width: 1280px) {
+  .overlay:has([data-art='jet'], [data-art='train'], [data-art='bus'])::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 100svh;
+    background: var(--ink-950);
+  }
+}
 .progress {
   position: fixed;
   z-index: 500;

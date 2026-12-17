@@ -152,6 +152,9 @@
   text-transform: uppercase;
   color: var(--text-3);
 }
+.when .slotLabel {
+  margin-top: 14px;
+}
 .slots {
   display: flex;
   flex-wrap: wrap;
@@ -196,12 +199,148 @@
     justify-content: space-between;
   }
 }
+/* Phones: the weights on two short lines, and each quote a slim card: the service and its price, then delivery and
+   the pickup slots on a line each. */
 @media (max-width: 640px) {
   .weights {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 13px;
   }
-  .weights > div + div {
+  .weights > div {
+    gap: 0;
+    padding: 6px 12px;
+  }
+  .weights svg {
+    display: none;
+  }
+  .weights span {
+    font-size: 11px;
+  }
+  .weights strong {
+    font-size: 14px;
+  }
+  .weights > .charge {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 7px;
     border-left: 0;
     border-top: 1px solid var(--hairline);
+  }
+  .charge strong {
+    font-size: 15px;
+  }
+  .charge em {
+    font-size: 11px;
+  }
+  .quote {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 9px 12px;
+    border-radius: 14px;
+  }
+  .head {
+    gap: 3px 7px;
+  }
+  .head h3 {
+    font-size: 14.5px;
+  }
+  .head > [class*='badge'] {
+    height: 19px;
+    padding: 0 7px;
+    font-size: 10.5px;
+  }
+  .tagline {
+    margin-top: 1px;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .features {
+    gap: 0 10px;
+    margin-top: 3px;
+    font-size: 11.5px;
+  }
+  .features li {
+    gap: 4px;
+  }
+  .features svg,
+  .co2 svg {
+    width: 12px;
+    height: 12px;
+  }
+  .co2 {
+    gap: 8px;
+    margin-top: 3px;
+    font-size: 11.5px;
+  }
+  .co2 span {
+    min-width: 0;
+  }
+  .co2 i {
+    max-width: 80px;
+    height: 4px;
+  }
+  .priceCol {
+    grid-area: 1 / 2;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0;
+  }
+  .price {
+    font-size: 19px;
+    line-height: 1.2;
+  }
+  .gst {
+    margin-bottom: 5px;
+    font-size: 10.5px;
+  }
+  .priceCol button {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+  .when {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 8px;
+    padding-top: 6px;
+  }
+  .when strong {
+    font-size: 13.5px;
+  }
+  .when > span:not(.label) {
+    font-size: 12px;
+  }
+  .when .label {
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .when .slotLabel {
+    margin-top: 0;
+  }
+  .slots {
+    grid-column: 2 / -1;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin-top: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .slots::-webkit-scrollbar {
+    display: none;
+  }
+  .slots button {
+    flex: none;
+    height: 27px;
+    padding: 0 6px;
+    font-size: 11px;
   }
 }

@@ -13,43 +13,18 @@
     radial-gradient(40% 100% at 0% 0%, rgba(255, 255, 255, 0.06), transparent 70%);
   pointer-events: none;
 }
+/* the form below carries the route, dates and travellers, so the summary in words is kept for screen readers
+   only (it is still the page's h1) */
 .headRow {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-}
-.headText {
-  min-width: 0;
-}
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-.title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  margin-top: 10px;
-  font-size: clamp(28px, 3.4vw, 44px);
-  font-weight: 600;
-  letter-spacing: -0.045em;
-}
-.meta {
-  margin-top: 8px;
-  font-size: 15px;
-  color: var(--text-2);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 /* ---------- Search card: the search bar, and the nearby dates under it ----------
-   Narrow screens: the form folds behind "Modify search" and opens as a glass card; the dates stay in view.
+   The form is open at every size, so a search is changed right there. Up to 1100px: a few lines of fields.
    From 1101px: one glowing navy card. Its first line is the form as white field cards (with white dropdowns),
    its second the date strip and the result count. */
 .searchCard {
@@ -112,37 +87,46 @@
   font-weight: 600;
   color: var(--text);
 }
-/* phones: the action drops under the text, so the text keeps the card's width */
+/* phones: one slim line or two, its action beside it */
 @media (max-width: 640px) {
-  .cardNote {
-    flex-wrap: wrap;
-    row-gap: 6px;
-    padding: 10px 8px 10px 10px;
-    font-size: 13px;
+  .cardNotes {
+    margin-top: 5px;
   }
-  .cardNoteText {
-    flex-basis: calc(100% - 30px);
+  .cardNote {
+    gap: 7px;
+    min-height: 0;
+    padding: 5px 2px 2px 5px;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .cardNote > svg {
+    width: 14px;
+    height: 14px;
   }
   .cardNote > button {
-    margin-left: 27px;
-  }
-}
-@keyframes drop {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
+    height: 28px;
+    padding: 0 9px;
+    font-size: 12px;
   }
 }
 @media (max-width: 1100px) {
-  .bar:not(.barOpen) {
-    display: none;
+  .header {
+    padding: 20px 0;
+  }
+  .searchCard {
+    margin-top: 0;
+    padding: 8px;
   }
   .bar {
-    padding: 10px;
-    border-radius: 16px;
-    background: var(--stone-50);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    animation: drop 320ms var(--ease);
+    /* its dropdowns open over the dates below */
+    z-index: 2;
+  }
+  .bar [data-part='slab'] {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .dates {
     margin-top: 6px;
@@ -150,17 +134,12 @@
   .dates .stripWrap {
     box-shadow: none;
   }
-  .bar:not(.barOpen) + .dates {
-    margin-top: 0;
-  }
   /* the page's sort bar shows the count here */
   .dates > .count {
     display: none;
   }
 }
 @media (min-width: 1101px) {
-  /* one line: the bar carries the route, dates and travellers, so the summary above it is kept for screen
-     readers only (it is still the page's h1) */
   /* pinned: as the page scrolls the header's top padding slides off (sticky top = STICKY_TOP in Results.tsx)
      and the search card stays put at the top of the screen, where the nav was (it slides away, Navbar) */
   .header {
@@ -175,17 +154,6 @@
      (sky photo through the sheet), so the top keeps its colour. */
   .header[data-stuck] {
     background: linear-gradient(180deg, rgb(57 73 103 / 0.98), rgb(38 54 86 / 0.98) calc(100% - 5px), rgb(38 54 86 / 0));
-  }
-  .headRow {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .modifyBtn {
-    display: none !important;
   }
   /* one white card */
   .searchCard {
@@ -452,7 +420,7 @@
   }
 }
 @media (max-width: 1100px) {
-  /* narrow screens fold the bar away, so they keep the page's own sort bar */
+  /* narrow screens keep the page's own sort bar */
   .sortSlot {
     display: none;
   }
@@ -1223,20 +1191,102 @@ button.promoCard:hover {
     display: inline-flex !important;
   }
 }
+/* Phones: the results start as high up as they can. The search card, the sort and the list sit closer to the
+   edges and to each other; the sort scrolls sideways beside one small box with the filters and the count. */
 @media (max-width: 640px) {
-  .headRow {
-    flex-direction: column;
-    align-items: flex-start;
+  .header {
+    padding: 8px 0 10px;
+  }
+  .header > :global(.container),
+  .layout {
+    padding-inline: 12px;
+  }
+  .searchCard {
+    padding: 6px;
+    border-radius: 17px;
+  }
+  .dates {
+    margin-top: 4px;
+  }
+  .strip {
+    gap: 3px;
+    padding: 2px;
+  }
+  .main {
+    gap: 8px;
+  }
+  /* a multi-city trip's flights: the route over its date */
+  .main > [role='radiogroup'] > button {
+    height: 38px;
+    padding: 0 4px;
+    font-size: 12.5px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .notice {
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 13px;
+    font-size: 12.5px;
+    line-height: 1.4;
   }
   .sortWrap {
-    flex-direction: column-reverse;
     align-items: stretch;
-  }
-  .sortSide {
-    justify-content: space-between;
+    gap: 6px;
   }
   .sort {
+    grid-auto-columns: minmax(max-content, 1fr);
+    min-width: 0;
+    padding: 3px;
     overflow-x: auto;
-    grid-auto-columns: minmax(110px, 1fr);
+    border-radius: 13px;
+    scrollbar-width: none;
+  }
+  .sort::-webkit-scrollbar {
+    display: none;
+  }
+  .sortItem {
+    justify-content: center;
+    min-height: 36px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  .sortItem em {
+    font-size: 11px;
+  }
+  .sortSide {
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 1px;
+    padding: 3px 11px;
+    border-radius: 13px;
+    color: #1c1917;
+    text-shadow: none;
+    background: #ffffff;
+  }
+  .sortSide .count {
+    font-size: 11px;
+    line-height: 1.3;
+    color: rgba(28, 25, 23, 0.6);
+  }
+  .sortSide .filterBtn,
+  .sortSide .filterBtn:hover {
+    height: 18px;
+    padding: 0;
+    font-size: 12.5px;
+    color: #1c1917;
+    text-shadow: none;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .skelCard {
+    gap: 14px;
+    max-height: 132px;
+    padding: 14px;
+    overflow: hidden;
   }
 }

@@ -31,7 +31,7 @@ export function RootLayout() {
       {navigation.state === 'loading' && <div className={s.progress} role="progressbar" aria-label="Loading page" />}
       <Backdrop hero={overlay} />
       <Navbar />
-      <main id="main" className={overlay ? undefined : s.offset}>
+      <main id="main" className={overlay ? s.overlay : s.offset}>
         {/* Hero pages place their own GlassSheet below the hero; every other page *is* a sheet. */}
         <div key={pathname} className={overlay ? s.page : cn(s.page, s.sheetPage, sheetClass)}>
           <Outlet />

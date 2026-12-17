@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { appConfig } from '@/config/app.config'
 import { ArrowLeftRight } from 'lucide-react'
 import { Roundel } from '@/components/brand/Brand'
-import { DateStrip, FacetEmpty, FacetRow, FilterGroup, InvalidSearchGuard, PriceSlider, ResultSkeletons, ResultsHeader, ResultsLayout, ResultsPromo, SortBar, SortField, WindowGrid, WindowTile } from '@/components/results'
+import { DateStrip, FacetEmpty, FacetRow, FilterGroup, InvalidSearchGuard, PriceSlider, ResultSkeletons, ResultsHeader, ResultsLayout, ResultsPromo, SortBar, SortField, useDateStrip, WindowGrid, WindowTile } from '@/components/results'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, ErrorState } from '@/components/ui/Feedback'
 import { useDocumentTitle } from '@/hooks'
-import { addDays, todayISO } from '@/lib/dates'
+import { todayISO } from '@/lib/dates'
 import { formatDate, formatMoney } from '@/lib/format'
 import { useBusSearch } from '@/services/buses/api'
 import { busToCheckoutItem } from '@/services/buses/checkout'
@@ -20,8 +19,6 @@ import { BusCard } from './BusCard'
 import { BusSearchForm } from './BusSearchForm'
 
 const TYPE_LABEL: Record<BusTypeFilter, string> = { ac: 'AC', nonac: 'Non-AC', sleeper: 'Sleeper', seater: 'Seater / semi-sleeper', electric: 'Electric' }
-
-const STRIP_DAYS = appConfig.search.dateStripDays
 
 /** "Sort by" in the search bar (wide screens). */
 const SORT_FIELD: Array<{ value: BusSort; label: string }> = [
@@ -71,7 +68,7 @@ function BusResults({ params }: { params: BusSearchParams }) {
   const prices = buses.map((b) => b.price)
   const set = (patch: Partial<BusFilters>) => setFilters((f) => ({ ...f, ...patch }))
   const active = countActiveBusFilters(filters)
-  const stripStart = addDays(params.date, -2) < todayISO() ? todayISO() : addDays(params.date, -2)
+  const strip = useDateStrip(`${params.from}-${params.to}`, params.date, 2)
 
   const filterPanel = (
     <>
@@ -152,11 +149,9 @@ function BusResults({ params }: { params: BusSearchParams }) {
         dates={
           <DateStrip
             value={params.date}
-            onSelect={(date) => setSp(busSearchToQuery({ ...params, date }))}
-            days={Array.from({ length: STRIP_DAYS }, (_, i) => {
-              const date = addDays(stripStart, i)
-              return { date, top: formatDate(date, 'weekday'), main: formatDate(date, 'short'), sub: i === 0 && date === todayISO() ? 'Today' : ' ' }
-            })}
+            x={strip.x}
+            onSelect={(date, x) => setSp(busSearchToQuery({ ...params, date }), strip.goTo(date, x))}
+            days={strip.dates.map((date) => ({ date, top: formatDate(date, 'weekday'), main: formatDate(date, 'short'), sub: date === todayISO() ? 'Today' : ' ' }))}
           />
         }
       />

@@ -68,15 +68,15 @@ export function CargoSearchForm({ initial, compact, tone = 'dark' }: { initial?:
         </OptionRow>
       )}
       <SearchSlab compact={compact}>
-        {compact && <SelectSegment chevron span={2} spanMd={12} label="Shipment" value={p.type} options={TYPES} onChange={setType} />}
-        <PairCell span={4} spanMd={12} onSwap={() => update({ from: p.to, to: p.from })}>
+        {compact && <SelectSegment chevron span={2} spanMd={3} spanSm={6} label="Shipment" value={p.type} options={TYPES} onChange={setType} />}
+        <PairCell span={4} spanMd={compact ? 9 : 12} spanSm={12} onSwap={() => update({ from: p.to, to: p.from })}>
           <LocationField kind="cargoCity" label="Pickup city" value={p.from} onChange={(from) => update({ from })} />
           <LocationField kind="cargoCity" label="Deliver to" value={p.to} onChange={(to) => update({ to })} />
         </PairCell>
         <InputSegment
           span={2}
-          spanMd={4}
-          spanSm={6}
+          spanMd={compact ? 3 : 4}
+          spanSm={compact ? 3 : 4}
           label="Weight"
           type="number"
           inputMode="decimal"
@@ -88,11 +88,11 @@ export function CargoSearchForm({ initial, compact, tone = 'dark' }: { initial?:
           suffix="kg"
           sub={`${min}–${max} kg`}
         />
-        <InputSegment span={2} spanMd={4} spanSm={6} label="Pieces" type="number" inputMode="numeric" min={1} max={200} value={p.pieces} onChange={(e) => update({ pieces: Number(e.target.value) })} suffix="pcs" sub="Boxes or pallets" />
-        <Cell span={2} spanMd={4} spanSm={12}>
+        <InputSegment span={2} spanMd={compact ? 3 : 4} spanSm={compact ? 3 : 4} label="Pieces" type="number" inputMode="numeric" min={1} max={200} value={p.pieces} onChange={(e) => update({ pieces: Number(e.target.value) })} suffix="pcs" sub="Boxes or pallets" />
+        <Cell span={2} spanMd={compact ? 3 : 4} spanSm={compact ? 8 : 4}>
           <DateField label="Pickup date" icon={compact ? <CalendarDays /> : undefined} value={p.date} max={addDays(todayISO(), 30)} onChange={(date) => update({ date })} quickPicks align="end" />
         </Cell>
-        <SearchSubmit span={2} spanMd={12} label={compact ? 'Search' : 'Get quotes'} compact={compact} />
+        <SearchSubmit span={2} spanMd={compact ? 3 : 12} spanSm={compact ? 4 : 12} label={compact ? 'Search' : 'Get quotes'} compact={compact} />
       </SearchSlab>
       {!compact && (
         <div className={`${s.dims} ${tone === 'dark' ? s.dimsDark : ''}`}>

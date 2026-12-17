@@ -67,3 +67,15 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+@media (max-width: 640px) {
+  .optLink,
+  .optLinkDark,
+  .dims,
+  .dimsToggle {
+    font-size: 12.5px;
+  }
+  .dims {
+    gap: 6px;
+    margin-top: 8px;
+  }
+}
