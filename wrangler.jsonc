@@ -1,0 +1,21 @@
+// The live website: a push to `main` builds it on Cloudflare (`npm run build`, then `npx wrangler deploy`).
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // must stay the name of the existing Worker, which is also its address
+  "name": "flight-booking",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // pages are made in the browser, so every address that is not a file gets index.html
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    // the backend in AWS, printed by `npm run deploy` in backend/
+    "API_URL": "https://7ikhaujviep6t3mn2eibiql5lm0wejvp.lambda-url.ap-southeast-2.on.aws"
+  },
+  // API_SECRET is also needed: a secret in the Cloudflare dashboard, with the value in backend/.env.deploy
+  "observability": { "enabled": true }
+}

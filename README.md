@@ -41,7 +41,7 @@ results pages are shareable and survive refresh.
 |---|---|
 | Error states | Append `?simulate=error` to any URL (or set `VITE_MOCK_FAILURE_RATE`) |
 | Payment decline | Card number ending in **0002**, e.g. `4000 0000 0000 0002`. `4111 1111 1111 1111` succeeds |
-| Login | Mobile OTP is **123456** (also with the backend while SMS is simulated); in demo mode email login accepts any 6+ character password |
+| Login | Mobile OTP is **123456** in demo mode and with a backend on your machine; the live site takes a private test code until SMS is connected. In demo mode email login accepts any 6+ character password |
 | Coupons | `EKAMFIRST`, `FLYHIGH`, `WINTER25`, `RAILJOY`, `NIGHTOWL`, `RIDE150`, `ROADTRIP`, `SHIPSMART`, `UPIFAST` (each validates service, tags and minimum amount) |
 | Tracking | `EKC204611238`, `EKC981200457`, `EKC550019874` — or the tracking ID of a cargo booking you make |
 | Reset demo data | Clear site data (localStorage keys start with `ekam.`) |
@@ -107,6 +107,9 @@ Put `VITE_USE_MOCKS=false` in `.env.local` at the top of the repository and run 
 `/api` is passed on to the API. Bookings, login, wallet, travellers, fare locks, alerts and notifications then live
 in its database instead of this browser. Endpoints, settings and the rules the server enforces are in
 [`backend/README.md`](backend/README.md).
+
+The live website works the same way: it is on Cloudflare (`wrangler.jsonc`), and `cloudflare/worker.js` passes `/api` on
+to the backend in AWS.
 
 - `lib/api/http.ts` is the only place that calls `fetch`. Errors are `{ message, code }`, normalised into `ApiError`,
   which every error state renders.

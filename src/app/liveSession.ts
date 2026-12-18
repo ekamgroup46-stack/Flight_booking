@@ -2,6 +2,7 @@ import { setSessionExpiredHandler } from '@/lib/api/http'
 import { bookingKeys } from '@/services/bookings/api'
 import { isDemo, refreshAccount, switchAccount } from '@/store/account'
 import { useAuthStore } from '@/store/auth.store'
+import { useSearchStore } from '@/store/search.store'
 import { toast } from '@/store/toast.store'
 import { queryClient } from './queryClient'
 
@@ -16,6 +17,8 @@ export function startLiveSession() {
   })
   useAuthStore.subscribe((now, before) => {
     if (now.token === before.token) return
+    // a member's searches stay in their account, not on a computer they have left
+    if (!now.token) useSearchStore.setState({ recent: {}, last: undefined })
     void queryClient.resetQueries({ queryKey: bookingKeys.all })
     void switchAccount()
   })

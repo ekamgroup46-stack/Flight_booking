@@ -4,7 +4,9 @@ import { ArrowRight, ArrowUpRight, Mail, Phone } from 'lucide-react'
 import { appConfig } from '@/config/app.config'
 import { ROUTES } from '@/config/routes'
 import { SERVICE_ORDER, SERVICES } from '@/config/services'
+import { getErrorMessage } from '@/lib/api/errors'
 import { isEmail } from '@/lib/validation'
+import { supportApi } from '@/services/support/api'
 import { useConsentStore } from '@/store/consent.store'
 import { toast } from '@/store/toast.store'
 import { LineBundle, Logo } from '../brand/Brand'
@@ -55,11 +57,16 @@ const REGISTRATION = [brand.cin && `CIN ${brand.cin}`, brand.gstin && `GSTIN ${b
 export function Footer() {
   const [email, setEmail] = useState('')
   const openCookieSettings = useConsentStore((st) => st.openSettings)
-  const onSubscribe = (e: FormEvent) => {
+  const onSubscribe = async (e: FormEvent) => {
     e.preventDefault()
     if (!isEmail(email)) return toast.error('That email doesn’t look right', 'Check for typos and try again.')
-    toast.success('Fare alerts on', `We’ll write to ${email} when prices drop.`)
-    setEmail('')
+    try {
+      await supportApi.subscribeToFareAlerts(email.trim())
+      toast.success('Fare alerts on', `We’ll write to ${email} when prices drop.`)
+      setEmail('')
+    } catch (err) {
+      toast.error('That didn’t go through', getErrorMessage(err))
+    }
   }
 
   return (

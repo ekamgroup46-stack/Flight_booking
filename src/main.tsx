@@ -16,6 +16,10 @@ import { useConsentStore } from './store/consent.store'
 initGoogleTag(useConsentStore.getState().choice)
 startLiveSession()
 
+// The CRM's activity tracker (CRM/), only when the build names the CRM. It sends nothing without analytics consent.
+const crmUrl = import.meta.env.VITE_CRM_URL
+if (crmUrl) document.head.append(Object.assign(document.createElement('script'), { src: `${crmUrl.replace(/\/$/, '')}/t/tracker.js`, async: true }))
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

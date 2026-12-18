@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { accountApi } from '@/services/account/api'
+import { isMember, onAccount, saveAccount } from './account'
 
 /** The interface language. Phase 1 translates the app shell (header, menus, dock, notifications); pages stay in English. */
 export type Locale = 'en' | 'hi'
@@ -25,6 +27,7 @@ export const useLocaleStore = create<LocaleState>()(
       setLocale: (locale) => {
         applyLang(locale)
         set({ locale })
+        if (isMember()) void saveAccount(() => accountApi.saveLanguage(locale))
       },
     }),
     {
@@ -35,3 +38,10 @@ export const useLocaleStore = create<LocaleState>()(
     },
   ),
 )
+
+// a member's own choice follows them to every device
+onAccount(({ language }) => {
+  if (!language || language === useLocaleStore.getState().locale) return
+  applyLang(language)
+  useLocaleStore.setState({ locale: language })
+})

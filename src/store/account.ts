@@ -1,16 +1,17 @@
 import { appConfig } from '@/config/app.config'
 import { ApiError, getErrorMessage } from '@/lib/api/errors'
 import { accountApi, type AccountSnapshot } from '@/services/account/api'
+import { useAuthStore } from './auth.store'
 import { toast } from './toast.store'
 
 /**
- * Keeps the account stores (wallet, travellers, fare locks, alerts, notifications) in step with the backend.
+ * Keeps the account stores (wallet, travellers, fare locks, alerts, notifications, searches, language) in step with the backend.
  * Each store registers what it takes from an account snapshot; every request's answer is handed to all of them.
  * In demo mode none of this runs: the stores are the only copy.
  */
 export const isDemo = appConfig.api.useMocks
 
-const EMPTY: AccountSnapshot = { wallet: { balance: 0, points: 0, entries: [] }, travellers: [], fareLocks: [], alerts: [], notifications: [] }
+const EMPTY: AccountSnapshot = { wallet: { balance: 0, points: 0, entries: [] }, travellers: [], fareLocks: [], alerts: [], notifications: [], searches: {} }
 
 let current = EMPTY
 const readers: Array<(account: AccountSnapshot) => void> = []
@@ -57,6 +58,9 @@ function send(request: () => Promise<AccountSnapshot>, quiet = false): Promise<b
   queue = run
   return run
 }
+
+/** With a backend, and logged in: for what is stored for members only. */
+export const isMember = (): boolean => !isDemo && !!useAuthStore.getState().token
 
 /** Sends a change to the backend. In demo mode the store's own change is all there is. */
 export const saveAccount = (request: () => Promise<AccountSnapshot>): Promise<boolean> => (isDemo ? Promise.resolve(true) : send(request))

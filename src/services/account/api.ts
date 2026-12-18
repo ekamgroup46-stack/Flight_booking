@@ -1,7 +1,9 @@
+import type { ServiceId } from '@/config/services'
 import { http } from '@/lib/api/http'
 import type { BookingSource } from '@/services/bookings/types'
 import type { PriceAlert } from '@/store/alerts.store'
 import type { FareLock } from '@/store/fareLocks.store'
+import type { Locale } from '@/store/locale.store'
 import type { AppNotice } from '@/store/notifications.store'
 import type { SavedTraveller } from '@/store/travellers.store'
 import type { WalletEntry } from '@/store/wallet.store'
@@ -13,6 +15,10 @@ export interface AccountSnapshot {
   fareLocks: FareLock[]
   alerts: PriceAlert[]
   notifications: AppNotice[]
+  /** The last search in each service. */
+  searches: Partial<Record<ServiceId, Record<string, string>>>
+  /** Once a member has chosen one. */
+  language?: Locale
 }
 
 const at = encodeURIComponent
@@ -38,6 +44,10 @@ export const accountApi = {
   removeAlert: (id: string) => http.delete<AccountSnapshot>(`/alerts/${at(id)}`),
 
   addNotice: ({ kind, title, body, href, key }: Omit<AppNotice, 'id' | 'at' | 'read'>) => http.post<AccountSnapshot>('/notifications', { kind, title, body, href, key }),
+  /** Members only, like the language. Answers nothing: the search form doesn't wait for it. */
+  saveSearch: (service: ServiceId, query: Record<string, string>) => http.put<void>(`/searches/${service}`, { query }),
+  saveLanguage: (language: Locale) => http.put<AccountSnapshot>('/settings', { language }),
+
   /** One notice, or all of them without an id. */
   readNotices: (id?: string) => http.post<AccountSnapshot>('/notifications/read', { id }),
   removeNotices: (id?: string) => http.delete<AccountSnapshot>(id ? `/notifications/${at(id)}` : '/notifications'),

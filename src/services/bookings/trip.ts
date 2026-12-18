@@ -1,7 +1,7 @@
 import { appConfig } from '@/config/app.config'
 import { addMinutes, parseDateTime } from '@/lib/dates'
 import { createRng } from '@/lib/random'
-import type { Booking } from './types'
+import type { Booking, DriverDetails } from './types'
 
 /**
  * Day-of-travel helpers shared by My Bookings and the mock API: web check-in windows, driver details and
@@ -32,24 +32,13 @@ export function assignedSeat(bookingId: string, travellerId: string): string {
 /** Hours before departure until which the date can be changed online. */
 export const rescheduleCutoff = (b: Booking) => addMinutes(b.item.start, -appConfig.booking.rescheduleCutoffHours * 60)
 
-export interface DriverDetails {
-  name: string
-  rating: number
-  trips: number
-  phone: string
-  car: string
-  plate: string
-  colour: string
-  /** Shared with the driver to start the ride. */
-  otp: string
-}
-
 const DRIVER_NAMES = ['Ramesh Kumar', 'Suresh Yadav', 'Imran Shaikh', 'Prakash Nair', 'Gurpreet Singh', 'Venkatesh Rao', 'Anil Patil', 'Joseph D’Souza']
 const COLOURS = ['White', 'Silver', 'Grey', 'Blue', 'Black']
 const STATE_CODES: Record<string, string> = { BOM: 'MH', DEL: 'DL', BLR: 'KA', MAA: 'TN', HYD: 'TS', CCU: 'WB', PNQ: 'MH', GOI: 'GA' }
 
-/** Cabs: the driver and car assigned to a booking (mock, stable per booking). */
+/** Cabs: the driver and car assigned to a booking. The backend stores them with the booking; in demo mode they are made up here, stable per booking. */
 export function driverFor(b: Booking): DriverDetails {
+  if (b.driver) return b.driver
   const rng = createRng(`driver|${b.id}`)
   const fromCode = b.item.segments[0]?.from.code ?? ''
   const state = STATE_CODES[fromCode] ?? rng.pick(['MH', 'KA', 'DL', 'TN'])

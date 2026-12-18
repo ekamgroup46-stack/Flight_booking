@@ -178,6 +178,20 @@ export interface Booking {
   checkedIn?: { at: string }
   /** Date changes, oldest first. */
   changes?: DateChange[]
+  driver?: DriverDetails
+}
+
+/** Cabs: who drives, and in which car. */
+export interface DriverDetails {
+  name: string
+  rating: number
+  trips: number
+  phone: string
+  car: string
+  plate: string
+  colour: string
+  /** Shared with the driver to start the ride. */
+  otp: string
 }
 
 export interface DateChange {
