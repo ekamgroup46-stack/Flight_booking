@@ -70,6 +70,11 @@ export const appConfig = {
     timeoutMs: 15_000,
   },
 
+  auth: {
+    /** "Continue with Google" (Google Identity Services): the OAuth web client ID. Empty = no Google button. */
+    googleClientId: env.VITE_GOOGLE_CLIENT_ID ?? '',
+  },
+
   mock: {
     latency: parseLatency(env.VITE_MOCK_LATENCY),
     failureRate: Math.min(1, Math.max(0, Number(env.VITE_MOCK_FAILURE_RATE ?? 0) || 0)),

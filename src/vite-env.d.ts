@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_USE_MOCKS?: string
   /** The Ekam CRM's address, such as http://localhost:8090. Unset: the website loads no CRM tracker. */
   readonly VITE_CRM_URL?: string
+  /** Google OAuth web client ID for "Continue with Google". Unset: no Google button. */
+  readonly VITE_GOOGLE_CLIENT_ID?: string
   readonly VITE_MOCK_LATENCY?: string
   readonly VITE_MOCK_FAILURE_RATE?: string
   readonly VITE_GOOGLE_TAG_ID?: string

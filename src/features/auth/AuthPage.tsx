@@ -15,6 +15,7 @@ import { isDemo } from '@/store/account'
 import { useAuthStore } from '@/store/auth.store'
 import { toast } from '@/store/toast.store'
 import s from './Auth.module.css'
+import { GoogleButton, googleLoginEnabled } from './GoogleButton'
 
 function OtpInput({ value, onChange, invalid }: { value: string; onChange: (v: string) => void; invalid?: boolean }) {
   const ref = useRef<HTMLInputElement>(null)
@@ -86,7 +87,9 @@ export default function AuthPage() {
     verify.mutate()
   }
 
-  const busy = requestOtp.isPending || verify.isPending || login.isPending
+  const google = useMutation({ mutationFn: (credential: string) => authApi.loginWithGoogle(credential), onSuccess: done, onError: (e) => setError(getErrorMessage(e)) })
+
+  const busy = requestOtp.isPending || verify.isPending || login.isPending || google.isPending
 
   return (
     <div className={s.page}>
@@ -186,6 +189,21 @@ export default function AuthPage() {
               {sentAt ? 'Verify & continue' : method === 'email' && !isSignup ? 'Log in' : 'Send code'}
             </Button>
           </form>
+
+          {googleLoginEnabled() && !sentAt && (
+            <>
+              <p className={s.or}>or</p>
+              <GoogleButton
+                signup={isSignup}
+                disabled={busy}
+                onCredential={(credential) => {
+                  setError(null)
+                  google.mutate(credential)
+                }}
+                onError={setError}
+              />
+            </>
+          )}
 
           <p className={s.switch}>
             {isSignup ? (

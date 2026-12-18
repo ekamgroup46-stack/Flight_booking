@@ -223,6 +223,21 @@
   max-width: 720px;
   padding: 4px 0 0;
 }
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* Google draws its own button; keep it to the left like the other actions */
+.googleBox {
+  display: flex;
+  max-width: 340px;
+}
+.googleBox > * {
+  flex: 1;
+  justify-content: flex-start;
+  margin-top: 0;
+}
 .formError {
   font-size: 13px;
   font-weight: 550;

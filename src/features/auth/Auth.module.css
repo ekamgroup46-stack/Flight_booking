@@ -169,6 +169,32 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+/* "or" between the form and "Continue with Google" */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--hairline);
+}
+/* Google draws the button in its own frame; this only keeps its place while it loads */
+.google {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 16px;
+}
+.google[aria-disabled] {
+  pointer-events: none;
+  opacity: 0.6;
+}
 .legal {
   margin-top: 12px;
   font-size: 12.5px;

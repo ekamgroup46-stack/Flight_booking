@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
-import { Bell, BellRing, CheckCheck, Copy, Gift, KeyRound, Lock, LogIn, Mail, MessageCircle, Plus, Share2, Sparkles, Trash2, UserRound, Wallet, X } from 'lucide-react'
+import { Bell, BellRing, CheckCheck, Copy, Gift, KeyRound, Lock, LogIn, Mail, MessageCircle, Plus, Share2, Smartphone, Sparkles, Trash2, UserRound, Wallet, X } from 'lucide-react'
 import { SectionHead } from '@/components/layout/Section'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Badge, Tabs } from '@/components/ui/Display'
@@ -15,8 +15,9 @@ import { cn } from '@/lib/cn'
 import { toLocalDateTime } from '@/lib/dates'
 import { copyToClipboard } from '@/lib/files'
 import { formatDateTime, formatMoney } from '@/lib/format'
+import { cleanPhone } from '@/lib/phone'
 import { hashString } from '@/lib/random'
-import { isEmail } from '@/lib/validation'
+import { isEmail, isIndianMobile } from '@/lib/validation'
 import { authApi, type User } from '@/services/auth/api'
 import type { Traveller } from '@/services/bookings/types'
 import { isDemo, refreshAccount } from '@/store/account'
@@ -28,6 +29,7 @@ import { toast } from '@/store/toast.store'
 import { useTravellersStore } from '@/store/travellers.store'
 import { pointsWorth, useWalletStore } from '@/store/wallet.store'
 import { NoticeList } from '@/components/layout/NoticeList'
+import { GoogleButton, googleLoginEnabled } from '../auth/GoogleButton'
 import { useStartCheckout } from '../checkout/useStartCheckout'
 import s from './Account.module.css'
 
@@ -61,7 +63,7 @@ export default function AccountPage() {
           { id: 'fare-locks', label: 'Fare locks', meta: locks || undefined },
           { id: 'refer', label: 'Refer & earn' },
           { id: 'notifications', label: 'Notifications', meta: unread || undefined },
-          ...(member ? [{ id: 'login' as const, label: 'Login & password' }] : []),
+          ...(member ? [{ id: 'login' as const, label: 'Login & security' }] : []),
         ]}
       />
       <div className={s.body}>
@@ -428,7 +430,11 @@ function LoginTab({ user }: { user: User }) {
   }
   return (
     <>
-      <p className={s.lede}>You can always log in with a code sent to +91 {user.phone}. Set a password to log in with your email as well.</p>
+      <p className={s.lede}>
+        {user.phone ? `You can always log in with a code sent to +91 ${user.phone}. Set a password to log in with your email as well.` : 'Add your mobile number to log in with a code as well. Set a password to log in with your email.'}
+      </p>
+      <PhoneForm user={user} />
+      {googleLoginEnabled() && <GoogleConnect />}
       <form className={s.addForm} onSubmit={submit} data-fields="white" noValidate>
         <h2 className={s.h2}>
           <KeyRound aria-hidden /> Set a password
@@ -453,5 +459,102 @@ function LoginTab({ user }: { user: User }) {
         </div>
       </form>
     </>
+  )
+}
+
+/** Adds or changes the mobile number: a code goes to the new number, and the account keeps it once it matches. */
+function PhoneForm({ user }: { user: User }) {
+  const [phone, setPhone] = useState('')
+  const [code, setCode] = useState('')
+  const [sent, setSent] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const send = useMutation({ mutationFn: () => authApi.requestOtp(phone), onSuccess: () => setSent(true), onError: (e) => setError(getErrorMessage(e)) })
+  const save = useMutation({
+    mutationFn: () => authApi.setPhone(phone, code),
+    onSuccess: (updated) => {
+      useAuthStore.setState({ user: updated })
+      setPhone('')
+      setCode('')
+      setSent(false)
+      toast.success('Mobile number saved', `You can now log in with a code sent to +91 ${updated.phone}.`)
+    },
+    onError: (e) => setError(getErrorMessage(e)),
+  })
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    if (!isIndianMobile(phone)) return setError('Enter a valid 10-digit mobile number.')
+    if (!sent) return send.mutate()
+    if (code.length !== 6) return setError('Enter the 6-digit code.')
+    save.mutate()
+  }
+  return (
+    <form className={s.addForm} onSubmit={submit} data-fields="white" noValidate>
+      <h2 className={s.h2}>
+        <Smartphone aria-hidden /> {user.phone ? `Mobile number · +91 ${user.phone}` : 'Add a mobile number'}
+      </h2>
+      <div className={s.formGrid}>
+        <Field label={user.phone ? 'New mobile number' : 'Mobile number'} htmlFor="login.phone" hint="We’ll text you a 6-digit code">
+          <Input id="login.phone" type="tel" inputMode="tel" autoComplete="tel-national" value={phone} disabled={sent} onChange={(e) => setPhone(cleanPhone(e.target.value, 'IN'))} />
+        </Field>
+        {sent && (
+          <Field label="Code" htmlFor="login.code" hint={send.data?.demoCode ? `Demo mode: use ${send.data.demoCode}` : `Sent to +91 ${phone.replace(/\D/g, '').slice(-10)}`}>
+            <Input id="login.code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+          </Field>
+        )}
+      </div>
+      {error && (
+        <p className={s.formError} role="alert">
+          {error}
+        </p>
+      )}
+      <div className={s.formActions}>
+        <Button type="submit" variant="accent" loading={send.isPending || save.isPending}>
+          {sent ? 'Verify & save' : 'Send code'}
+        </Button>
+        {sent && (
+          <Button type="button" variant="ghost" onClick={() => { setSent(false); setCode(''); setError(null) }}>
+            Change number
+          </Button>
+        )}
+      </div>
+    </form>
+  )
+}
+
+/** "Connect Google": afterwards "Continue with Google" on the login page opens this account. */
+function GoogleConnect() {
+  const [error, setError] = useState<string | null>(null)
+  const connect = useMutation({
+    mutationFn: (credential: string) => authApi.connectGoogle(credential),
+    onSuccess: (updated) => {
+      useAuthStore.setState({ user: updated })
+      toast.success('Google connected', 'Next time, log in with “Continue with Google”.')
+    },
+    onError: (e) => setError(getErrorMessage(e)),
+  })
+  return (
+    <section className={s.addForm} data-fields="white">
+      <h2 className={s.h2}>
+        <LogIn aria-hidden /> Log in with Google
+      </h2>
+      <p className={s.note}>Connect your Google account to log in with one tap. Already connected? Doing it again changes nothing.</p>
+      <div className={s.googleBox}>
+        <GoogleButton
+          signup={false}
+          disabled={connect.isPending}
+          onCredential={(credential) => {
+            setError(null)
+            connect.mutate(credential)
+          }}
+          onError={setError}
+        />
+      </div>
+      {error && (
+        <p className={s.formError} role="alert">
+          {error}
+        </p>
+      )}
+    </section>
   )
 }
