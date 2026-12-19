@@ -150,10 +150,6 @@ export function Footer() {
           </div>
         </div>
 
-        <div className={s.wordmark} aria-hidden>
-          ekam
-        </div>
-
         <div className={s.bottom}>
           <Logo tone="paper" size={22} />
           <span>

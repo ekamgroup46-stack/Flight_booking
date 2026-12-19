@@ -190,20 +190,6 @@
   opacity: 0.6;
 }
 
-.wordmark {
-  margin: 12px 0 -0.16em;
-  font-size: clamp(120px, 27vw, 380px);
-  font-weight: 700;
-  letter-spacing: -0.075em;
-  line-height: 0.85;
-  text-align: center;
-  color: transparent;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.015) 78%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  user-select: none;
-}
-
 .bottom {
   position: relative;
   display: flex;
