@@ -226,6 +226,12 @@
 .notify {
   margin-bottom: 20px;
 }
+.emails {
+  margin-bottom: 24px;
+}
+.emails .note {
+  margin-top: 6px;
+}
 .formActions {
   display: flex;
   flex-wrap: wrap;

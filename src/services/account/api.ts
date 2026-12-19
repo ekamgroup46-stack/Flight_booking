@@ -1,5 +1,8 @@
 import type { ServiceId } from '@/config/services'
+import { appConfig } from '@/config/app.config'
 import { http } from '@/lib/api/http'
+import { mockResponse } from '@/lib/api/mock'
+import { storage } from '@/lib/storage'
 import { isOrdersMissing, paymentsApi } from '@/services/payments/api'
 import type { BookingSource } from '@/services/bookings/types'
 import type { PriceAlert } from '@/store/alerts.store'
@@ -23,6 +26,7 @@ export interface AccountSnapshot {
 }
 
 const at = encodeURIComponent
+const OFFER_EMAILS_KEY = 'ekam.offer-emails'
 
 /**
  * The account on the backend. Every change answers with the whole account, which store/account.ts hands to the
@@ -50,6 +54,11 @@ export const accountApi = {
   /** Members only, like the language. Answers nothing: the search form doesn't wait for it. */
   saveSearch: (service: ServiceId, query: Record<string, string>) => http.put<void>(`/searches/${service}`, { query }),
   saveLanguage: (language: Locale) => http.put<AccountSnapshot>('/settings', { language }),
+
+  /** Offer emails (members): on until the member turns them off. Demo mode keeps the choice on this device. */
+  offerEmails: () => (appConfig.api.useMocks ? mockResponse(() => ({ offers: storage.get<boolean>(OFFER_EMAILS_KEY) ?? true }), { failureRate: 0 }) : http.get<{ offers: boolean }>('/account/emails')),
+  setOfferEmails: (offers: boolean) =>
+    appConfig.api.useMocks ? mockResponse(() => (storage.set(OFFER_EMAILS_KEY, offers), { offers }), { failureRate: 0 }) : http.put<{ offers: boolean }>('/account/emails', { offers }),
 
   /** One notice, or all of them without an id. */
   readNotices: (id?: string) => http.post<AccountSnapshot>('/notifications/read', { id }),

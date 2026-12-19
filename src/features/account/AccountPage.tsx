@@ -1,12 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, BellRing, CheckCheck, Copy, Gift, KeyRound, Lock, LogIn, Mail, MessageCircle, Plus, Share2, Smartphone, Sparkles, Trash2, UserRound, Wallet, X } from 'lucide-react'
 import { SectionHead } from '@/components/layout/Section'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Badge, Tabs } from '@/components/ui/Display'
 import { EmptyState } from '@/components/ui/Feedback'
-import { Field, Input, Segmented } from '@/components/ui/Field'
+import { Field, Input, Segmented, Switch } from '@/components/ui/Field'
 import { appConfig } from '@/config/app.config'
 import { ROUTES, withQuery } from '@/config/routes'
 import { useDocumentTitle, useNow } from '@/hooks'
@@ -18,6 +18,7 @@ import { formatDateTime, formatMoney } from '@/lib/format'
 import { cleanPhone } from '@/lib/phone'
 import { hashString } from '@/lib/random'
 import { isEmail, isIndianMobile } from '@/lib/validation'
+import { accountApi } from '@/services/account/api'
 import { authApi, type User } from '@/services/auth/api'
 import type { Traveller } from '@/services/bookings/types'
 import { isDemo, refreshAccount } from '@/store/account'
@@ -368,6 +369,7 @@ function NotificationsTab() {
   return (
     <>
       <NotifyCard className={s.notify} />
+      <OfferEmails />
       <div className={s.listHead}>
         <h2 className={s.h2}>
           <Bell aria-hidden /> Notifications
@@ -406,6 +408,29 @@ function NotificationsTab() {
       )}
       <p className={s.note}>{isDemo ? 'Prototype: notices are kept on this device. SMS, email and push delivery need the live backend.' : 'Prototype: notices show up here only. SMS, email and push delivery aren’t connected yet.'}</p>
     </>
+  )
+}
+
+/** Members only: the backend emails them a personal code when they leave without booking. */
+function OfferEmails() {
+  const user = useAuthStore((st) => st.user)
+  const qc = useQueryClient()
+  const key = ['account', 'offer-emails', user?.id]
+  const q = useQuery({ queryKey: key, queryFn: accountApi.offerEmails, enabled: !!user })
+  const save = useMutation({
+    mutationFn: accountApi.setOfferEmails,
+    onSuccess: (v) => {
+      qc.setQueryData(key, v)
+      toast.success(v.offers ? 'Offer emails on' : 'Offer emails off', v.offers ? 'We’ll email you a code when a trip you looked at is still waiting.' : 'We won’t send you offer emails.')
+    },
+    onError: (e) => toast.error('Couldn’t save that', getErrorMessage(e)),
+  })
+  if (!user || !q.data) return null
+  return (
+    <div className={s.emails}>
+      <Switch label="Offer emails" checked={save.isPending ? !!save.variables : q.data.offers} disabled={save.isPending} onChange={(e) => save.mutate(e.target.checked)} />
+      <p className={s.note}>A personal discount code by email when you search or start paying and don’t book. At most one a week.</p>
+    </div>
   )
 }
 
