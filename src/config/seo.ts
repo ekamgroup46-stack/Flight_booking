@@ -168,7 +168,7 @@ export const SEO_PAGES: Record<string, SeoPage> = {
 }
 
 /** Personal or one-off pages: kept out of search results and away from crawlers. */
-export const PRIVATE_PREFIXES = ['/checkout', '/booking/', '/bookings', '/account', '/login', '/signup']
+export const PRIVATE_PREFIXES = ['/checkout', '/payment', '/booking/', '/bookings', '/account', '/login', '/signup']
 /** Search results depend on the query in the address: endless combinations, so not indexed (the service page is). */
 export const RESULTS_PATHS = ['/flights/results', '/trains/results', '/buses/results', '/cabs/results', '/cargo/quotes']
 

@@ -508,6 +508,29 @@
   flex-direction: column;
   gap: 14px;
 }
+.gatewayNote {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.gatewayNote svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--text);
+}
+.gatewayNote strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text);
+}
 .wallet {
   display: flex;
   gap: 14px;

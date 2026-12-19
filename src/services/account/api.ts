@@ -1,5 +1,6 @@
 import type { ServiceId } from '@/config/services'
 import { http } from '@/lib/api/http'
+import { isOrdersMissing, paymentsApi } from '@/services/payments/api'
 import type { BookingSource } from '@/services/bookings/types'
 import type { PriceAlert } from '@/store/alerts.store'
 import type { FareLock } from '@/store/fareLocks.store'
@@ -30,14 +31,16 @@ const at = encodeURIComponent
 export const accountApi = {
   get: () => http.get<AccountSnapshot>('/account'),
 
-  topUp: (amount: number) => http.post<AccountSnapshot>('/wallet/top-ups', { amount }),
+  /** Paid in Cashfree's window when the backend uses it. */
+  topUp: (amount: number) => accountFrom(() => paymentsApi.pay({ purpose: 'top-up', amount }), () => http.post<AccountSnapshot>('/wallet/top-ups', { amount })),
   redeemPoints: () => http.post<AccountSnapshot>('/wallet/redeem'),
 
   saveTravellers: (people: Array<Pick<SavedTraveller, 'firstName' | 'lastName' | 'age' | 'gender'>>) =>
     http.post<AccountSnapshot>('/travellers', { people: people.map(({ firstName, lastName, age, gender }) => ({ firstName, lastName, age, gender })) }),
   removeTraveller: (id: string) => http.delete<AccountSnapshot>(`/travellers/${at(id)}`),
 
-  lockFare: (lock: { source: BookingSource; label: string; fareName: string }) => http.post<AccountSnapshot>('/fare-locks', lock),
+  /** The lock's fee is paid in Cashfree's window when the backend uses it. */
+  lockFare: (lock: { source: BookingSource; label: string; fareName: string }) => accountFrom(() => paymentsApi.pay({ purpose: 'fare-lock', lock }), () => http.post<AccountSnapshot>('/fare-locks', lock)),
   removeFareLock: (id: string) => http.delete<AccountSnapshot>(`/fare-locks/${at(id)}`),
 
   setAlert: ({ id, service, label, url, price }: Omit<PriceAlert, 'createdAt'>) => http.put<AccountSnapshot>(`/alerts/${at(id)}`, { service, label, url, price }),
@@ -51,4 +54,16 @@ export const accountApi = {
   /** One notice, or all of them without an id. */
   readNotices: (id?: string) => http.post<AccountSnapshot>('/notifications/read', { id }),
   removeNotices: (id?: string) => http.delete<AccountSnapshot>(id ? `/notifications/${at(id)}` : '/notifications'),
+}
+
+/** The account after a payment; a backend without payment orders is paid the old way, at once. */
+async function accountFrom(pay: () => ReturnType<typeof paymentsApi.pay>, before: () => Promise<AccountSnapshot>): Promise<AccountSnapshot> {
+  try {
+    const done = await pay()
+    // "done" without an account: nothing changed here that the next refresh won't show
+    return done.account ?? (await http.get<AccountSnapshot>('/account'))
+  } catch (e) {
+    if (isOrdersMissing(e)) return before()
+    throw e
+  }
 }

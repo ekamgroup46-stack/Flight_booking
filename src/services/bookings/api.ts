@@ -3,6 +3,7 @@ import { appConfig } from '@/config/app.config'
 import { ApiError } from '@/lib/api/errors'
 import { http } from '@/lib/api/http'
 import { mockResponse } from '@/lib/api/mock'
+import { isOrdersMissing, paymentsApi } from '@/services/payments/api'
 import { nowLocalDateTime } from '@/lib/dates'
 import { bookingsTable, cancelBookingLocal, cancellationQuoteLocal, checkInLocal, createBookingLocal, rescheduleLocal, rescheduleQuoteLocal } from './mock'
 import type { Booking, BookingRequest, CancellationQuote, CheckoutItem, CreateBookingPayload, RepriceRequest, RescheduleQuote, Traveller } from './types'
@@ -38,10 +39,11 @@ export const bookingsApi = {
     const body: RepriceRequest = { ...selectionOf(item), travellers: travellers.map(({ id, type, seat }) => ({ id, type, seat })) }
     return (await http.post<{ item: CheckoutItem }>('/checkout/reprice', body)).item
   },
-  /** Creates the booking after (mock) payment capture. */
+  /** Pays and books: in Cashfree's window when the backend uses it (services/payments), at once in demo mode. */
   async create(payload: CreateBookingPayload): Promise<Booking> {
     if (appConfig.api.useMocks) return mockResponse(() => createBookingLocal(payload), { latency: [1400, 2200], failureRate: 0 })
-    return http.post('/bookings', bookingRequest(payload))
+    const booking = bookingRequest(payload)
+    return bookedFrom(paymentsApi.pay({ purpose: 'booking', booking }), () => http.post('/bookings', booking))
   },
   cancellationQuote(id: string): Promise<CancellationQuote> {
     if (appConfig.api.useMocks) return mockResponse(() => cancellationQuoteLocal(id), { latency: [300, 500], failureRate: 0 })
@@ -63,8 +65,20 @@ export const bookingsApi = {
   },
   reschedule(id: string, date: string): Promise<Booking> {
     if (appConfig.api.useMocks) return mockResponse(() => rescheduleLocal(id, date), { latency: [1000, 1600], failureRate: 0 })
-    return http.post(`/bookings/${encodeURIComponent(id)}/reschedule`, { date })
+    return bookedFrom(paymentsApi.pay({ purpose: 'date-change', bookingId: id, date }), () => http.post(`/bookings/${encodeURIComponent(id)}/reschedule`, { date }))
   },
+}
+
+/** The booking a payment made; a backend without payment orders is paid the old way, at once. */
+async function bookedFrom(payment: ReturnType<typeof paymentsApi.pay>, before: () => Promise<Booking>): Promise<Booking> {
+  try {
+    const done = await payment
+    if (!done.booking) throw new ApiError('The payment went through, but we couldn’t load the booking. Check My Bookings.', 500, 'NO_BOOKING')
+    return done.booking
+  } catch (e) {
+    if (isOrdersMissing(e)) return before()
+    throw e
+  }
 }
 
 export const bookingKeys = {

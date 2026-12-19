@@ -30,6 +30,8 @@ const pages: RouteObject[] = [
   // Booking flow
   { path: 'checkout', lazy: page(() => import('@/features/checkout/CheckoutPage')) },
   { path: 'booking/:bookingId/confirmed', lazy: page(() => import('@/features/checkout/ConfirmationPage')) },
+  // Cashfree's way back when its window couldn't open over the page
+  { path: 'payment', lazy: page(() => import('@/features/checkout/PaymentReturnPage')) },
   { path: 'bookings', lazy: page(() => import('@/features/bookings/MyBookingsPage')) },
 
   // Account, offers, help

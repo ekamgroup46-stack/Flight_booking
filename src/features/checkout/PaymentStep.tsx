@@ -42,6 +42,9 @@ const { emiMinAmount, payLater } = appConfig.booking
 /** When a pay-later booking has to be settled. */
 export const payLaterDue = () => addDays(todayISO(), payLater.days)
 
+/** With the backend on Cashfree, everything but the wallet is paid in Cashfree's own window, which asks for the details. */
+export const paysInGateway = (method: PaymentMethod) => !isDemo && appConfig.payments.gateway === 'cashfree' && method !== 'wallet'
+
 /** Card EMI plans: the short ones are no-cost (the bank's interest is given back as a discount). */
 export const EMI_PLANS = [
   { months: 3, rate: 0 },
@@ -69,10 +72,24 @@ const METHODS: Array<{ id: PaymentMethod; label: string; sub: string; title: str
   { id: 'wallet', label: 'Ekam Wallet', sub: '', title: 'Pay from your Ekam Wallet', icon: Wallet },
 ]
 
+/** What Cashfree's window offers for each method the traveller picks here. */
+const GATEWAY_SHOWS: Record<PaymentMethod, string> = {
+  upi: 'your UPI apps and a QR code',
+  card: 'the card form',
+  netbanking: 'the list of banks',
+  emi: 'the EMI plans for your card or bank',
+  paylater: 'the pay-later options',
+  wallet: '',
+}
+
 const BANKS = ['State Bank of India', 'HDFC Bank', 'ICICI Bank', 'Axis Bank', 'Kotak Mahindra Bank', 'Bank of Baroda', 'Punjab National Bank', 'Yes Bank']
 
 export function validatePayment(p: PaymentState, total: number, walletBalance: number): Errors {
   const e: Errors = {}
+  if (paysInGateway(p.method)) {
+    if (!p.accepted) e.accepted = 'Please accept the booking policy'
+    return e
+  }
   if (p.method === 'upi' && p.upiMode === 'id' && !isUpiId(p.upiId)) e.upi = 'Enter a UPI ID like name@bank'
   if (p.method === 'emi') {
     if (total < emiMinAmount) e.emi = `EMI starts at ${formatMoney(emiMinAmount)}`
@@ -129,6 +146,8 @@ export function PaymentStep({ value, onChange, errors, total }: { value: Payment
   const setCard = (patch: Partial<PaymentState['card']>) => set({ card: { ...value.card, ...patch } })
 
   const method = METHODS.find((m) => m.id === value.method) ?? METHODS[0]
+  const gateway = paysInGateway('upi')
+  const external = paysInGateway(value.method)
   // the method list is a vertical tab list: arrows move between methods
   const onMethodKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = METHODS.findIndex((m) => m.id === value.method)
@@ -169,7 +188,7 @@ export function PaymentStep({ value, onChange, errors, total }: { value: Payment
                   </span>
                   <span className={s.methodText}>
                     <strong>{m.label}</strong>
-                    <span>{m.id !== 'wallet' ? m.sub : hasWallet ? `${formatMoney(walletBalance)} available` : 'Log in to use it'}</span>
+                    <span>{gateway && (m.id === 'emi' || m.id === 'paylater') ? 'With Cashfree’s partners' : m.id !== 'wallet' ? m.sub : hasWallet ? `${formatMoney(walletBalance)} available` : 'Log in to use it'}</span>
                   </span>
                   <ChevronRight className={s.methodChev} aria-hidden />
                 </button>
@@ -183,7 +202,16 @@ export function PaymentStep({ value, onChange, errors, total }: { value: Payment
                 To pay <b>{formatMoney(total)}</b>
               </span>
             </div>
-            {value.method === 'upi' && (
+            {external && (
+              <div className={s.gatewayNote}>
+                <Lock aria-hidden />
+                <div>
+                  <strong>You’ll pay in Cashfree’s secure window</strong>
+                  <span>Tap Pay and a Cashfree window opens over this page, showing {GATEWAY_SHOWS[value.method]}. Your card, UPI and bank details go only to Cashfree.</span>
+                </div>
+              </div>
+            )}
+            {!external && value.method === 'upi' && (
               <div className={s.upi}>
                 <div>
                   <Field label="UPI ID" htmlFor="pay.upi" error={errors.upi} hint="You’ll approve the request in your UPI app">
@@ -201,7 +229,7 @@ export function PaymentStep({ value, onChange, errors, total }: { value: Payment
                 )}
               </div>
             )}
-            {value.method === 'emi' &&
+            {!external && value.method === 'emi' &&
               (total < emiMinAmount ? (
                 <p className={s.payNote}>
                   <Info aria-hidden /> EMI is available on bookings of {formatMoney(emiMinAmount)} or more. Add {formatMoney(emiMinAmount - total)} more, or pick another method.
@@ -236,7 +264,7 @@ export function PaymentStep({ value, onChange, errors, total }: { value: Payment
                   {value.emi.months > 0 && <p className={s.payNote}>Your bank converts {formatMoney(total)} into EMIs after payment. Enter the credit card to use.</p>}
                 </>
               ))}
-            {value.method === 'paylater' && (
+            {!external && value.method === 'paylater' && (
               <div className={s.payLater}>
                 <div className={s.payLaterHead}>
                   <CalendarClock aria-hidden />
@@ -257,7 +285,7 @@ export function PaymentStep({ value, onChange, errors, total }: { value: Payment
                 {errors.paylater && total <= payLater.limit && <p className={s.couponError}>{errors.paylater}</p>}
               </div>
             )}
-            {(value.method === 'card' || (value.method === 'emi' && total >= emiMinAmount && value.emi.months > 0)) && (
+            {!external && (value.method === 'card' || (value.method === 'emi' && total >= emiMinAmount && value.emi.months > 0)) && (
               <div className={s.cardForm}>
                 <Field label="Card number" htmlFor="pay.number" error={errors.number} hint="Demo: any valid test card works · one ending in 0002 is declined">
                   <Input id="pay.number" inputMode="numeric" autoComplete="cc-number" placeholder="4111 1111 1111 1111" value={value.card.number} onChange={(e) => setCard({ number: formatCard(e.target.value) })} icon={<CreditCard />} invalid={!!errors.number} />
@@ -286,7 +314,7 @@ export function PaymentStep({ value, onChange, errors, total }: { value: Payment
                 </div>
               </div>
             )}
-            {value.method === 'netbanking' && (
+            {!external && value.method === 'netbanking' && (
               <Field label="Your bank" htmlFor="pay.bank" error={errors.bank} hint="You’ll be redirected to your bank’s secure page">
                 <Select id="pay.bank" value={value.bank} onChange={(e) => set({ bank: e.target.value })} invalid={!!errors.bank}>
                   <option value="">Select a bank</option>

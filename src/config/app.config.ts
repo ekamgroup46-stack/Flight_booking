@@ -70,6 +70,12 @@ export const appConfig = {
     timeoutMs: 15_000,
   },
 
+  payments: {
+    /** 'cashfree' once the backend takes payments through Cashfree: checkout then leaves card, UPI and bank details to
+     *  Cashfree's window. Empty: the details are asked here (demo mode, simulated payments). */
+    gateway: env.VITE_PAYMENT_GATEWAY ?? '',
+  },
+
   auth: {
     /** "Continue with Google" (Google Identity Services): the OAuth web client ID. Empty = no Google button. */
     googleClientId: env.VITE_GOOGLE_CLIENT_ID ?? '',
