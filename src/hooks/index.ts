@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { SEO_PAGES } from '@/config/seo'
 import { smoothScroll } from '@/lib/smoothScroll'
 
 /** Calls `onDismiss` on outside pointer-down or Escape while `active`. */
@@ -67,9 +68,11 @@ export function useNow(intervalMs = 1000): number {
   return now
 }
 
+/** The tab title. A public page keeps its search title (src/config/seo.ts), which is what search engines read. */
 export function useDocumentTitle(title: string) {
   useEffect(() => {
-    document.title = title ? `${title} · Ekam` : 'Ekam · Flights, Trains, Buses, Cabs & Cargo'
+    const path = window.location.pathname.replace(/(.)\/+$/, '$1')
+    document.title = SEO_PAGES[path]?.title ?? (title ? `${title} · Ekam` : 'Ekam · Flights, Trains, Buses, Cabs & Cargo')
   }, [title])
 }
 

@@ -13,6 +13,7 @@ import { cn } from '@/lib/cn'
 import { trackPageView } from '@/lib/gtag'
 import { initSmoothScroll } from '@/lib/smoothScroll'
 import s from './RootLayout.module.css'
+import { Seo } from './Seo'
 
 export function RootLayout() {
   useRevealObserver()
@@ -25,6 +26,7 @@ export function RootLayout() {
 
   return (
     <>
+      <Seo />
       <a href="#main" className="skip-link">
         Skip to content
       </a>

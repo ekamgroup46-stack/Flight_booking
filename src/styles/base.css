@@ -241,3 +241,34 @@ table {
     display: none !important;
   }
 }
+
+/* The ready-made page summary for search engines and AI crawlers (vite.config.ts): readable for the moment before
+   the app starts and replaces it. */
+.prerender {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 112px 20px 48px;
+  color: var(--text-2);
+}
+.prerender h1 {
+  margin: 24px 0 12px;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.1;
+  color: var(--text);
+}
+.prerender h2 {
+  margin: 32px 0 12px;
+  font-size: 20px;
+  color: var(--text);
+}
+.prerender dt {
+  margin-top: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.prerender dd {
+  margin: 4px 0 0;
+}
+.prerender a {
+  color: var(--text);
+}
