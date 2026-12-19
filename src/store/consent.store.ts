@@ -40,7 +40,19 @@ export const useConsentStore = create<ConsentState>()(
     {
       name: 'ekam.consent',
       storage: createJSONStorage(() => localStorage),
-      version: 1,
+      version: 2,
+      // A choice made before 19 Dec 2026 has no visitorId, so the CRM's tracker skipped it and the backend kept no
+      // record of it. Give it one, once, and record that same choice (nothing about it changes).
+      migrate: (old, version) => {
+        const s = (old ?? {}) as Partial<Pick<ConsentState, 'choice' | 'decidedAt' | 'visitorId'>>
+        if (version < 2 && s.choice && !s.visitorId) {
+          const visitorId = randomCode(12)
+          const { analytics, ads } = s.choice
+          supportApi.recordCookieChoice({ visitorId, analytics, ads }).catch(() => {})
+          return { ...s, visitorId }
+        }
+        return s
+      },
       partialize: (s) => ({ choice: s.choice, decidedAt: s.decidedAt, visitorId: s.visitorId }),
     },
   ),
