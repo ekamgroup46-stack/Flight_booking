@@ -1,5 +1,6 @@
 import { useParams } from 'react-router'
 import { CalendarPlus, Check, Printer, Share2, Ticket } from 'lucide-react'
+import { NotifyCard } from '@/components/layout/NotifyCard'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { EmptyState, Skeleton } from '@/components/ui/Feedback'
 import { ROUTES } from '@/config/routes'
@@ -104,6 +105,8 @@ export default function ConfirmationPage() {
             My bookings
           </ButtonLink>
         </div>
+
+        <NotifyCard className={s.notify} />
 
         <div className={s.grid}>
           <section className={s.card}>

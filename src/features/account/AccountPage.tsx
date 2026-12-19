@@ -29,6 +29,7 @@ import { toast } from '@/store/toast.store'
 import { useTravellersStore } from '@/store/travellers.store'
 import { pointsWorth, useWalletStore } from '@/store/wallet.store'
 import { NoticeList } from '@/components/layout/NoticeList'
+import { NotifyCard } from '@/components/layout/NotifyCard'
 import { GoogleButton, googleLoginEnabled } from '../auth/GoogleButton'
 import { useStartCheckout } from '../checkout/useStartCheckout'
 import s from './Account.module.css'
@@ -366,6 +367,7 @@ function NotificationsTab() {
   const removeAlert = useAlertsStore((st) => st.remove)
   return (
     <>
+      <NotifyCard className={s.notify} />
       <div className={s.listHead}>
         <h2 className={s.h2}>
           <Bell aria-hidden /> Notifications

@@ -223,6 +223,9 @@
   max-width: 720px;
   padding: 4px 0 0;
 }
+.notify {
+  margin-bottom: 20px;
+}
 .formActions {
   display: flex;
   flex-wrap: wrap;

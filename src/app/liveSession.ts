@@ -1,4 +1,5 @@
 import { setSessionExpiredHandler } from '@/lib/api/http'
+import { updateNotifications } from '@/lib/push'
 import { bookingKeys } from '@/services/bookings/api'
 import { isDemo, refreshAccount, switchAccount } from '@/store/account'
 import { useAuthStore } from '@/store/auth.store'
@@ -21,6 +22,8 @@ export function startLiveSession() {
     if (!now.token) useSearchStore.setState({ recent: {}, last: undefined })
     void queryClient.resetQueries({ queryKey: bookingKeys.all })
     void switchAccount()
+    // a phone with notifications on now belongs to whoever is logged in, or to nobody
+    updateNotifications(undefined, now.token).catch(() => {})
   })
   void refreshAccount()
 }
