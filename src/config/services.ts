@@ -90,7 +90,13 @@ export const SERVICES: Record<ServiceId, ServiceMeta> = {
   },
 }
 
-export const SERVICE_ORDER: ServiceId[] = ['flights', 'trains', 'buses', 'cabs', 'cargo']
+/** Every service, hidden ones too (the brand's five lines). */
+export const ALL_SERVICES: ServiceId[] = ['flights', 'trains', 'buses', 'cabs', 'cargo']
+
+/** The services the site shows. Cabs and cargo are hidden for now: put them back here (and their routes in app/router.tsx, their pages in config/seo.ts, the cargo links) to show them again. */
+export const SERVICE_ORDER: ServiceId[] = ['flights', 'trains', 'buses' /* , 'cabs', 'cargo' */]
+
+export const isServiceShown = (id: ServiceId) => SERVICE_ORDER.includes(id)
 
 export function isServiceId(value: unknown): value is ServiceId {
   return typeof value === 'string' && value in SERVICES

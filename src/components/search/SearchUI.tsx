@@ -302,7 +302,7 @@ export function OptionRow({ children, className }: { children: ReactNode; classN
  * Bus / Train / Cab switcher chips. Only shown when the form is drawn on a hero vehicle
  * (VehicleArt), where they ride on the body above the fields; hidden everywhere else.
  */
-export function ServiceTabs({ active, services = ['buses', 'trains', 'cabs'] }: { active: ServiceId; services?: ServiceId[] }) {
+export function ServiceTabs({ active, services = ['buses', 'trains' /* , 'cabs' */] }: { active: ServiceId; services?: ServiceId[] }) {
   return (
     <nav className={s.vehicleTabs} data-part="tabs" aria-label="Switch service">
       {services.map((id) => {

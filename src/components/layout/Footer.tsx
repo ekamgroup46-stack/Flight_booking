@@ -19,7 +19,7 @@ const COLUMNS: Array<{ title: string; links: Array<{ label: string; to: string }
       { label: 'About us', to: ROUTES.about },
       { label: 'Contact us', to: ROUTES.contact },
       { label: 'Offers & deals', to: ROUTES.offers },
-      { label: 'Ekam for business', to: ROUTES.cargo },
+      // { label: 'Ekam for business', to: ROUTES.cargo }, // cargo is hidden for now
     ],
   },
   {
@@ -27,7 +27,7 @@ const COLUMNS: Array<{ title: string; links: Array<{ label: string; to: string }
     links: [
       { label: 'Customer support', to: ROUTES.support },
       { label: 'My bookings', to: ROUTES.bookings },
-      { label: 'Track a shipment', to: ROUTES.cargoTrack },
+      // { label: 'Track a shipment', to: ROUTES.cargoTrack }, // cargo is hidden for now
       { label: 'Check PNR status', to: `${ROUTES.trains}#pnr` },
     ],
   },

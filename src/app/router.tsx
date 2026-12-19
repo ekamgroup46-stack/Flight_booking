@@ -21,11 +21,12 @@ const pages: RouteObject[] = [
   { path: 'trains/results', lazy: page(() => import('@/features/trains/TrainResultsPage')), handle: results },
   { path: 'buses', lazy: page(() => import('@/features/buses/BusesPage')), handle: overlay },
   { path: 'buses/results', lazy: page(() => import('@/features/buses/BusResultsPage')), handle: results },
-  { path: 'cabs', lazy: page(() => import('@/features/cabs/CabsPage')), handle: overlay },
-  { path: 'cabs/results', lazy: page(() => import('@/features/cabs/CabResultsPage')), handle: results },
-  { path: 'cargo', lazy: page(() => import('@/features/cargo/CargoPage')), handle: overlay },
-  { path: 'cargo/quotes', lazy: page(() => import('@/features/cargo/CargoQuotesPage')), handle: results },
-  { path: 'cargo/track', lazy: page(() => import('@/features/cargo/CargoTrackPage')) },
+  // Cabs and cargo are hidden for now (see SERVICE_ORDER in config/services.ts)
+  // { path: 'cabs', lazy: page(() => import('@/features/cabs/CabsPage')), handle: overlay },
+  // { path: 'cabs/results', lazy: page(() => import('@/features/cabs/CabResultsPage')), handle: results },
+  // { path: 'cargo', lazy: page(() => import('@/features/cargo/CargoPage')), handle: overlay },
+  // { path: 'cargo/quotes', lazy: page(() => import('@/features/cargo/CargoQuotesPage')), handle: results },
+  // { path: 'cargo/track', lazy: page(() => import('@/features/cargo/CargoTrackPage')) },
 
   // Booking flow
   { path: 'checkout', lazy: page(() => import('@/features/checkout/CheckoutPage')) },

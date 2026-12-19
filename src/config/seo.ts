@@ -73,6 +73,7 @@ export const SEO_PAGES: Record<string, SeoPage> = {
     changefreq: 'daily',
     priority: 0.9,
   },
+  /* Cabs and cargo are hidden for now (see SERVICE_ORDER in config/services.ts)
   '/cabs': {
     title: 'Cab booking · Airport transfers, outstation & local rentals · Ekam',
     description: 'Book airport transfers, outstation one-way and round-trip cabs and hourly rentals across India, with the fare and inclusions shown before you book.',
@@ -101,6 +102,7 @@ export const SEO_PAGES: Record<string, SeoPage> = {
     changefreq: 'monthly',
     priority: 0.5,
   },
+  */
   '/offers': {
     title: 'Travel offers & coupon codes · Flights, trains, buses, cabs · Ekam',
     description: 'Current Ekam coupon codes and offers on flights, trains, buses, cabs and cargo, with the minimum booking value and terms for each.',

@@ -64,9 +64,10 @@ export function Welcome() {
           <Link to={ROUTES.bookings}>
             Manage booking <ArrowUpRight />
           </Link>
+          {/* cargo is hidden for now
           <Link to={ROUTES.cargoTrack}>
             Track shipment <ArrowUpRight />
-          </Link>
+          </Link> */}
         </div>
       </div>
       <DepartureBoard />

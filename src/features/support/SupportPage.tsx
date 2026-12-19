@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowUpRight, CalendarClock, CreditCard, Mail, MessageCircle, PackageSearch, Phone, Search, Ticket, Undo2 } from 'lucide-react'
+import { ArrowUpRight, CalendarClock, CreditCard, Mail, MessageCircle, Phone, Search, Ticket, Undo2 } from 'lucide-react'
 import { SectionHead } from '@/components/layout/Section'
 import { Accordion, Tabs } from '@/components/ui/Display'
 import { EmptyState } from '@/components/ui/Feedback'
@@ -17,7 +17,7 @@ const QUICK = [
   { icon: Ticket, title: 'Manage a booking', body: 'View tickets, add to calendar, print', to: ROUTES.bookings },
   { icon: Undo2, title: 'Cancel & refund', body: 'See your exact refund before you confirm', to: ROUTES.bookings },
   { icon: CalendarClock, title: 'Check PNR status', body: 'Waitlist and chart updates', to: `${ROUTES.trains}#pnr` },
-  { icon: PackageSearch, title: 'Track a shipment', body: 'Every scan, live ETA', to: ROUTES.cargoTrack },
+  // (import PackageSearch from lucide-react again) { icon: PackageSearch, title: 'Track a shipment', body: 'Every scan, live ETA', to: ROUTES.cargoTrack }, // cargo is hidden for now
   { icon: CreditCard, title: 'Payment deducted?', body: 'Most auto-reverse within 30 minutes', to: '#request' },
 ]
 

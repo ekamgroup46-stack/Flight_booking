@@ -41,7 +41,8 @@ function seoPages(): Plugin {
       const { module: seo } = await runnerImport<SeoModule>(resolve(src, 'config/seo.ts'), { resolve: { alias: { '@': src } }, logLevel: 'error' })
       const { SITE_URL, SITE_NAME, SEO_PAGES } = seo
       const template = readFileSync(resolve(outDir, 'index.html'), 'utf8')
-      const nav = ['/', '/flights', '/trains', '/buses', '/cabs', '/cargo', '/offers', '/support', '/about']
+      // pages taken out of SEO_PAGES (cabs and cargo, hidden for now) are skipped
+      const nav = ['/', '/flights', '/trains', '/buses', '/cabs', '/cargo', '/offers', '/support', '/about'].filter((p) => p === '/' || p in SEO_PAGES)
       const links = nav.map((p) => `<a href="${p}">${esc(p === '/' ? 'Home' : SEO_PAGES[p].h1)}</a>`).join(' · ')
 
       for (const [path, page] of Object.entries(SEO_PAGES)) {
@@ -93,7 +94,7 @@ function seoPages(): Plugin {
         resolve(outDir, 'robots.txt'),
         `User-agent: *\nAllow: /\n${[...seo.PRIVATE_PREFIXES, ...seo.RESULTS_PATHS, '/api/'].map((p) => `Disallow: ${p}`).join('\n')}\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
       )
-      const section = (title: string, paths: string[]) => `## ${title}\n\n${paths.map((p) => `- [${SEO_PAGES[p].h1}](${seo.canonicalUrl(p)}): ${SEO_PAGES[p].description}`).join('\n')}\n`
+      const section = (title: string, paths: string[]) => `## ${title}\n\n${paths.filter((p) => p in SEO_PAGES).map((p) => `- [${SEO_PAGES[p].h1}](${seo.canonicalUrl(p)}): ${SEO_PAGES[p].description}`).join('\n')}\n`
       const allFaqs = [...new Set(Object.values(SEO_PAGES).map((p) => p.faqs).filter(Boolean))].flatMap((k) => seo.publishedFaqs(k))
       writeFileSync(
         resolve(outDir, 'llms.txt'),

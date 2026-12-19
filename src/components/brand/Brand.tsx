@@ -1,5 +1,5 @@
 import { useMemo, type CSSProperties, type ReactNode } from 'react'
-import { SERVICE_ORDER, SERVICES, type ServiceId } from '@/config/services'
+import { ALL_SERVICES, SERVICES, type ServiceId } from '@/config/services'
 import { cn } from '@/lib/cn'
 import { createRng } from '@/lib/random'
 import s from './Brand.module.css'
@@ -42,7 +42,7 @@ export function LineBundle({ thickness = 3, gap = 3, vertical, className, animat
       style={{ ['--th' as string]: `${thickness}px`, ['--gap' as string]: `${gap}px` } as CSSProperties}
       aria-hidden
     >
-      {SERVICE_ORDER.map((id, i) => (
+      {ALL_SERVICES.map((id, i) => (
         <span key={id} style={{ background: SERVICES[id].color, animationDelay: `${i * 90}ms` }} />
       ))}
     </span>

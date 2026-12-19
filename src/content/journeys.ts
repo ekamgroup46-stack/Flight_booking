@@ -1,5 +1,5 @@
 import { withQuery } from '@/config/routes'
-import { SERVICES, type ServiceId } from '@/config/services'
+import { isServiceShown, SERVICES, type ServiceId } from '@/config/services'
 import { addDays, todayISO } from '@/lib/dates'
 
 const inDays = (n: number) => addDays(todayISO(), n)
@@ -18,7 +18,7 @@ export interface PopularRoute {
   query: Record<string, string>
 }
 
-export const POPULAR_ROUTES: PopularRoute[] = [
+const ALL_POPULAR_ROUTES: PopularRoute[] = [
   { id: 'del-bom', service: 'flights', from: 'New Delhi', to: 'Mumbai', fromCode: 'DEL', toCode: 'BOM', duration: '2h 10m', frequency: '64 flights a day', fromPrice: 4890, query: { trip: 'oneway', from: 'DEL', to: 'BOM', depart: inDays(7), adults: '1', cabin: 'economy' } },
   { id: 'ndls-jp', service: 'trains', from: 'New Delhi', to: 'Jaipur', fromCode: 'NDLS', toCode: 'JP', duration: '4h 30m', frequency: '18 trains a day', fromPrice: 545, query: { from: 'NDLS', to: 'JP', date: inDays(5) } },
   { id: 'blr-goa', service: 'buses', from: 'Bengaluru', to: 'Goa', fromCode: 'BLR', toCode: 'GOA', duration: '11h 20m', frequency: '40+ buses nightly', fromPrice: 1099, query: { from: 'bengaluru', to: 'goa', date: inDays(3) } },
@@ -30,6 +30,8 @@ export const POPULAR_ROUTES: PopularRoute[] = [
   { id: 'del-manali', service: 'buses', from: 'New Delhi', to: 'Manali', fromCode: 'DEL', toCode: 'MNL', duration: '12h 40m', frequency: '30+ buses nightly', fromPrice: 1299, query: { from: 'new-delhi', to: 'manali', date: inDays(8) } },
   { id: 'blr-sin', service: 'flights', from: 'Bengaluru', to: 'Singapore', fromCode: 'BLR', toCode: 'SIN', duration: '4h 25m', frequency: '9 flights a day', fromPrice: 14100, query: { trip: 'oneway', from: 'BLR', to: 'SIN', depart: inDays(30), adults: '1', cabin: 'economy' } },
 ]
+// cabs and cargo are hidden for now
+export const POPULAR_ROUTES = ALL_POPULAR_ROUTES.filter((x) => isServiceShown(x.service))
 
 export const routeLink = (r: { service: ServiceId; query: Record<string, string> }) => withQuery(SERVICES[r.service].resultsPath, r.query)
 
@@ -42,7 +44,7 @@ export interface Departure {
   tone: 'ok' | 'warn' | 'info'
 }
 
-export const DEPARTURES: Departure[] = [
+const ALL_DEPARTURES: Departure[] = [
   { time: '06:40', service: 'flights', route: 'DEL → BOM', status: 'Boarding', tone: 'ok' },
   { time: '07:15', service: 'trains', route: 'NDLS → JP', status: 'Platform 4', tone: 'info' },
   { time: '07:30', service: 'cabs', route: 'BLR T1 → MG RD', status: '4 min away', tone: 'ok' },
@@ -56,6 +58,8 @@ export const DEPARTURES: Departure[] = [
   { time: '13:40', service: 'cargo', route: 'DEL → CCU', status: 'Picked up', tone: 'ok' },
   { time: '14:55', service: 'trains', route: 'CSMT → MAO', status: 'On time', tone: 'ok' },
 ]
+// cabs and cargo are hidden for now
+export const DEPARTURES = ALL_DEPARTURES.filter((x) => isServiceShown(x.service))
 
 /* ---------- Editorial experiences ---------- */
 export interface Experience {
@@ -68,13 +72,15 @@ export interface Experience {
   query: Record<string, string>
 }
 
-export const EXPERIENCES: Experience[] = [
+const ALL_EXPERIENCES: Experience[] = [
   { id: 'rail', title: 'Slow travel by heritage rail', kicker: 'Trains · 6 min read', blurb: 'Window seats, chai at every halt and mountain lines that take the long way round — on purpose.', image: '/images/experiences/heritage-rail.webp', service: 'trains', query: { from: 'MAS', to: 'CBE', date: inDays(12) } },
   { id: 'houseboat', title: 'Two nights on the backwaters', kicker: 'Flights + cabs · 4 min read', blurb: 'Fly into Kochi, ride ninety minutes south, and let the houseboat do the rest.', image: '/images/experiences/houseboat.webp', service: 'flights', query: { trip: 'oneway', from: 'BLR', to: 'COK', depart: inDays(21), adults: '2', cabin: 'economy' } },
   { id: 'road', title: 'Road trips, reimagined', kicker: 'Outstation cabs · 5 min read', blurb: 'One-way cabs mean no driving back. Pick a car, pick a playlist, pick a direction.', image: '/images/experiences/road-trip.webp', service: 'cabs', query: { trip: 'oneway', from: 'loc-blr-koramangala', to: 'city-coorg', date: inDays(5), time: '06:00' } },
   { id: 'monsoon', title: 'The city in the monsoon', kicker: 'Hourly rentals · 3 min read', blurb: 'Eight hours, eighty kilometres and a driver who knows where the best cutting chai is.', image: '/images/experiences/monsoon-city.webp', service: 'cabs', query: { trip: 'rental', from: 'loc-bom-colaba', date: inDays(2), time: '10:00', pkg: '8-80' } },
   { id: 'temples', title: 'Temple towns of the south', kicker: 'Trains · 7 min read', blurb: 'Gopurams at dusk, filter coffee at dawn — an overnight sleeper connects them all.', image: '/images/experiences/temple-town.webp', service: 'trains', query: { from: 'MAS', to: 'MDU', date: inDays(9) } },
 ]
+// cabs and cargo are hidden for now
+export const EXPERIENCES = ALL_EXPERIENCES.filter((x) => isServiceShown(x.service))
 
 export interface TrendingItem {
   name: string

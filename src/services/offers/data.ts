@@ -1,9 +1,10 @@
+import { isServiceShown } from '@/config/services'
 import { addDays, todayISO } from '@/lib/dates'
 import type { Offer } from './types'
 
 const inDays = (n: number) => addDays(todayISO(), n)
 
-export const OFFERS: Offer[] = [
+const ALL_OFFERS: Offer[] = [
   {
     id: 'welcome',
     code: 'EKAMFIRST',
@@ -143,3 +144,6 @@ export const OFFERS: Offer[] = [
     terms: ['Valid on credit-card EMI over 3, 6 or 9 months.', 'Minimum booking value ₹15,000.'],
   },
 ]
+
+/** Offers for the services the site shows (cabs and cargo are hidden for now). */
+export const OFFERS: Offer[] = ALL_OFFERS.filter((o) => o.service === 'all' || isServiceShown(o.service))

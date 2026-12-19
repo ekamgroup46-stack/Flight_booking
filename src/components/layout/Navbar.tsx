@@ -306,7 +306,7 @@ export function Navbar() {
               </ul>
               <div className={s.sheetLinks}>
                 <Link to={ROUTES.offers}>{t('Offers & deals')}</Link>
-                <Link to={ROUTES.cargoTrack}>{t('Track shipment')}</Link>
+                {/* cargo is hidden for now: <Link to={ROUTES.cargoTrack}>{t('Track shipment')}</Link> */}
                 <Link to={ROUTES.wallet}>{t('Wallet & rewards')}</Link>
                 <Link to={ROUTES.notifications}>{t('Notifications')}</Link>
               </div>

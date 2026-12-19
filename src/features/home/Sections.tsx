@@ -9,7 +9,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { CopyButton } from '@/components/ui/Display'
 import { Chip } from '@/components/ui/Field'
 import { ROUTES, withQuery } from '@/config/routes'
-import { SERVICES } from '@/config/services'
+import { isServiceShown, SERVICES } from '@/config/services'
 import { CATEGORY_LABEL, DESTINATIONS, destinationLink, type DestinationCategory } from '@/content/destinations'
 import { EXPERIENCES, TRENDING } from '@/content/journeys'
 import { cn } from '@/lib/cn'
@@ -105,8 +105,8 @@ export function Destinations() {
                       {d.region} · {d.tagline}
                     </em>
                   </span>
-                  <span className={s.destModes} aria-label={`Reach by ${d.modes.map((m) => SERVICES[m].label).join(', ')}`}>
-                    {d.modes.map((m) => (
+                  <span className={s.destModes} aria-label={`Reach by ${d.modes.filter(isServiceShown).map((m) => SERVICES[m].label).join(', ')}`}>
+                    {d.modes.filter(isServiceShown).map((m) => (
                       <Roundel key={m} service={m} size={20} />
                     ))}
                   </span>

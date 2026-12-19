@@ -7,6 +7,7 @@ import { mockResponse } from '@/lib/api/mock'
 import { formatMoney } from '@/lib/format'
 import { discountFor } from '@/services/bookings/pricing'
 import type { AppliedCoupon } from '@/services/bookings/types'
+import { isServiceShown } from '@/config/services'
 import { OFFERS } from './data'
 import type { CouponContext, Offer } from './types'
 
@@ -33,7 +34,8 @@ function validateLocal(code: string, ctx: CouponContext): AppliedCoupon {
 export const offersApi = {
   list(): Promise<Offer[]> {
     if (appConfig.api.useMocks) return mockResponse(() => OFFERS, { latency: [200, 450], failureRate: 0 })
-    return http.get<Offer[]>('/offers')
+    // cabs and cargo are hidden for now
+    return http.get<Offer[]>('/offers').then((all) => all.filter((o) => o.service === 'all' || isServiceShown(o.service)))
   },
   validate(code: string, ctx: CouponContext): Promise<AppliedCoupon> {
     if (appConfig.api.useMocks) return mockResponse(() => validateLocal(code, ctx), { latency: [350, 700], failureRate: 0 })
