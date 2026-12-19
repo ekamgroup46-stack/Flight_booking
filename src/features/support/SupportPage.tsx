@@ -81,7 +81,7 @@ export default function SupportPage() {
               <Phone />
               <span>
                 <strong>{appConfig.brand.support.phone}</strong>
-                <em>Toll-free · median wait 87 s</em>
+                <em>24×7</em>
               </span>
               <ArrowUpRight />
             </a>

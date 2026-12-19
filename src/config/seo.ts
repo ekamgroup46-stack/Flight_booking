@@ -1,4 +1,5 @@
 import { FAQS } from '../content/faqs'
+import { CONTACT } from './contact'
 
 /**
  * What search engines and AI answer engines (GEO) get for each public address. Used twice: in the browser (meta
@@ -172,6 +173,8 @@ export const SEO_PAGES: Record<string, SeoPage> = {
 /** Personal or one-off pages: kept out of search results and away from crawlers. */
 export const PRIVATE_PREFIXES = ['/checkout', '/payment', '/booking/', '/bookings', '/account', '/login', '/signup']
 /** Search results depend on the query in the address: endless combinations, so not indexed (the service page is). */
+const postal = (o: { street: string; city: string; region: string; postalCode: string }) => ({ '@type': 'PostalAddress', streetAddress: o.street, addressLocality: o.city, addressRegion: o.region, postalCode: o.postalCode, addressCountry: 'IN' })
+
 export const RESULTS_PATHS = ['/flights/results', '/trains/results', '/buses/results', '/cabs/results', '/cargo/quotes']
 
 export const isPrivatePath = (path: string) => PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`))
@@ -181,7 +184,7 @@ export const isIndexable = (path: string) => !isPrivatePath(path) && !RESULTS_PA
 export function structuredData(path: string): object[] {
   const page = SEO_PAGES[path]
   if (!page) return []
-  const org = { '@type': 'TravelAgency', '@id': `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icons/icon-512.png`, areaServed: { '@type': 'Country', name: 'India' } }
+  const org = { '@type': 'TravelAgency', '@id': `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icons/icon-512.png`, areaServed: { '@type': 'Country', name: 'India' }, telephone: CONTACT.phoneHref.slice(4), email: CONTACT.email, address: postal(CONTACT.corporateOffice) }
   const site = { '@type': 'WebSite', '@id': `${SITE_URL}/#site`, name: SITE_NAME, url: SITE_URL, inLanguage: 'en-IN', publisher: { '@id': `${SITE_URL}/#org` } }
   const graph: object[] = [org, site, { '@type': 'WebPage', '@id': `${SITE_URL}${path}#page`, url: `${SITE_URL}${path}`, name: page.title, description: page.description, isPartOf: { '@id': `${SITE_URL}/#site` }, inLanguage: 'en-IN' }]
   if (page.crumb) {

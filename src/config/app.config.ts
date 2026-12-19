@@ -6,6 +6,8 @@
  * NOTE: Brand contact details below are placeholders for this design phase.
  */
 
+import { CONTACT } from './contact'
+
 const env = import.meta.env
 
 function parseLatency(value: string | undefined): [number, number] {
@@ -23,22 +25,25 @@ export const appConfig = {
     meaning: 'one',
     tagline: 'Every way to go, one place to book it.',
     support: {
-      phone: '1800 123 3526',
-      phoneHref: 'tel:18001233526',
-      email: 'care@ekam.travel',
-      whatsapp: '+91 90000 35260',
+      phone: CONTACT.phone,
+      phoneHref: CONTACT.phoneHref,
+      email: CONTACT.email,
+      whatsapp: CONTACT.phone,
       hours: '24 × 7, every day of the year',
     },
-    businessEmail: 'business@ekam.travel',
-    pressEmail: 'press@ekam.travel',
-    address: 'Level 4, Ekam House, Residency Road, Bengaluru 560025',
+    businessEmail: CONTACT.email,
+    pressEmail: CONTACT.email,
+    /** The registered office, on one line. */
+    address: CONTACT.registeredOffice.lines.join(', '),
+    /** The corporate office, on one line. */
+    officeAddress: CONTACT.corporateOffice.lines.join(', '),
     /** Company registration shown in the footer (Google Ads and Indian e-commerce rules expect a verifiable
      *  business identity). Empty values are not shown. Fill these with the real numbers before launch. */
     cin: '',
     gstin: '',
     /** Grievance Officer (IT Rules 2021, Consumer Protection (E-Commerce) Rules 2020, DPDP Act 2023): a named
      *  person, published in the privacy policy. Replace the placeholder name before launch. */
-    grievanceOfficer: { name: 'Grievance Officer', email: 'grievance@ekam.travel' },
+    grievanceOfficer: { name: 'Grievance Officer', email: CONTACT.email },
     /** Social profiles: only links to a real profile (a path after the domain) are shown in the footer. */
     socials: [
       { label: 'Instagram', href: 'https://instagram.com/' },

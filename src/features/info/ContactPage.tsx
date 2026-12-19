@@ -9,12 +9,12 @@ export default function ContactPage() {
   useDocumentTitle('Contact us')
   const sup = appConfig.brand.support
   const cards = [
-    { icon: Phone, title: 'Call us', value: sup.phone, href: sup.phoneHref, note: 'Toll-free · 24×7' },
+    { icon: Phone, title: 'Call us', value: sup.phone, href: sup.phoneHref, note: '24×7' },
     { icon: MessageCircle, title: 'WhatsApp', value: sup.whatsapp, href: `https://wa.me/${sup.whatsapp.replace(/\D/g, '')}`, note: 'Chat with a person' },
     { icon: Mail, title: 'Email', value: sup.email, href: `mailto:${sup.email}`, note: 'Replies within 2 hours' },
     { icon: Briefcase, title: 'Business & logistics', value: appConfig.brand.businessEmail, href: `mailto:${appConfig.brand.businessEmail}`, note: 'Bulk shipping, corporate travel, API' },
     { icon: Newspaper, title: 'Press', value: appConfig.brand.pressEmail, href: `mailto:${appConfig.brand.pressEmail}`, note: 'Media kit on request' },
-    { icon: Building2, title: 'Head office', value: appConfig.brand.address, note: 'Visits by appointment' },
+    { icon: Building2, title: 'Corporate office', value: appConfig.brand.officeAddress, note: 'Visits by appointment' },
   ]
   return (
     <div className="container" style={{ paddingTop: 56 }}>
